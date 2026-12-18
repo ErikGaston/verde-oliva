@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1366, initial-scale=1.0">
+<title>Verde Oliva — Admin · Tomar pedido</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        olive:  { 50:'#f4f6ee',100:'#e7edda',200:'#cfdbb6',300:'#aec088',400:'#8ca45f',500:'#6f8a43',600:'#566d33',700:'#43552a',800:'#374525',900:'#2f3a22' },
+        cream:'#faf7f0', surface:'#ffffff', ink:'#26231d', muted:'#6f6a60', line:'#e6ded0',
+        wa:'#25d366', terra:'#c2541f', amber:'#b45309'
+      },
+      fontFamily:{ sans:['Inter','system-ui','sans-serif'] }
+    }
+  }
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  html,body{width:1366px;height:768px;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+  .no-sb::-webkit-scrollbar{width:0;display:none}
+  .no-sb{scrollbar-width:none}
+</style>
+</head>
+<body class="bg-[#f1ece1] text-ink">
+<div class="flex h-full">
+
+  <!-- RAIL IZQUIERDO -->
+  <aside class="w-[220px] shrink-0 bg-olive-800 text-cream/90 flex flex-col">
+    <div class="px-5 py-5 flex items-center gap-3 border-b border-white/10">
+      <div class="h-10 w-10 rounded-lg bg-cream grid place-items-center"><span class="text-olive-800 font-extrabold">VO</span></div>
+      <div class="leading-tight"><div class="font-extrabold text-cream">Verde Oliva</div><div class="text-[11px] text-cream/60">Admin</div></div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1.5 text-[15px] font-semibold">
+      <a class="flex items-center gap-3 px-4 h-14 rounded-xl hover:bg-white/5">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Pedidos
+      </a>
+      <a class="flex items-center gap-3 px-4 h-14 rounded-xl bg-cream text-olive-800">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg> Tomar pedido
+      </a>
+      <a class="flex items-center gap-3 px-4 h-14 rounded-xl hover:bg-white/5">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/></svg> Productos
+      </a>
+      <a class="flex items-center gap-3 px-4 h-14 rounded-xl hover:bg-white/5">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg> Reportes
+      </a>
+    </nav>
+    <div class="p-3 border-t border-white/10">
+      <div class="flex items-center gap-3 px-4 h-14 rounded-xl">
+        <div class="h-9 w-9 rounded-full bg-cream/20 grid place-items-center text-cream font-bold">G</div>
+        <div class="leading-tight text-[13px]"><div class="font-semibold text-cream">Gabi</div><div class="text-cream/50 text-[11px]">Salir</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CENTRO: selección -->
+  <main class="flex-1 min-w-0 flex flex-col">
+    <header class="px-6 pt-5 pb-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-[22px] font-extrabold">Tomar pedido</h1>
+        <p class="text-[13px] text-muted">Tocá un rubro y después el producto.</p>
+      </div>
+      <div class="flex items-center gap-2 bg-surface border border-line rounded-xl px-3 h-11 w-[300px]">
+        <svg class="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+        <input placeholder="Buscar producto…" class="bg-transparent outline-none text-[15px] w-full">
+      </div>
+    </header>
+
+    <!-- Rubros (botones grandes) -->
+    <div class="px-6 pb-3 flex gap-2.5 flex-wrap">
+      <button class="h-12 px-5 rounded-xl bg-olive-700 text-cream font-bold text-[15px]">Lomos</button>
+      <button class="h-12 px-5 rounded-xl bg-surface border border-line font-semibold text-[15px]">Pizzas</button>
+      <button class="h-12 px-5 rounded-xl bg-surface border border-line font-semibold text-[15px]">Empanadas</button>
+      <button class="h-12 px-5 rounded-xl bg-surface border border-line font-semibold text-[15px]">Hamburguesas</button>
+      <button class="h-12 px-5 rounded-xl bg-surface border border-line font-semibold text-[15px]">Promos</button>
+      <button class="h-12 px-5 rounded-xl bg-surface border border-line font-semibold text-[15px]">Menús</button>
+      <button class="h-12 px-5 rounded-xl bg-surface border border-line font-semibold text-[15px]">Bebidas</button>
+    </div>
+
+    <!-- Grilla de productos -->
+    <div class="px-6 pb-6 pt-1 flex-1 overflow-y-auto no-sb">
+      <div class="grid grid-cols-4 gap-3">
+        <!-- tile -->
+        <button class="text-left bg-surface border border-line rounded-2xl p-4 h-28 flex flex-col justify-between active:scale-[.98] hover:border-olive-300">
+          <span class="font-bold text-[15px] leading-tight">Lomo completo</span>
+          <span class="font-extrabold text-[17px]">$6.800</span>
+        </button>
+        <button class="text-left bg-surface border border-line rounded-2xl p-4 h-28 flex flex-col justify-between active:scale-[.98] hover:border-olive-300">
+          <span class="font-bold text-[15px] leading-tight">Lomo simple</span>
+          <span class="font-extrabold text-[17px]">$5.400</span>
+        </button>
+        <button class="text-left bg-surface border-2 border-olive-500 rounded-2xl p-4 h-28 flex flex-col justify-between relative">
+          <span class="absolute top-2 right-2 h-7 min-w-7 px-1.5 rounded-full bg-olive-600 text-cream text-[13px] font-bold grid place-items-center">2</span>
+          <span class="font-bold text-[15px] leading-tight">Lomo a caballo</span>
+          <span class="font-extrabold text-[17px]">$7.300</span>
+        </button>
+        <button class="text-left bg-surface border border-line rounded-2xl p-4 h-28 flex flex-col justify-between active:scale-[.98] hover:border-olive-300">
+          <span class="font-bold text-[15px] leading-tight">Lomo árabe</span>
+          <span class="font-extrabold text-[17px]">$6.200</span>
+        </button>
+        <button class="text-left bg-surface border border-line rounded-2xl p-4 h-28 flex flex-col justify-between active:scale-[.98] hover:border-olive-300">
+          <span class="font-bold text-[15px] leading-tight">Lomo veggie</span>
+          <span class="font-extrabold text-[17px]">$5.900</span>
+        </button>
+        <button class="text-left bg-surface border border-line rounded-2xl p-4 h-28 flex flex-col justify-between active:scale-[.98] hover:border-olive-300">
+          <span class="font-bold text-[15px] leading-tight">Lomo de pollo</span>
+          <span class="font-extrabold text-[17px]">$6.100</span>
+        </button>
+        <button class="text-left bg-surface border border-line rounded-2xl p-4 h-28 flex flex-col justify-between active:scale-[.98] hover:border-olive-300">
+          <span class="font-bold text-[15px] leading-tight">Lomo doble</span>
+          <span class="font-extrabold text-[17px]">$8.900</span>
+        </button>
+        <button class="text-left bg-surface border border-line rounded-2xl p-4 h-28 flex flex-col justify-between active:scale-[.98] hover:border-olive-300">
+          <span class="font-bold text-[15px] leading-tight">Papas con cheddar</span>
+          <span class="font-extrabold text-[17px]">$4.300</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- DERECHA: pedido en curso -->
+  <aside class="w-[360px] shrink-0 bg-surface border-l border-line flex flex-col">
+    <div class="px-5 pt-5 pb-3 flex items-center justify-between border-b border-line">
+      <h2 class="text-[18px] font-extrabold">Pedido actual</h2>
+      <span class="text-[12px] font-semibold text-muted">#1042</span>
+    </div>
+
+    <!-- items -->
+    <div class="flex-1 overflow-y-auto no-sb px-4 py-3 space-y-2">
+      <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-cream">
+        <div class="flex items-center gap-1.5 bg-olive-50 border border-line rounded-full px-1">
+          <button class="h-9 w-9 grid place-items-center text-olive-700" aria-label="Menos"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/></svg></button>
+          <span class="font-bold w-4 text-center text-[15px]">2</span>
+          <button class="h-9 w-9 grid place-items-center text-olive-700" aria-label="Más"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div class="flex-1 min-w-0"><div class="font-semibold text-[14px] truncate">Lomo a caballo</div><div class="text-[12px] text-muted">$7.300 c/u</div></div>
+        <div class="font-bold text-[14px]">$14.600</div>
+      </div>
+      <div class="flex items-center gap-3 p-2.5 rounded-xl hover:bg-cream">
+        <div class="flex items-center gap-1.5 bg-olive-50 border border-line rounded-full px-1">
+          <button class="h-9 w-9 grid place-items-center text-olive-700" aria-label="Menos"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/></svg></button>
+          <span class="font-bold w-4 text-center text-[15px]">1</span>
+          <button class="h-9 w-9 grid place-items-center text-olive-700" aria-label="Más"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <div class="flex-1 min-w-0"><div class="font-semibold text-[14px] truncate">Muzzarella grande</div><div class="text-[12px] text-muted">$8.900 c/u</div></div>
+        <div class="font-bold text-[14px]">$8.900</div>
+      </div>
+    </div>
+
+    <!-- entrega + totales + cerrar -->
+    <div class="border-t border-line p-4 space-y-3">
+      <div class="grid grid-cols-2 gap-1 p-1 bg-olive-50 border border-line rounded-xl text-[14px] font-semibold">
+        <button class="py-2.5 rounded-lg bg-olive-700 text-cream">Envío</button>
+        <button class="py-2.5 rounded-lg text-muted">Retira</button>
+      </div>
+      <button class="w-full flex items-center justify-between bg-surface border border-line rounded-xl px-4 h-12 text-[14px]">
+        <span class="text-muted">Zona de envío</span>
+        <span class="font-semibold flex items-center gap-2">Mi Valle Golf · $1.200
+          <svg class="h-4 w-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
+
+      <div class="pt-1 text-[14px] space-y-1">
+        <div class="flex justify-between text-muted"><span>Subtotal</span><span>$23.500</span></div>
+        <div class="flex justify-between text-muted"><span>Envío</span><span>$1.200</span></div>
+        <div class="flex justify-between text-ink font-extrabold text-[20px] pt-1"><span>Total</span><span>$24.700</span></div>
+      </div>
+
+      <button class="w-full h-14 rounded-2xl bg-olive-600 text-cream font-bold text-[16px] flex items-center justify-center gap-2.5 active:scale-[.99]">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="9" width="12" height="7" rx="1"/><path d="M6 9V4h12v5M8 16v4h8v-4"/></svg>
+        Cerrar e imprimir
+      </button>
+    </div>
+  </aside>
+</div>
+</body>
+</html>
