@@ -122,12 +122,21 @@ enum `admin` | `operador`, **ya en el código** `src/lib/db/schema.ts`):
   como el legacy separaba dos perfiles (`Identificacion` 0/1).
 - **A confirmar:** el reparto fino de permisos; los dos roles en sí están decididos.
 
+## D10 — El operador carga en el sistema el pedido que llega por WhatsApp
+**18/12/2026 · Decidido**
+
+El pedido que entra por WhatsApp (armado en la web o escrito por el cliente) **lo carga el operador en
+el admin**, para que se impriman los tickets y cuente en los reportes; no queda solo en el chat.
+
+- **Estado inicial:** entra directo como **`en_preparacion`** (el default del schema). **No** hay paso
+  previo "pendiente/confirmado": el operador carga el pedido cuando lo va a hacer. Es lo más simple y
+  coincide con el `estado` ya definido en el código; si más adelante hace falta un paso de "recibido
+  sin confirmar", se suma al enum (reversible).
+- **Por qué:** sin esto, los pedidos de WhatsApp no tendrían ticket ni entrarían en el total vendido.
+
 ---
 
 ## Decisiones que faltan tomar (A definir)
 
-- Si el operador **carga en el sistema el pedido que llega por WhatsApp** (y si hay un estado previo
-  "pendiente/confirmado"; define si los pedidos web entran en tickets/reportes).
-- **Métricas de éxito** del MVP (ver [alcance-mvp](../producto/alcance-mvp.md)).
 - **Detalle técnico de la impresión** (CSS de navegador vs agente/puente local) — la dirección ya está
   decidida (D6).

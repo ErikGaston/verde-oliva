@@ -38,8 +38,8 @@ está la vista de conjunto.
 - El total y el costo de envío (según zona) se calculan en el servidor.
 - Al cerrar, salen **las dos copias** del ticket.
 - El pedido queda registrado para el **reporte por fecha**.
-- **A definir:** si este flujo también sirve para transcribir lo que llegó por WhatsApp (estado
-  `pendiente/confirmado`).
+- Este mismo flujo sirve para **transcribir lo que llegó por WhatsApp**: el operador lo carga como un
+  pedido más (entra como `en_preparacion`, con `origen = whatsapp`).
 
 ## Flujo 3 — El admin gestiona el catálogo
 

@@ -155,6 +155,6 @@ Detalle en [deuda-tecnica-y-riesgos.md](deuda-tecnica-y-riesgos.md). En resumen:
    impresión directa) e **instalar la impresora** en la máquina.
 2. **Cajón de dinero:** sin cajón por ahora (no hay en el local); contemplado en el diseño para
    sumarlo a futuro.
-3. **Si el local carga en el admin** el pedido que llega por WhatsApp (para ticket y reportes).
-   **A definir** (Erik).
+3. **Carga del pedido de WhatsApp:** decidido — el operador lo transcribe en el admin (entra como
+   `en_preparacion`). Ver [decisiones](../decisiones/README.md) (D10).
 4. **Zona horaria**: `timestamptz` + `America/Argentina/Cordoba` explícito.
