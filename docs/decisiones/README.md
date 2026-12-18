@@ -31,9 +31,12 @@ Next.js App Router + React + TypeScript estricto + Tailwind + **Drizzle ORM** + 
 
 - **Por qué:** un solo proyecto para las dos caras, menos piezas que mantener para un equipo chico, y
   el admin no necesita un backend Node/Nest separado.
-- **Alternativas descartadas:** backend Node/Nest aparte (más complejidad sin beneficio para este
-  tamaño); **Supabase** (se descartó — el detalle del porqué y los números de pricing están en la
-  conversación del 17/12/2026: **falta trasladarlos acá**).
+- **Alternativas descartadas:**
+  - **Backend Node/Nest aparte** — más complejidad sin beneficio para este tamaño.
+  - **Supabase** — se descartó por **fit, no por precio**: Verde Oliva es una herramienta interna de un
+    solo local, no un SaaS multi-tenant, así que lo que aporta Supabase (auth gestionada, RLS
+    multi-tenant, realtime) sobra. Postgres plano + Drizzle + Auth.js es más simple, más portable y le
+    suma más al perfil de Erik (SQL/backend real) que apoyarse en un BaaS.
 
 ## D3 — Hosting en Railway (app + Postgres), tope de gasto
 **17/12/2026 · Decidido**
@@ -128,4 +131,3 @@ enum `admin` | `operador`, **ya en el código** `src/lib/db/schema.ts`):
 - **Métricas de éxito** del MVP (ver [alcance-mvp](../producto/alcance-mvp.md)).
 - **Detalle técnico de la impresión** (CSS de navegador vs agente/puente local) — la dirección ya está
   decidida (D6).
-- Trasladar acá **el porqué de descartar Supabase** (hoy solo en la conversación del 17/12/2026).
