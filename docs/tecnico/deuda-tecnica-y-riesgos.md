@@ -18,8 +18,8 @@ El detalle de dónde aparece cada cosa en el legacy está en
 | # | Tema | Estado | Riesgo si no se resuelve |
 |---|------|--------|--------------------------|
 | N1 | **Mecanismo de impresión** de los **dos tickets** (comanda del local + comprobante del cliente) | A elegir | **Viable:** el admin corre en un POS **Windows** con impresora térmica, así que ESC/POS es posible. Falta elegir el cómo: `window.print()` + CSS 80 mm, o puente local tipo QZ Tray / agente de impresión. |
-| N2 | **Apertura del cajón de dinero** | A elegir | Comando ESC/POS; depende del mecanismo de N1. El hardware (POS Windows) lo permite. |
-| N3 | **¿El local carga en el admin el pedido que llega por WhatsApp?** | **A definir** (Erik) | El pedido web entra por WhatsApp y no persiste desde la web. Si se carga, cuenta en tickets y reportes; define el `estado` y el `canal` del pedido. No inventar. |
+| N2 | **Cajón de dinero** | Fuera de alcance por ahora | No hay cajón en el local (Erik, 17/12/2026). El diseño del ticket/impresión lo deja **contemplado** para sumarlo a futuro (ESC/POS). |
+| N3 | **¿El local carga en el admin el pedido que llega por WhatsApp?** | **A definir** (Erik) | El pedido web entra por WhatsApp y no persiste desde la web. Si se carga, cuenta en tickets y reportes; define el `estado` y el `origen` del pedido. No inventar. |
 | N4 | **Zona horaria** | Decidido (regla) | Usar `timestamptz` + `America/Argentina/Cordoba`; nunca `toISOString()` para "hoy". El reporte por fecha es sensible a esto. |
 | N5 | **Datos personales del cliente** (Ley 25.326) | Vigilar | La cara pública junta nombre/teléfono/dirección. Pedir solo lo necesario, no loguear completos, no exponer pedidos entre clientes. Sin política de privacidad publicada todavía. |
 | N6 | **Tope de gasto en Railway** | Vigilar | Railway no limita solo; hay que fijar el usage limit (~USD 15–20) y evitar servicios extra. |

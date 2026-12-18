@@ -50,6 +50,9 @@ Es una **herramienta interna de un solo local**: no es SaaS, no es multi-tenant.
 ### Features — historial de construcción
 - [Features](features/README.md) — una carpeta por funcionalidad construida con `/feature` (`NNN-slug/`).
 
+### Benchmark — cómo lo resuelven los demás
+- [Benchmark](benchmark/README.md) — relevamiento de sistemas conocidos (PedidosYa, Fudo, Uber Eats, KDS) antes de diseñar una pantalla. Alimenta las decisiones de producto/técnico, no las reemplaza.
+
 ## Stack (decidido 17/12/2026)
 
 Next.js (App Router) + React + TypeScript · Tailwind CSS · backend en la propia capa de Next
