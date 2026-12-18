@@ -18,18 +18,23 @@ tailwind.config = {
         line:   '#eae3d6',
         wa:     '#25d366',
         waink:  '#128c7e',
-        terra:  '#c2541f'
+        amber:  '#c98a1a'
       },
-      fontFamily: { sans:['Inter','system-ui','sans-serif'] },
+      fontFamily: {
+        sans:['"Space Grotesk"','system-ui','sans-serif'],
+        display:['"Bricolage Grotesque"','system-ui','sans-serif']
+      },
       boxShadow: { card:'0 1px 2px rgba(38,35,29,.06), 0 1px 1px rgba(38,35,29,.04)' }
     }
   }
 }
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  body{font-family:Inter,system-ui,sans-serif}
+  body{font-family:"Space Grotesk",system-ui,sans-serif}
+  .font-display{font-family:"Bricolage Grotesque",system-ui,sans-serif}
   .no-sb::-webkit-scrollbar{display:none}
   .no-sb{-ms-overflow-style:none;scrollbar-width:none}
   .phone{width:390px;min-height:844px}
@@ -45,10 +50,10 @@ tailwind.config = {
       <div class="px-4 pt-4 pb-3 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="h-9 w-9 rounded-lg bg-olive-700 grid place-items-center">
-            <span class="text-cream font-extrabold text-sm leading-none">VO</span>
+            <span class="text-cream font-display font-extrabold text-sm leading-none">VO</span>
           </div>
           <div class="leading-tight">
-            <div class="font-extrabold text-ink text-[15px]">Verde Oliva</div>
+            <div class="font-display font-extrabold text-ink text-[16px] tracking-tight">Verde Oliva</div>
             <div class="text-[11px] text-muted -mt-0.5">Rotisería · Mi Valle Golf</div>
           </div>
         </div>
@@ -86,17 +91,17 @@ tailwind.config = {
 
     <!-- Lista de productos -->
     <main class="px-4 pb-40 pt-2">
-      <h2 class="text-ink font-extrabold text-[17px] mt-3 mb-2">Lomos</h2>
+      <h2 class="font-display text-ink font-extrabold text-[21px] tracking-tight mt-3 mb-2">Lomos</h2>
 
       <!-- card -->
       <article class="flex gap-3 bg-surface border border-line rounded-2xl p-3 shadow-card mb-3">
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2">
-            <h3 class="font-bold text-ink text-[15px]">Lomo completo</h3>
-            <span class="text-[10px] font-bold text-terra bg-terra/10 px-1.5 py-0.5 rounded">Más pedido</span>
+            <h3 class="font-display font-bold text-ink text-[15px] tracking-tight">Lomo completo</h3>
+            <span class="text-[10px] font-bold uppercase tracking-wide text-amber bg-amber/10 px-1.5 py-0.5 rounded">Más pedido</span>
           </div>
           <p class="text-[12.5px] text-muted mt-0.5 leading-snug">Lomo, jamón, queso, lechuga, tomate, huevo y papas.</p>
-          <div class="mt-2 font-extrabold text-ink text-[15px]">$6.800</div>
+          <div class="mt-2 font-display font-extrabold text-ink text-[16px]">$6.800</div>
         </div>
         <div class="relative shrink-0">
           <div class="h-20 w-20 rounded-xl bg-olive-100 grid place-items-center text-olive-400">
@@ -110,9 +115,9 @@ tailwind.config = {
 
       <article class="flex gap-3 bg-surface border border-line rounded-2xl p-3 shadow-card mb-3">
         <div class="flex-1 min-w-0">
-          <h3 class="font-bold text-ink text-[15px]">Lomo simple</h3>
+          <h3 class="font-display font-bold text-ink text-[15px] tracking-tight">Lomo simple</h3>
           <p class="text-[12.5px] text-muted mt-0.5 leading-snug">Lomo, lechuga, tomate y papas.</p>
-          <div class="mt-2 font-extrabold text-ink text-[15px]">$5.400</div>
+          <div class="mt-2 font-display font-extrabold text-ink text-[16px]">$5.400</div>
         </div>
         <div class="relative shrink-0">
           <div class="h-20 w-20 rounded-xl bg-olive-100 grid place-items-center text-olive-400">
@@ -127,9 +132,9 @@ tailwind.config = {
       <!-- card con cantidad ya agregada -->
       <article class="flex gap-3 bg-surface border-2 border-olive-300 rounded-2xl p-3 shadow-card mb-3">
         <div class="flex-1 min-w-0">
-          <h3 class="font-bold text-ink text-[15px]">Lomo a caballo</h3>
+          <h3 class="font-display font-bold text-ink text-[15px] tracking-tight">Lomo a caballo</h3>
           <p class="text-[12.5px] text-muted mt-0.5 leading-snug">Lomo completo con dos huevos fritos.</p>
-          <div class="mt-2 font-extrabold text-ink text-[15px]">$7.300</div>
+          <div class="mt-2 font-display font-extrabold text-ink text-[16px]">$7.300</div>
         </div>
         <div class="shrink-0 flex items-center gap-2 self-center bg-olive-600 rounded-full px-1.5 py-1 text-cream">
           <button aria-label="Quitar uno" class="h-9 w-9 grid place-items-center"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14"/></svg></button>
@@ -138,12 +143,12 @@ tailwind.config = {
         </div>
       </article>
 
-      <h2 class="text-ink font-extrabold text-[17px] mt-6 mb-2">Pizzas</h2>
+      <h2 class="font-display text-ink font-extrabold text-[21px] tracking-tight mt-6 mb-2">Pizzas</h2>
       <article class="flex gap-3 bg-surface border border-line rounded-2xl p-3 shadow-card mb-3">
         <div class="flex-1 min-w-0">
-          <h3 class="font-bold text-ink text-[15px]">Muzzarella</h3>
+          <h3 class="font-display font-bold text-ink text-[15px] tracking-tight">Muzzarella</h3>
           <p class="text-[12.5px] text-muted mt-0.5 leading-snug">Grande, 8 porciones.</p>
-          <div class="mt-2 font-extrabold text-ink text-[15px]">$8.900</div>
+          <div class="mt-2 font-display font-extrabold text-ink text-[16px]">$8.900</div>
         </div>
         <div class="relative shrink-0">
           <div class="h-20 w-20 rounded-xl bg-olive-100 grid place-items-center text-olive-400">
@@ -165,7 +170,7 @@ tailwind.config = {
         </span>
         <span class="flex items-center gap-2">
           <span class="text-[12px] font-medium opacity-90">3 ítems</span>
-          <span class="bg-white/20 rounded-lg px-2 py-1">$14.600</span>
+          <span class="bg-white/20 rounded-lg px-2 py-1 font-display font-extrabold">$14.600</span>
         </span>
       </button>
       <p class="text-center text-[11px] text-muted mt-2">Pagás al recibir · Envío $1.200 a tu zona</p>
