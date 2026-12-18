@@ -38,7 +38,9 @@ Prioridad estilo Must-have / Nice-to-have / Future (práctica estándar de scopi
 **Cara admin (login con Auth.js):**
 - ABMC de **productos** (nombre, rubro, precio, disponibilidad) + **aumento de precio por rubro**.
 - ABMC de **zonas de envío** (nombre + precio).
-- **Tomar / gestionar pedidos** (alta, modificar, eliminar, consultar) desde el POS.
+- **Tomar y gestionar pedidos** desde el POS: alta, ver/buscar, **editar**, **cambiar estado**
+  (`en_preparacion → listo → entregado`), **cancelar** y reimprimir tickets. (Borrado real solo para un
+  error de carga.)
 - **Imprimir 2 tickets** al cerrar el pedido (local + cliente), desde el dashboard a la tickeadora
   instalada en el POS.
 - **Reporte de pedidos por fecha** con total vendido.

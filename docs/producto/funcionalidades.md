@@ -29,8 +29,9 @@ El cliente:
    hora, si la indicó), dirigido al número del local (**deep link `wa.me`**, sin API de WhatsApp). Sin
    pago online; **paga al recibir**.
 
-> **A definir:** si el local, al recibir el pedido por WhatsApp, lo carga en el admin (para imprimir
-> los tickets y que cuente en reportes). No se inventa hasta que Erik lo confirme.
+> **Decidido (Erik, 18/12/2026):** al recibir el pedido por WhatsApp, el **operador lo carga en el
+> admin** (entra como `en_preparacion`, con `origen = whatsapp`), para imprimir los tickets y que
+> cuente en los reportes. Ver [decisiones](../decisiones/README.md) (D10).
 
 **Reglas de la cara pública** (de `.claude/rules`): el armado del total y del mensaje se valida en el
 cliente; **si** en algún momento la cara pública escribiera en la base, todo input se valida y
@@ -46,14 +47,30 @@ servidor** (no alcanza con esconder el link). Contraseñas **hasheadas** (no tex
 legacy).
 
 ### Gestión de pedidos
-- **Ver / listar pedidos** tomados por el local.
-- **Tomar un pedido** (equivalente al alta del legacy): elegir productos por rubro, cantidades, tipo
-  de entrega (envío/retira), datos del cliente, total. Sirve tanto para el pedido de mostrador/teléfono
-  como para transcribir el que llegó por WhatsApp (si se decide cargarlo).
-- **Modificar** y **eliminar** un pedido.
-- **Imprimir los tickets** del pedido (ver "Tickets" abajo).
 
-> Mapeo legacy: `RegistrarPedido`, `ModificarPedido`, `ConsultarPedido`, `EliminarPedido`.
+El operador no solo da de alta: **administra el pedido durante toda su vida**. Acciones:
+
+- **Nuevo pedido** (alta): elegir productos por rubro, cantidades, entrega (envío/retira + zona), datos
+  del cliente, notas; el total se calcula solo. Sirve para el pedido de mostrador/teléfono y para
+  **transcribir el que llegó por WhatsApp** (`origen` lo distingue).
+- **Ver / listar pedidos**, con **búsqueda y filtro** por fecha, estado y origen.
+- **Ver el detalle** de un pedido (ítems, totales, datos de contacto, estado, origen).
+- **Editar** un pedido: agregar/quitar ítems, cambiar cantidades, datos, zona/entrega o notas; el total
+  se recalcula. Permitido mientras el pedido no esté `entregado` ni `cancelado`.
+- **Cambiar el estado**: avanzar el ciclo **`en_preparacion → listo → entregado`**. Es la acción más
+  usada en la hora pico.
+- **Cancelar** un pedido: lo marca `cancelado` (no lo borra). Sale del flujo activo pero **queda en el
+  histórico** y no descuadra los reportes. Es la forma normal de "dar de baja" un pedido.
+- **Eliminar** (borrado real): **reservado para un error de carga** (un pedido recién tipeado mal), no
+  para el uso diario. Borrar un pedido viejo falsea el total vendido; para eso está **cancelar**.
+- **Reimprimir los tickets** (comanda / comprobante) de un pedido ya cargado.
+
+> **Cancelar vs. eliminar** (Erik, 18/12/2026): el uso normal es **cancelar** (estado `cancelado`,
+> conserva histórico). El **eliminar** del legacy (borrado físico, `EliminarPedido`) se deja solo para
+> corregir un error de carga. Ver [decisiones](../decisiones/README.md) (D11).
+>
+> Mapeo legacy: `RegistrarPedido`, `ModificarPedido`, `ConsultarPedido`, `EliminarPedido` — más el
+> **cambio de estado**, que el legacy no tenía explícito.
 
 ### Gestión de productos (ABMC)
 - **Alta / baja / modificación / consulta** de productos (nombre, rubro, precio, disponibilidad).
@@ -76,9 +93,9 @@ pedido, y un modo "Busca" (el cliente retira).
 
 **Decidido (Erik, 17/12/2026):** el envío se modela con **zonas de reparto cargables por el admin**
 (entidad `zona_envio` = nombre + precio; ver [modelo de datos](../tecnico/modelo-de-datos.md)). Se
-arranca con **2–3 zonas**. Al tomar el pedido con `tipo_entrega = envio`, se **elige la zona** (por
-select/autocomplete; a futuro, botones) y el costo de envío sale del **precio de la zona**. Esto
-reemplaza el hack del legacy y permite cambiar precios/zonas sin tocar el catálogo de productos.
+arranca con **2–3 zonas**. Al tomar un pedido **con envío** (`entrega_domicilio = true`), se **elige la
+zona** (por select/autocomplete; a futuro, botones) y el costo de envío sale del **precio de la zona**.
+Esto reemplaza el hack del legacy y permite cambiar precios/zonas sin tocar el catálogo de productos.
 
 ## Tickets
 
@@ -95,8 +112,8 @@ copias).
 **Sin cajón de dinero** por ahora (no hay cajón en el local), pero el diseño del ticket/impresión lo
 **deja contemplado** para sumarlo más adelante (Erik, 17/12/2026).
 
-**Entorno:** el admin corre en un **POS con Windows** con **impresora térmica** conectada (ver
-[arquitectura](../tecnico/arquitectura.md)). Eso hace posible la impresión térmica (ESC/POS). **Punto
-abierto:** imprimir en térmica **desde el navegador no es directo** — probablemente necesite un
-**puente local** (tipo QZ Tray / agente de impresión) o impresión del navegador con CSS 80 mm. Ver
-[deuda-tecnica-y-riesgos](../tecnico/deuda-tecnica-y-riesgos.md).
+**Entorno:** el admin corre en un **POS con Windows** con **impresora térmica (tickeadora) instalada**
+(ver [arquitectura](../tecnico/arquitectura.md)). Los tickets se imprimen **desde el dashboard** hacia
+esa impresora; requisito de puesta en marcha: **instalar la tickeadora**. **Punto abierto (técnico):**
+el *cómo* exacto — impresión del navegador con CSS 80 mm vs un agente/puente local para que salga
+directo sin diálogo. Ver [deuda-tecnica-y-riesgos](../tecnico/deuda-tecnica-y-riesgos.md).

@@ -134,6 +134,19 @@ el admin**, para que se impriman los tickets y cuente en los reportes; no queda 
   sin confirmar", se suma al enum (reversible).
 - **Por qué:** sin esto, los pedidos de WhatsApp no tendrían ticket ni entrarían en el total vendido.
 
+## D11 — Gestión del pedido: cancelar en vez de eliminar
+**18/12/2026 · Decidido**
+
+La pantalla de pedidos no es solo alta: el operador puede **ver/buscar, editar, cambiar el estado**
+(`en_preparacion → listo → entregado`), **cancelar** y **reimprimir** un pedido.
+
+- **Cancelar vs. eliminar:** el uso normal para "dar de baja" un pedido es **cancelarlo** (estado
+  `cancelado`): sale del flujo activo pero **queda en el histórico** y no descuadra el total vendido. El
+  **borrado real** (el `EliminarPedido` del legacy) se reserva para **corregir un error de carga**.
+- **Editar** se permite mientras el pedido no esté `entregado` ni `cancelado`; recalcula el total.
+- **Por qué:** borrar pedidos viejos falsea los reportes; el estado `cancelado` ya está en el enum del
+  schema, así que no cuesta nada hacerlo bien.
+
 ---
 
 ## Decisiones que faltan tomar (A definir)
