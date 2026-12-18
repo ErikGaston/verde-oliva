@@ -101,6 +101,28 @@ al entrar un pedido (el operador no mira la pantalla fija). Pensado para la term
 **VYSE S600, 1366×768, i5-2520M (2011)** → front liviano, sin depender de hover, sin asumir máquina
 potente. Modificadores/aclaraciones simples (lección de Fudo).
 
+### Restricción de hardware (el POS real manda)
+
+El admin corre sobre la terminal real del local (spec confirmada por Erik el 17/12/2026, de la
+publicación de compra): **VYSE S600 doble pantalla táctil (15.6" operador + 11.6" cliente), 1366×768,
+Intel i5-2520M (2 núcleos, 2011), 8 GB DDR3, 256 GB en HDD mecánico, Windows 10 "beta en inglés",
+táctil capacitiva 10 puntos**. De acá sale una regla, no una preferencia:
+
+- **Admin liviano = requisito, no gusto.** Un i5 de 2011 + HDD + 8 GB corriendo Chrome está más
+  exigido que la app nativa vieja. El admin va **Server Components por defecto, mínimo JavaScript en
+  el cliente**, sin animaciones pesadas ni imágenes grandes, bundle chico. Diseñar para **1366×768**,
+  targets táctiles grandes, sin hover.
+- **Comparación con el legacy (lo que cambia sobre este equipo):** el sistema viejo era **nativo y
+  local** (SQL Server en la misma PC) → liviano y **offline**. El nuevo es **web sobre Railway (nube)**
+  → más pesado en el navegador y, sobre todo, **depende de internet**: si se cae la conexión, el
+  mostrador queda sin admin. No invalida el modelo decidido (web + WhatsApp), pero exige **conexión
+  confiable en el local** y conviene un plan B manual si se cae.
+- **SO "beta en inglés":** riesgo de locale/teclado/actualizaciones; no bloquea una web app (lo
+  visible lo controlamos en español), pero es deuda de entorno a vigilar.
+- **Si se pone lento:** el salto más barato es **SSD** (soporta), no más RAM — el cuello es el disco.
+
+> El detalle de estos riesgos como deuda técnica vive en `docs/tecnico/deuda-tecnica-y-riesgos.md`.
+
 ---
 
 ## 4. Decisiones de Erik tomadas en este relevamiento (17/12/2026)

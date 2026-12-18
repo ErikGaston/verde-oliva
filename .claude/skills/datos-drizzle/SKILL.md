@@ -16,6 +16,7 @@ viejo es referencia, no se copia: arrastra deuda que no repetimos.
 | `pedido` | Una compra | Fecha/hora, total, datos de contacto/entrega, **estado** (ver abajo), **origen** (`whatsapp` / `mostrador`) — lo carga el operador |
 | `detalle_pedido` | Líneas del pedido | FK a `pedido`, producto, cantidad, precio unitario **al momento del pedido**, subtotal |
 | `usuario` | Login del admin | Contraseña **hasheada** (bcrypt/argon2), rol. Lo gestiona Auth.js |
+| `zona_envio` | Zona de reparto | Nombre/área y su **costo de envío**; un `pedido` con entrega referencia su zona (detalle en `docs/`). Decisión del 17/12/2026 |
 
 ## Máquina de estados del pedido (modelo de trabajo)
 

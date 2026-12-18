@@ -40,8 +40,9 @@ después estilo. Para cambios no triviales, correr `/code-review` sobre el diff.
 aparezca.
 
 ### 5. Commit con convención
-- **Rama**: se trabaja sobre `development` (o una rama de feature que sale de `development`). **Nunca
-  commitear/pushear a `main` sin pedido explícito de Erik** — `main` es la rama de producción.
+- **Ramas**: `development` (trabajo) y `production` (producción). **No hay `main`.** Se trabaja sobre
+  `development` (o una rama de feature que sale de `development`). **Nunca pushear/mergear a
+  `production` sin pedido explícito de Erik.**
 - Mensaje en español, imperativo, con prefijo: `Feat:`, `Fix:`, `Docs:`, `Refactor:`, `Chore:`,
   `Test:`. Una línea de título + cuerpo si hace falta.
 - Si hay cambios sin commitear de otra tarea, avisar antes de mezclar.
@@ -50,8 +51,8 @@ aparezca.
 ### 6. Push / PR
 - `rtk git push` a `development` (o la rama de feature).
 - Si el flujo lo usa, abrir PR de la rama de feature hacia `development`.
-- **Push a `main` = potencial deploy a producción (Railway)**: solo con OK explícito de Erik, y
-  cumpliendo primero el orden de deploy (variables de entorno y migraciones antes que el código).
+- **Push/merge a `production` = potencial deploy a producción (Railway)**: solo con OK explícito de
+  Erik, y cumpliendo primero el orden de deploy (variables de entorno y migraciones antes que el código).
 
 ### 7. Verificar el deploy
 Si el push disparó un deploy en Railway, **verificar que terminó OK** y hacer un **smoke test** de lo

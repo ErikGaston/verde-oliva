@@ -25,7 +25,9 @@ El detalle de dónde aparece cada cosa en el legacy está en
 | N6 | **Tope de gasto en Railway** | Vigilar | Railway no limita solo; hay que fijar el usage limit (~USD 15–20) y evitar servicios extra. |
 | N7 | **Validación de input público** | Decidido (regla) | Todo input del cliente se valida/sanitiza en el servidor; consultas siempre por el ORM, nunca SQL por string. |
 | N8 | **Flujo de ramas y deploy** | Decidido (falta conectar Railway) | Código en GitHub; rama **`production`** = producción (Erik la llama "master"), **`development`** = integración. **Mergear `development → production` dispara el deploy en Railway.** Riesgo operativo: **un merge a `production` publica** → no mergear sin querer desplegar. El remoto ya tiene ambas ramas; falta **conectar Railway a `production`**. |
-| N9 | **Admin táctil en 1366×768 con CPU vieja** | Vigilar | El POS (i5-2520M, 2011, pantalla chica, táctil) obliga a un front liviano, targets grandes y sin hover. No asumir una máquina potente ni una pantalla grande. |
+| N9 | **Admin liviano es REQUISITO (hardware viejo)** | Vigilar | VYSE S600: i5-2520M (2 núcleos, 2011), 8 GB DDR3, **256 GB en HDD mecánico (no SSD)**, 1366×768, táctil. Chrome ahí está más exigido que la app nativa vieja → **Server Components por defecto**, mínimo JS en cliente, bundle chico, sin animaciones/imágenes pesadas en el admin, diseño a 1366×768, targets grandes sin hover. Si se pone lento, el salto barato es **SSD** (el cuello es el disco), no RAM. |
+| N10 | **Dependencia de internet del admin** | Trade-off a mitigar | El legacy era nativo + SQL Server local → funcionaba **offline**. El nuevo es web sobre Railway (nube): si se cae internet, el mostrador se queda **sin admin en hora pico**. No invalida el modelo web+WhatsApp (decidido), pero exige **conexión confiable en el local** + un **plan B manual** (anotar y cargar después). |
+| N11 | **SO "beta en inglés" en el POS** | Anotar | El POS trae Windows 10 versión beta en inglés: riesgo de locale/teclado/actualizaciones. No bloquea la web (lo visible lo controlamos en español), pero conviene tenerlo presente. |
 
 ---
 
