@@ -31,14 +31,21 @@ DATABASE_URL=postgresql://usuario:password@host:5432/basededatos
 
 # Secreto de Auth.js (login del admin). Generarlo con: npx auth secret
 AUTH_SECRET=
+
+# Usuario admin inicial (solo se usa al correr el seed, se puede borrar después)
+SEED_ADMIN_EMAIL=
+SEED_ADMIN_PASSWORD=
 ```
 
-Generar y aplicar el schema de la base:
+Aplicar el schema y sembrar el usuario admin:
 
 ```bash
-npx drizzle-kit generate   # genera el SQL de migración en ./drizzle
-npx drizzle-kit migrate    # lo aplica a la base de DATABASE_URL
+npm run db:migrate   # aplica la migración a la base de DATABASE_URL
+npm run db:seed      # crea el usuario admin con SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD
 ```
+
+> Si cambiás el schema (`src/lib/db/schema.ts`), regenerá la migración con `npm run db:generate`
+> antes de `db:migrate`.
 
 Levantar en desarrollo:
 
@@ -54,6 +61,9 @@ npm run dev        # http://localhost:3000
 | `npm run build` | Build de producción |
 | `npm run start` | Sirve el build |
 | `npm run lint` | ESLint |
+| `npm run db:generate` | Genera una migración SQL desde el schema de Drizzle |
+| `npm run db:migrate` | Aplica las migraciones a la base de `DATABASE_URL` |
+| `npm run db:seed` | Crea el usuario admin inicial |
 
 ## Estructura
 
