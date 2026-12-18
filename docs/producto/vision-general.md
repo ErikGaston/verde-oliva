@@ -42,12 +42,14 @@ Windows** (ver [arquitectura](../tecnico/arquitectura.md)).
 
 | Actor | Acceso | Qué hace |
 |---|---|---|
-| **Cliente final** | Público, sin login | Ve el menú, arma el pedido y lo **envía por WhatsApp**; paga al recibir. |
-| **Staff / admin** | Login (Auth.js) | Gestiona productos y pedidos, imprime tickets, consulta y reportes. |
+| **Cliente** | Público, sin login | Ve el menú, arma el pedido y lo **envía por WhatsApp**; paga al recibir. Es un concepto para nombrarlo: **no es un usuario del sistema** (no se loguea ni se registra, por ahora). |
+| **Administrador** (`admin`) | Login (Auth.js) | Maneja todo el dashboard: productos y precios, zonas de envío, reportes y usuarios. Hace también todo lo del operador. |
+| **Operador** (`operador`) | Login (Auth.js) | **Toma y gestiona los pedidos** (alta, modificación, estado) e **imprime los tickets**. |
 
-> El legacy tenía dos perfiles de staff (`Identificacion` 0 = completo, 1 = reducido). Si el nuevo
-> mantiene esa distinción (p. ej. `admin` vs `cajero`) está **a definir**; por ahora la cara admin se
-> documenta como un único rol protegido.
+> Decidido por Erik (17/12/2026) y reflejado en el código (`rol_usuario` enum `admin` \| `operador`).
+> El legacy tenía dos perfiles de staff (`Identificacion` 0/1); el nuevo los nombra `admin` y
+> `operador`. **A confirmar:** el reparto fino de permisos (qué ve/hace exactamente cada uno); los dos
+> roles en sí ya están decididos.
 
 ## Flujo del pedido (cliente web)
 

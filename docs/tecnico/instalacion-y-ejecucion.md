@@ -4,9 +4,10 @@
 
 Cómo levantar el **sistema nuevo** (Next.js) en desarrollo y desplegarlo en Railway.
 
-> **Propuesta / a validar.** El proyecto todavía no está scaffoldeado (al 17/12/2026 el repo tiene
-> solo README + `.gitignore`). Los comandos son los estándar del stack; ajustar a lo que defina la
-> sesión que arma el andamiaje (gestor de paquetes, nombres de scripts, dónde vive el código).
+> **Estado (17/12/2026):** la app ya está **scaffoldeada** (Next.js 16 App Router, TS estricto,
+> Tailwind 4, Drizzle con schema + migración inicial, Auth.js v5 protegiendo `/admin`). Compila y
+> buildea. **Falta para correrla:** crear `.env` (`DATABASE_URL`, `AUTH_SECRET`), aplicar la migración
+> y sembrar un usuario. La cara pública y el panel real son placeholders (se diseñan con `/feature`).
 
 ## Requisitos
 
@@ -16,6 +17,7 @@ Cómo levantar el **sistema nuevo** (Next.js) en desarrollo y desplegarlo en Rai
 | Gestor de paquetes | **pnpm** (preferido en este entorno); también sirve npm. |
 | PostgreSQL | En desarrollo: instancia local o una base de Railway. |
 | Cuenta Railway | Para el deploy (app + Postgres). |
+| Impresora térmica (POS) | Para imprimir los tickets desde el dashboard: **instalar la tickeadora** en el POS Windows. |
 
 Al ser web, el desarrollo funciona en Windows/Mac/Linux (el legacy estaba atado a Windows).
 
@@ -40,7 +42,7 @@ copian sus valores** (regla de seguridad); se citan solo por nombre.
 pnpm install
 
 # 2. Schema → base (Drizzle)
-pnpm drizzle-kit generate   # genera migraciones desde src/db/schema.ts
+pnpm drizzle-kit generate   # genera migraciones desde src/lib/db/schema.ts
 pnpm drizzle-kit migrate    # las aplica (en desarrollo, 'push' empuja el schema directo)
 
 # 3. Datos iniciales (seeds)

@@ -45,7 +45,10 @@ como tope.
 - **Riesgo:** Railway no corta solo al llegar al límite (riesgo N6); dependencia de internet (N10).
 - Railway se conecta **después** de la primera versión desplegable; recién ahí un push a `production`
   dispara deploy.
-- **Dato pendiente:** números de pricing de Railway con fecha de consulta (regla de datos de terceros).
+- **Pricing (consultado 17/12/2026, docs.railway.com):** plan Hobby **USD 5/mes de suscripción + USD 5
+  de uso incluido**; el consumo por encima de ese crédito se factura aparte y **el crédito no se
+  acumula**. Railway **no corta solo** al agotarlo: de ahí el usage limit. *(Dato de tercero, con
+  fecha; verificar en railway.com/pricing antes de fijar un costo.)*
 
 ## D4 — El pedido público entra por WhatsApp (deep link), sin pago online
 **17/12/2026 · Decidido**
@@ -77,8 +80,10 @@ Al cerrar un pedido en el admin se imprimen **2 copias** (comanda del local + co
 como hacía el sistema viejo. **No hay cajón de dinero** en el local por ahora, pero el diseño del
 ticket/impresión lo deja **contemplado** para sumarlo a futuro.
 
-- **Punto abierto:** imprimir en térmica **desde el navegador** no es directo; probablemente necesite
-  un **puente local** (tipo QZ Tray) o impresión del navegador con CSS 80 mm (riesgos N1/N2).
+**Cómo imprime (Erik, 17/12/2026):** los tickets salen **desde el dashboard** hacia la **tickeadora
+(impresora térmica) instalada en el POS**. Requisito de puesta en marcha: **instalar la impresora** en
+esa máquina. Queda abierto solo el detalle técnico (impresión del navegador con CSS 80 mm vs
+agente/puente local para impresión directa) — ver riesgo N1.
 
 ## D7 — Modelo de datos rehecho en Postgres (no se copia el SQL viejo)
 **17/12/2026 · Decidido**
@@ -101,13 +106,26 @@ conectado).
 - **Por qué:** separar integración de producción, con un disparador de deploy claro.
 - Mientras Railway no esté conectado, un push a `production` todavía no despliega.
 
+## D9 — Roles: cliente (sin login), administrador, operador
+**17/12/2026 · Decidido**
+
+Tres roles. **Cliente:** quien pide por la web pública; **no se loguea ni es usuario del sistema** (por
+ahora), el término es solo para nombrarlo. Con login, dos roles en la tabla `usuarios` (columna `rol`,
+enum `admin` | `operador`, **ya en el código** `src/lib/db/schema.ts`):
+- **`admin` (administrador):** maneja todo el dashboard — productos, precios, zonas, reportes, usuarios.
+- **`operador`:** toma y gestiona los pedidos e imprime los tickets. Rol por defecto de un usuario nuevo.
+
+- **Por qué:** separa a quien configura el sistema (precios, catálogo) de quien solo opera el mostrador,
+  como el legacy separaba dos perfiles (`Identificacion` 0/1).
+- **A confirmar:** el reparto fino de permisos; los dos roles en sí están decididos.
+
 ---
 
 ## Decisiones que faltan tomar (A definir)
 
-- Si el operador **carga en el sistema el pedido que llega por WhatsApp** (define estados
-  `pendiente/confirmado` y si los pedidos web entran en tickets/reportes).
-- **Mecanismo de impresión térmica** desde la web (puente local vs CSS de navegador).
+- Si el operador **carga en el sistema el pedido que llega por WhatsApp** (y si hay un estado previo
+  "pendiente/confirmado"; define si los pedidos web entran en tickets/reportes).
 - **Métricas de éxito** del MVP (ver [alcance-mvp](../producto/alcance-mvp.md)).
-- Trasladar acá los **números de pricing** (Railway) y el porqué de descartar Supabase (hoy solo en la
-  conversación del 17/12/2026).
+- **Detalle técnico de la impresión** (CSS de navegador vs agente/puente local) — la dirección ya está
+  decidida (D6).
+- Trasladar acá **el porqué de descartar Supabase** (hoy solo en la conversación del 17/12/2026).
