@@ -31,12 +31,20 @@ está la vista de conjunto.
 
 1. Entra al admin (sesión validada en el servidor).
 2. Carga un pedido: productos por rubro, cantidades, **envío/retira (+ zona)**, datos de contacto.
-3. Cierra el pedido → se imprimen **2 tickets** (comanda del local + comprobante del cliente).
+3. Cierra el pedido → se imprimen **2 tickets** (comanda del local + comprobante del cliente). El pedido
+   queda en **`en_preparacion`**.
+4. **Durante la vida del pedido** el operador puede: **editarlo** (ítems, cantidades, datos),
+   **avanzar su estado** (`en_preparacion → listo → entregado`), **cancelarlo** (queda `cancelado`, no
+   se borra) o **reimprimir** sus tickets.
 
 **Criterios de aceptación:**
-- Solo con sesión válida se puede cargar/cerrar un pedido.
-- El total y el costo de envío (según zona) se calculan en el servidor.
-- Al cerrar, salen **las dos copias** del ticket.
+- Solo con sesión válida se puede cargar, editar, cambiar estado o cancelar un pedido.
+- El total y el costo de envío (según zona) se calculan en el servidor; **editar** un pedido recalcula
+  el total.
+- Al cerrar, salen **las dos copias** del ticket; se pueden **reimprimir** después.
+- **Cancelar** marca el pedido `cancelado` y lo saca del flujo activo **sin borrarlo** (no descuadra el
+  reporte). El **borrado real** queda solo para un error de carga.
+- No se edita ni se reabre un pedido ya `entregado` o `cancelado`.
 - El pedido queda registrado para el **reporte por fecha**.
 - Este mismo flujo sirve para **transcribir lo que llegó por WhatsApp**: el operador lo carga como un
   pedido más (entra como `en_preparacion`, con `origen = whatsapp`).

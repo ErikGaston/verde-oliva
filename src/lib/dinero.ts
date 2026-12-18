@@ -36,3 +36,17 @@ export function centavosAPesos(centavos: number): string {
   const cent = abs % 100;
   return `$ ${signo}${agruparMiles(pesos)},${cent.toString().padStart(2, '0')}`;
 }
+
+/**
+ * Formato corto para mostrar precios en el menú: "$6.800" cuando es monto
+ * entero, "$6.800,50" cuando hay centavos. Más limpio que la versión completa
+ * para la grilla de productos.
+ */
+export function precioCorto(centavos: number): string {
+  const signo = centavos < 0 ? '-' : '';
+  const abs = Math.abs(Math.round(centavos));
+  const pesos = Math.floor(abs / 100);
+  const cent = abs % 100;
+  const base = `$${signo}${agruparMiles(pesos)}`;
+  return cent === 0 ? base : `${base},${cent.toString().padStart(2, '0')}`;
+}

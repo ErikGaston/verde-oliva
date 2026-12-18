@@ -1,0 +1,437 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import {
+  agregarItem,
+  cambiarCantidad,
+  totalCarritoCentavos,
+  type ItemCarrito,
+} from "@/lib/carrito";
+import { precioCorto } from "@/lib/dinero";
+import { construirLinkWhatsApp, type PedidoWhatsApp } from "@/lib/whatsapp";
+import type { ProductoMenu } from "@/lib/datos-muestra";
+
+type TipoEntrega = "envio" | "retira";
+
+interface LocalConfig {
+  nombre: string;
+  zona: string;
+  whatsapp: string;
+  costoEnvioCentavos: number;
+  abierto: boolean;
+}
+
+interface Props {
+  productos: ProductoMenu[];
+  categorias: readonly string[];
+  local: LocalConfig;
+}
+
+export default function MenuPublico({ productos, categorias, local }: Props) {
+  const [carrito, setCarrito] = useState<ItemCarrito[]>([]);
+  const [entrega, setEntrega] = useState<TipoEntrega>("envio");
+  const [busqueda, setBusqueda] = useState("");
+  const [categoriaActiva, setCategoriaActiva] = useState<string | null>(null);
+
+  const costoEnvio = entrega === "envio" ? local.costoEnvioCentavos : 0;
+  const total = totalCarritoCentavos(carrito, costoEnvio);
+  const cantidadItems = carrito.reduce((acc, i) => acc + i.cantidad, 0);
+  const cantidadDe = (id: number) =>
+    carrito.find((i) => i.productoId === id)?.cantidad ?? 0;
+
+  const grupos = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    const coincide = (p: ProductoMenu) =>
+      (!categoriaActiva || p.categoria === categoriaActiva) &&
+      (!q ||
+        p.nombre.toLowerCase().includes(q) ||
+        p.descripcion.toLowerCase().includes(q));
+    return categorias
+      .map((cat) => ({
+        categoria: cat,
+        items: productos.filter((p) => p.categoria === cat && coincide(p)),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [productos, categorias, busqueda, categoriaActiva]);
+
+  const linkWhatsApp = useMemo(() => {
+    if (carrito.length === 0) return null;
+    const pedido: PedidoWhatsApp = {
+      items: carrito.map((i) => ({
+        nombre: i.nombre,
+        cantidad: i.cantidad,
+        precioUnitarioCentavos: i.precioUnitarioCentavos,
+      })),
+      totalCentavos: total,
+      entrega,
+    };
+    try {
+      return construirLinkWhatsApp(local.whatsapp, pedido);
+    } catch {
+      return null;
+    }
+  }, [carrito, total, entrega, local.whatsapp]);
+
+  const agregar = (p: ProductoMenu) =>
+    setCarrito((c) =>
+      agregarItem(c, {
+        productoId: p.id,
+        nombre: p.nombre,
+        precioUnitarioCentavos: p.precioCentavos,
+      }),
+    );
+  const cambiar = (id: number, cantidad: number) =>
+    setCarrito((c) => cambiarCantidad(c, id, cantidad));
+
+  return (
+    <>
+      <div className="mx-auto min-h-dvh max-w-md bg-cream">
+        <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
+          <div className="flex items-center justify-between px-4 pb-3 pt-4">
+            <div className="flex items-center gap-2.5">
+              <div className="grid h-9 w-9 place-items-center rounded-lg bg-olive-700">
+                <span className="font-display text-sm font-extrabold leading-none text-cream">
+                  VO
+                </span>
+              </div>
+              <div className="leading-tight">
+                <div className="font-display text-[16px] font-extrabold tracking-tight text-ink">
+                  {local.nombre}
+                </div>
+                <div className="-mt-0.5 text-[11px] text-muted">
+                  Rotisería · {local.zona}
+                </div>
+              </div>
+            </div>
+            {local.abierto ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-olive-100 px-2.5 py-1 text-[12px] font-semibold text-olive-700">
+                <span className="h-2 w-2 rounded-full bg-olive-500" /> Abierto
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-line px-2.5 py-1 text-[12px] font-semibold text-muted">
+                <span className="h-2 w-2 rounded-full bg-muted" /> Cerrado
+              </span>
+            )}
+          </div>
+
+          <div className="px-4 pb-3">
+            <div
+              role="tablist"
+              aria-label="Tipo de entrega"
+              className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-olive-50 p-1 text-[13px] font-semibold"
+            >
+              <EntregaTab
+                activo={entrega === "envio"}
+                onClick={() => setEntrega("envio")}
+              >
+                Envío a domicilio
+              </EntregaTab>
+              <EntregaTab
+                activo={entrega === "retira"}
+                onClick={() => setEntrega("retira")}
+              >
+                Retiro en el local
+              </EntregaTab>
+            </div>
+          </div>
+
+          <div className="px-4 pb-3">
+            <div className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-olive-500">
+              <IconBuscar />
+              <input
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                placeholder="Buscar en el menú…"
+                aria-label="Buscar en el menú"
+                className="w-full bg-transparent text-[14px] text-ink outline-none placeholder:text-muted"
+              />
+            </div>
+          </div>
+
+          <nav
+            aria-label="Rubros"
+            className="no-sb flex gap-2 overflow-x-auto px-4 pb-3 text-[13px] font-semibold"
+          >
+            <Chip
+              activo={categoriaActiva === null}
+              onClick={() => setCategoriaActiva(null)}
+            >
+              Todos
+            </Chip>
+            {categorias.map((cat) => (
+              <Chip
+                key={cat}
+                activo={categoriaActiva === cat}
+                onClick={() => setCategoriaActiva(cat)}
+              >
+                {cat}
+              </Chip>
+            ))}
+          </nav>
+        </header>
+
+        <main className="px-4 pb-40 pt-2">
+          {grupos.length === 0 ? (
+            <p className="mt-10 text-center text-[14px] text-muted">
+              No encontramos nada con esa búsqueda.
+            </p>
+          ) : (
+            grupos.map((grupo) => (
+              <section key={grupo.categoria}>
+                <h2 className="mb-2 mt-6 font-display text-[21px] font-extrabold tracking-tight text-ink first:mt-3">
+                  {grupo.categoria}
+                </h2>
+                {grupo.items.map((p) => (
+                  <ProductoCard
+                    key={p.id}
+                    producto={p}
+                    cantidad={cantidadDe(p.id)}
+                    onAgregar={() => agregar(p)}
+                    onCambiar={(n) => cambiar(p.id, n)}
+                  />
+                ))}
+              </section>
+            ))
+          )}
+        </main>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40">
+        <div className="mx-auto max-w-md bg-gradient-to-t from-cream via-cream to-transparent p-3 pt-8">
+          {linkWhatsApp ? (
+            <a
+              href={linkWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-14 w-full items-center justify-between rounded-2xl bg-wa px-5 text-[15px] font-bold text-white shadow-lg transition active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-waink"
+            >
+              <span className="flex items-center gap-2.5">
+                <IconWhatsApp />
+                Pedir por WhatsApp
+              </span>
+              <span className="flex items-center gap-2">
+                <span className="text-[12px] font-medium opacity-90">
+                  {cantidadItems} {cantidadItems === 1 ? "ítem" : "ítems"}
+                </span>
+                <span className="rounded-lg bg-white/20 px-2 py-1 font-display font-extrabold">
+                  {precioCorto(total)}
+                </span>
+              </span>
+            </a>
+          ) : (
+            <div className="flex h-14 w-full items-center justify-center rounded-2xl border border-line bg-surface px-5 text-[14px] font-semibold text-muted">
+              Elegí algo del menú para pedir
+            </div>
+          )}
+          <p className="mt-2 text-center text-[11px] text-muted">
+            Pagás al recibir
+            {entrega === "envio"
+              ? ` · Envío ${precioCorto(local.costoEnvioCentavos)} a tu zona`
+              : " · Retirás en el local"}
+          </p>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function EntregaTab({
+  activo,
+  onClick,
+  children,
+}: {
+  activo: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={activo}
+      onClick={onClick}
+      className={`rounded-lg py-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500 ${
+        activo ? "bg-surface text-ink shadow-card" : "text-muted"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Chip({
+  activo,
+  onClick,
+  children,
+}: {
+  activo: boolean;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={activo}
+      onClick={onClick}
+      className={`shrink-0 rounded-full px-3.5 py-1.5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500 ${
+        activo
+          ? "bg-olive-700 text-cream"
+          : "border border-line bg-surface text-ink"
+      }`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function ProductoCard({
+  producto,
+  cantidad,
+  onAgregar,
+  onCambiar,
+}: {
+  producto: ProductoMenu;
+  cantidad: number;
+  onAgregar: () => void;
+  onCambiar: (cantidad: number) => void;
+}) {
+  const enCarrito = cantidad > 0;
+  return (
+    <article
+      className={`mb-3 flex gap-3 rounded-2xl bg-surface p-3 shadow-card ${
+        enCarrito ? "border-2 border-olive-300" : "border border-line"
+      }`}
+    >
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-2">
+          <h3 className="font-display text-[15px] font-bold tracking-tight text-ink">
+            {producto.nombre}
+          </h3>
+          {producto.destacado ? (
+            <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+              Más pedido
+            </span>
+          ) : null}
+        </div>
+        <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
+          {producto.descripcion}
+        </p>
+        <div className="mt-2 font-display text-[16px] font-extrabold text-ink">
+          {precioCorto(producto.precioCentavos)}
+        </div>
+      </div>
+
+      {enCarrito ? (
+        <div className="flex shrink-0 items-center gap-2 self-center rounded-full bg-olive-600 px-1.5 py-1 text-cream">
+          <button
+            type="button"
+            aria-label={`Quitar uno de ${producto.nombre}`}
+            onClick={() => onCambiar(cantidad - 1)}
+            className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
+          >
+            <IconMenos />
+          </button>
+          <span className="w-4 text-center font-bold" aria-live="polite">
+            {cantidad}
+          </span>
+          <button
+            type="button"
+            aria-label={`Agregar uno de ${producto.nombre}`}
+            onClick={() => onCambiar(cantidad + 1)}
+            className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
+          >
+            <IconMas />
+          </button>
+        </div>
+      ) : (
+        <div className="relative shrink-0">
+          <div className="grid h-20 w-20 place-items-center rounded-xl bg-olive-100 text-olive-400">
+            <IconBolsa />
+          </div>
+          <button
+            type="button"
+            aria-label={`Agregar ${producto.nombre}`}
+            onClick={onAgregar}
+            className="absolute -bottom-2 -right-2 grid h-11 w-11 place-items-center rounded-full bg-olive-600 text-cream shadow-lg transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-800"
+          >
+            <IconMas />
+          </button>
+        </div>
+      )}
+    </article>
+  );
+}
+
+function IconBuscar() {
+  return (
+    <svg
+      className="h-4 w-4 text-muted"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      aria-hidden="true"
+    >
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3-3" />
+    </svg>
+  );
+}
+
+function IconMas() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      aria-hidden="true"
+    >
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function IconMenos() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2.4}
+      aria-hidden="true"
+    >
+      <path d="M5 12h14" />
+    </svg>
+  );
+}
+
+function IconBolsa() {
+  return (
+    <svg
+      className="h-7 w-7"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.6}
+      aria-hidden="true"
+    >
+      <path d="M4 7h16M6 7l1 13h10l1-13M9 7V5a3 3 0 0 1 6 0v2" />
+    </svg>
+  );
+}
+
+function IconWhatsApp() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-1-.3-1.6-.6-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.5-.3.3c-.1.1-.3.3-.1.5.1.3.7 1.1 1.4 1.7.9.8 1.7 1.1 2 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.6-.1 1.1Z" />
+    </svg>
+  );
+}

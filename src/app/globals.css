@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Tokens de diseño de Verde Oliva (paleta oliva + crema, tipografías no-IA).
+   Definición en docs/benchmark/mockups/publica.html (aprobado 18/12/2026). */
+@theme {
+  --color-olive-50: #f4f6ee;
+  --color-olive-100: #e7edda;
+  --color-olive-200: #cfdbb6;
+  --color-olive-300: #aec088;
+  --color-olive-400: #8ca45f;
+  --color-olive-500: #6f8a43;
+  --color-olive-600: #566d33;
+  --color-olive-700: #43552a;
+  --color-olive-800: #374525;
+  --color-olive-900: #2f3a22;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --color-cream: #faf7f0;
+  --color-surface: #ffffff;
+  --color-ink: #26231d;
+  --color-muted: #6f6a60;
+  --color-line: #eae3d6;
+  --color-wa: #25d366;
+  --color-waink: #128c7e;
+  --color-accent: #c98a1a;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgba(38, 35, 29, 0.06), 0 1px 1px rgba(38, 35, 29, 0.04);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* Oculta la barra de scroll en los carruseles horizontales (rubros). */
+.no-sb::-webkit-scrollbar {
+  display: none;
+}
+.no-sb {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

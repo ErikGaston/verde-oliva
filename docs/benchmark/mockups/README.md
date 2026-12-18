@@ -1,6 +1,6 @@
 # Mockups de diseño — Verde Oliva
 
-> **Última revisión:** 2026-12-17 · Borradores de exploración visual. **No es diseño decidido.**
+> **Última revisión:** 2026-12-18 · Borradores de exploración visual. Tipografía de la pública ya elegida (ver abajo); el resto sigue sin decidir.
 
 Prototipos HTML autónomos (Tailwind por CDN) para **ver y tocar** el diseño antes de codear la app
 real. Se abren con doble clic en cualquier navegador — **ideal probarlos en la POS del local** para
@@ -28,8 +28,18 @@ de IA (ver por qué en [el benchmark](../2026-12-17-sistemas-de-pedido.md) y las
 
 | Archivo | Qué es |
 |---|---|
-| `publica.html` | Cara pública con carrito y barra de WhatsApp (dirección "oliva sobria", primer intento). |
-| `admin.html` | Admin "Tomar pedido" a 1366×768 táctil (rubros, grilla, pedido en curso, cerrar e imprimir). |
+| `publica.html` | Cara pública con carrito y barra de WhatsApp. **Tipografía elegida (18/12/2026): Bricolage Grotesque + Space Grotesk, acento oliva.** |
+| `admin.html` | Admin "Tomar pedido" a 1366×768 táctil (rubros, grilla, pedido en curso, cerrar e imprimir). Aprobado como está. |
+
+### Elección de tipografía de la pública (18/12/2026)
+
+Sobre el layout de `publica.html` se probaron dos sistemas tipográficos no-IA (se descartó Inter).
+Renders en [`capturas/publica/`](capturas/publica/):
+
+| Opción | Tipografía + acento | Resultado |
+|---|---|---|
+| A | Fraunces (serif) + Hanken Grotesk, acento terracota | Más cálida/artesanal. Descartada. |
+| **B ✓** | **Bricolage Grotesque + Space Grotesk, acento oliva** | **Elegida por Erik** — más moderna y limpia, mantiene el verde. Es la que quedó en `publica.html`. |
 
 ## Capturas
 
