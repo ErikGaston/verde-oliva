@@ -12,16 +12,16 @@ Reemplazar el sistema de escritorio viejo por una web que el local **use de verd
 menú al público, recibir pedidos (por WhatsApp desde la web y cargados en el mostrador), y gestionar
 productos, pedidos y reportes desde un panel admin en el POS.
 
-## Métricas de éxito — A definir
+## Métricas de éxito
 
-Erik todavía no fijó métricas. **Propuesta** de candidatas a confirmar:
-- El local **deja de usar el sistema viejo** para operar (corte real).
-- Los pedidos que llegan por WhatsApp desde la web llegan **completos y legibles** (sin errores de
-  armado del mensaje).
-- Cargar un pedido en el POS es **igual o más rápido** que en el sistema viejo.
-- El reporte por fecha cuadra con lo que vendió el local.
+Fijadas por Erik (18/12/2026). Son observables sin instrumentar nada, en una semana de uso real:
 
-> Sin métricas no hay forma objetiva de decir "el MVP funcionó". Conviene fijar 2–3.
+1. **Corte del sistema viejo** — el local opera 100% con el nuevo y apaga el viejo. Medición: sí/no +
+   fecha. Es la prueba de fuego; si no pasa, el resto no importa.
+2. **Pedidos por WhatsApp desde la web** — cantidad en una semana + % que llegan **bien armados** (sin
+   pedirle al cliente que repita). Mide que la cara pública trae pedidos y que el mensaje sale legible.
+3. **Tiempo de cargar un pedido en el POS (hora pico)** — cronometrar unos pedidos y comparar con el
+   viejo. Mide que la web no haya hecho más lenta la operación en el hardware viejo.
 
 ## Alcance — Must / Nice / Future
 
@@ -53,7 +53,6 @@ Prioridad estilo Must-have / Nice-to-have / Future (práctica estándar de scopi
 ### A definir (Erik) — bloquea parte del alcance
 - Si el admin **carga el pedido que llega por WhatsApp** (y si hay un estado previo
   "pendiente/confirmado"). Define si los pedidos web cuentan en tickets/reportes.
-- **Métricas de éxito** (arriba).
 
 > **Impresión:** ya decidida — los tickets salen desde el dashboard a la tickeadora instalada en el
 > POS (falta solo el detalle de implementación; ver [decisiones](../decisiones/README.md) D6).

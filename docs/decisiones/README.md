@@ -128,6 +128,5 @@ enum `admin` | `operador`, **ya en el código** `src/lib/db/schema.ts`):
 
 - Si el operador **carga en el sistema el pedido que llega por WhatsApp** (y si hay un estado previo
   "pendiente/confirmado"; define si los pedidos web entran en tickets/reportes).
-- **Métricas de éxito** del MVP (ver [alcance-mvp](../producto/alcance-mvp.md)).
 - **Detalle técnico de la impresión** (CSS de navegador vs agente/puente local) — la dirección ya está
   decidida (D6).
