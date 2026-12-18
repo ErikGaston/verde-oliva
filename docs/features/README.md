@@ -1,0 +1,32 @@
+# Features
+
+> **Última revisión:** 2026-12-17
+
+Acá vive la documentación de cada **funcionalidad** construida con el workflow **`/feature`** (skill
+`feature` del proyecto). **Una carpeta por feature**, nombrada `NNN-slug/` (número correlativo +
+slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin/`.
+
+Todavía **no hay features** documentadas: el repo recién arranca y la app no está scaffoldeada.
+
+## Qué contiene la carpeta de una feature
+
+El workflow `/feature` va de punta a punta (encuadre → PRD → diseño UX/UI → plan técnico →
+**Gate 1: Erik aprueba** → desarrollo → code review → QA → documentación → **Gate 2: Erik aprueba
+publicar**) y deja su rastro en `docs/features/NNN-slug/`. Típicamente:
+
+| Archivo | Qué es |
+|---|---|
+| `prd.md` | Qué problema resuelve, alcance, criterios de aceptación. |
+| `diseno-ux.md` | Flujo y prototipo de UI. |
+| `plan-tecnico.md` | Cómo se implementa (rutas, datos, componentes). |
+| `qa.md` | Qué se probó y resultado. |
+
+> La estructura exacta la define el workflow `/feature`; esta tabla es orientativa. Cada feature deja
+> su carpeta propia para que quede el historial de por qué y cómo se construyó.
+
+## Relación con el resto de `docs/`
+
+- La documentación **estable** del producto (qué es, cómo funciona hoy) vive en
+  [`producto/`](../producto/) y [`tecnico/`](../tecnico/).
+- `features/` es el **historial de construcción**: una feature terminada actualiza los docs de
+  `producto/` y `tecnico/` que correspondan, y deja su carpeta acá como registro.
