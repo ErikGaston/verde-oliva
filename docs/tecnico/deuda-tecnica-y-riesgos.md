@@ -1,0 +1,54 @@
+# Deuda técnica y riesgos
+
+> **Última revisión:** 2026-12-17
+
+El sistema nuevo todavía **no tiene código** (repo recién iniciado), así que acá no hay bugs propios.
+Este documento tiene dos partes:
+
+1. **Puntos abiertos y riesgos del sistema nuevo** — lo que falta decidir o vigilar.
+2. **Lecciones del legacy** — qué estaba roto/frágil en el sistema viejo y por qué **no** repetirlo.
+
+El detalle de dónde aparece cada cosa en el legacy está en
+[legacy/referencia.md](../legacy/referencia.md).
+
+---
+
+## 1. Puntos abiertos y riesgos del sistema nuevo
+
+| # | Tema | Estado | Riesgo si no se resuelve |
+|---|------|--------|--------------------------|
+| N1 | **Mecanismo de impresión** de los **dos tickets** (comanda del local + comprobante del cliente) | A elegir | **Viable:** el admin corre en un POS **Windows** con impresora térmica, así que ESC/POS es posible. Falta elegir el cómo: `window.print()` + CSS 80 mm, o puente local tipo QZ Tray / agente de impresión. |
+| N2 | **Apertura del cajón de dinero** | A elegir | Comando ESC/POS; depende del mecanismo de N1. El hardware (POS Windows) lo permite. |
+| N3 | **¿El local carga en el admin el pedido que llega por WhatsApp?** | **A definir** (Erik) | El pedido web entra por WhatsApp y no persiste desde la web. Si se carga, cuenta en tickets y reportes; define el `estado` y el `canal` del pedido. No inventar. |
+| N4 | **Zona horaria** | Decidido (regla) | Usar `timestamptz` + `America/Argentina/Cordoba`; nunca `toISOString()` para "hoy". El reporte por fecha es sensible a esto. |
+| N5 | **Datos personales del cliente** (Ley 25.326) | Vigilar | La cara pública junta nombre/teléfono/dirección. Pedir solo lo necesario, no loguear completos, no exponer pedidos entre clientes. Sin política de privacidad publicada todavía. |
+| N6 | **Tope de gasto en Railway** | Vigilar | Railway no limita solo; hay que fijar el usage limit (~USD 15–20) y evitar servicios extra. |
+| N7 | **Validación de input público** | Decidido (regla) | Todo input del cliente se valida/sanitiza en el servidor; consultas siempre por el ORM, nunca SQL por string. |
+| N8 | **Flujo de ramas y deploy** | Decidido (falta conectar Railway) | Código en GitHub; rama **`production`** = producción (Erik la llama "master"), **`development`** = integración. **Mergear `development → production` dispara el deploy en Railway.** Riesgo operativo: **un merge a `production` publica** → no mergear sin querer desplegar. El remoto ya tiene ambas ramas; falta **conectar Railway a `production`**. |
+| N9 | **Admin táctil en 1366×768 con CPU vieja** | Vigilar | El POS (i5-2520M, 2011, pantalla chica, táctil) obliga a un front liviano, targets grandes y sin hover. No asumir una máquina potente ni una pantalla grande. |
+
+---
+
+## 2. Lecciones del legacy — qué NO repetir
+
+Verificadas leyendo el código de `../VerdeOliva/`. Cada una ya está contemplada en el modelo/stack
+nuevo (ver columna "En el nuevo").
+
+| # | Problema en el legacy | Dónde | En el nuevo |
+|---|-----------------------|-------|-------------|
+| L1 | **Contraseñas en texto plano**, comparadas por SQL. | `Usuario`, `AccesoADatos/Usuario.cs` | Hash vía **Auth.js**. |
+| L2 | **IDs manuales `MAX(IdPedido)+1`**: condición de carrera y **crash con tabla vacía** (`NULL`→`int`). | `AccesoADatos/Pedido.cs` | IDs **autogenerados** por Postgres. |
+| L3 | **Dinero como `int`** (pesos, sin centavos) y `float` en la UI → inconsistencia. | tablas + entidades | **Centavos** (`integer`), nunca `float`. |
+| L4 | **Rubro acoplado al prefijo del nombre** (`Comida LIKE 'Lomo%'`): renombrar recategoriza. | `AccesoADatos/Producto.cs` | Columna **`categoria`** explícita. |
+| L5 | **SQL inválido** en `InsertarDetallePedido` (`INSERT ... VALUES ... WHERE`) y en el detalle de `ModificarPedido` (`UPDATE ... WHERE a=@a, b=@b`): **la modificación de detalles no funciona**. | `AccesoADatos/*` | Queries válidas por Drizzle + **tests** de lógica. |
+| L6 | **Errores mal manejados**: `catch { return false; throw; }` (throw inalcanzable); `Rollback()` sobre transacción `null`. | `AccesoADatos/Pedido.cs` | Manejo de errores y transacciones serio. |
+| L7 | **Bug en `cargarCombo()`**: el menú se asigna al combo de bebidas, pisándolo; el de menú queda vacío. | `Presentacion/RegistrarPedido.cs` | Cuidado al rearmar la UI de pedido. |
+| L8 | **Ruta de logo hardcodeada e inexistente** (`C:\Work\detacoopltda\...`), resto de otra app. | `Entidad/CreateTicket.cs` | Assets del ticket **versionados** en el repo. |
+| L9 | **Connection string con nombre de máquina** (`Data Source=ERIK`) y duplicada. | `App.config` | `DATABASE_URL` por **variable de entorno**. |
+| L10 | **Lógica de negocio en los formularios** (cálculos, reglas de envío, ticket). | `Presentacion/*` | Lógica en **Server Actions / dominio**, separada de la UI. |
+| L11 | **Stored procedures muertos** (`InsertarPedido`, `InsertarDetallePedido` sin usar; SQL inline en su lugar). | base + `AccesoADatos/*` | Acceso a datos único y coherente (Drizzle). |
+| L12 | **Nombre archivo vs clase** (`RegistrarPedido.cs` → clase `Pedido`, choca con la entidad). | `Presentacion/` | Nombres claros y consistentes. |
+
+> Nota: lo que el legacy hacía **bien** y conviene conservar: el **detalle de pedido como snapshot**
+> (guarda nombre y precio al momento de la venta), y el uso de **consultas parametrizadas**
+> (`AddWithValue`) que mantenía bajo el riesgo de inyección SQL.
