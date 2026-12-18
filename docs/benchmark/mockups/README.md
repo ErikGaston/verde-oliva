@@ -31,6 +31,11 @@ de IA (ver por qué en [el benchmark](../2026-12-17-sistemas-de-pedido.md) y las
 | `publica.html` | Cara pública con carrito y barra de WhatsApp (dirección "oliva sobria", primer intento). |
 | `admin.html` | Admin "Tomar pedido" a 1366×768 táctil (rubros, grilla, pedido en curso, cerrar e imprimir). |
 
+## Capturas
+
+En [`capturas/`](capturas/): `referencias-grosos/` (el tour visual en vivo de Shake Shack, Ottolenghi
+y Dishoom, con el resumen **qué robo / qué no**) y `direcciones/` (los 5 mockups renderizados).
+
 ## Importante
 
 - Son **maquetas estáticas**: no suman al carrito de verdad, no mandan WhatsApp, no guardan nada.
