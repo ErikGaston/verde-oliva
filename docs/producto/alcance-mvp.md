@@ -50,12 +50,13 @@ Prioridad estilo Must-have / Nice-to-have / Future (práctica estándar de scopi
 - **Apertura del cajón de dinero** (hoy no hay cajón; diseño lo contempla).
 - **Rol diferenciado** `cajero` vs `admin` (el legacy los tenía).
 
-### A definir (Erik) — bloquea parte del alcance
-- Si el admin **carga el pedido que llega por WhatsApp** (y si hay un estado previo
-  "pendiente/confirmado"). Define si los pedidos web cuentan en tickets/reportes.
+### Decisiones de alcance — todas tomadas
+- **Carga del pedido de WhatsApp:** el operador lo transcribe en el admin (entra como
+  `en_preparacion`). Decidido (Erik, 18/12/2026).
+- **Impresión:** los tickets salen desde el dashboard a la tickeadora instalada en el POS. Decidido.
 
-> **Impresión:** ya decidida — los tickets salen desde el dashboard a la tickeadora instalada en el
-> POS (falta solo el detalle de implementación; ver [decisiones](../decisiones/README.md) D6).
+> No quedan decisiones de **alcance** pendientes para el MVP. El único detalle abierto es **técnico**
+> (cómo imprime exactamente), no de producto. Ver [decisiones](../decisiones/README.md) (D6/D10).
 
 ## Fuera de alcance (no se hace en este proyecto, salvo decisión nueva)
 

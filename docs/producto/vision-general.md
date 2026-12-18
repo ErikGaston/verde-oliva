@@ -32,8 +32,8 @@ Es lo que hacía el sistema viejo, llevado a la web. Corre en el local sobre un 
 Windows** (ver [arquitectura](../tecnico/arquitectura.md)).
 
 - **ABMC de productos** (y precios, con aumento por rubro).
-- **ABMC / gestión de pedidos** (los que toma el local y, si se decide cargarlos, los que llegan por
-  WhatsApp).
+- **ABMC / gestión de pedidos** (los que toma el local en el mostrador/teléfono y los que llegan por
+  WhatsApp, que el operador también carga).
 - **Consulta por fecha** y **reportes** (total vendido en un rango).
 - **Impresión de tickets** (comanda del local + comprobante del cliente).
 - Protegida con login; cada acción del admin verifica la sesión en el servidor.
@@ -60,10 +60,10 @@ WhatsApp Business). Es el modelo simple "tipo Pedix" que pidió Erik.
 Consecuencia de diseño: **la cara pública no escribe pedidos en la base** — solo lee el catálogo y
 genera el mensaje. El pedido lo recibe el local en su WhatsApp.
 
-**A definir** (Erik todavía no lo bajó): si el local, al recibir el pedido por WhatsApp, lo **carga en
-el admin** para imprimir los tickets y que cuente en los reportes, o si queda solo en WhatsApp. Lo más
-probable es lo primero, pero no se inventa hasta confirmarlo. Cuando se defina, se actualiza este
-documento y el [modelo de datos](../tecnico/modelo-de-datos.md).
+**Decidido** (Erik, 18/12/2026): al recibir el pedido por WhatsApp, el **operador lo carga en el admin**
+para imprimir los tickets y que cuente en los reportes (no queda solo en el chat). Entra directo como
+`en_preparacion`, sin un paso previo "pendiente/confirmado". Ver [decisiones](../decisiones/README.md)
+(D10).
 
 ## Qué NO hace (heredado del legacy, salvo decisión en contra)
 

@@ -97,9 +97,9 @@ Cabecera de la orden. **La carga el local** (admin); la web pública no escribe 
 | `creado_en` / `actualizado_en` | `timestamptz` | `now()`. Presentación en `America/Argentina/Cordoba`. |
 
 > **El pedido web = por WhatsApp.** La cara pública **no escribe** en `pedidos`: arma el mensaje y lo
-> manda por WhatsApp (deep link). Los registros los **carga el operador** desde el admin (de mostrador,
-> teléfono o transcribiendo lo que llegó por WhatsApp). Que el local cargue o no el pedido de WhatsApp
-> sigue **a definir** (ver [alcance-mvp](../producto/alcance-mvp.md)).
+> manda por WhatsApp (deep link). Los registros los **carga el operador** desde el admin: de mostrador,
+> teléfono o **transcribiendo lo que llegó por WhatsApp** (decidido, Erik 18/12/2026). Entra directo
+> como `en_preparacion`, sin estado previo "pendiente/confirmado".
 >
 > **La hora que pide el cliente no se persiste**: viaja dentro del mensaje de WhatsApp (por eso no hay
 > columna de hora en `pedidos`).
