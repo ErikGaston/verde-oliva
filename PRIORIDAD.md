@@ -73,9 +73,15 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
 
 ## ✅ Hecho
 
-- *(nada todavía; la app está scaffoldeada — ver `CLAUDE.md` — pero sin pantallas reales)*
+- **2026-12-18** — **Mockups de las 14 pantallas del MVP** (diseño final, tipografía Bricolage
+  Grotesque + Space Grotesk, acento oliva). Referencia visual para la fase UX de cada `/feature`.
+  En `docs/benchmark/mockups/diseno-final/` (14 html + `index.html` navegable) e imágenes en
+  `capturas/pantallas/`. Las 5 direcciones descartadas en `exploracion/`. Commit `84a4115`.
+- *(la app está scaffoldeada — ver `CLAUDE.md` — pero sin pantallas reales todavía)*
 
 ## Registro de cambios de prioridad
 
 - **2026-12-18** — Se crea `PRIORIDAD.md` con el backlog inicial del MVP (VO-1 … VO-20), orden
   admin-primero, a partir de la documentación de `docs/`.
+- **2026-12-18** — Terminados los mockups del diseño final de las 14 pantallas (ver ✅ Hecho).
+  Quedan como referencia visual para la fase UX de los tickets de desarrollo.
