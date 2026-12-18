@@ -68,22 +68,24 @@ Decidido por Erik (17/12/2026). El código vive en **GitHub** (`github.com/ErikG
 | Rama | Rol |
 |---|---|
 | **`development`** | Integración / trabajo. Acá se mergea lo que se va haciendo. |
-| **`master`** | **Producción.** Mergear `development → master` **dispara el deploy completo** en Railway. |
+| **`production`** | **Producción.** Mergear `development → production` **dispara el deploy completo** en Railway. |
+
+> Erik se refiere a esta rama como "master"; en GitHub quedó nombrada **`production`** (del rename de
+> `main`). El nombre real de la rama de producción es **`production`**.
 
 ```mermaid
 flowchart LR
     Feat["rama de trabajo"] --> Dev["development<br/>(integración)"]
-    Dev -->|merge| Master["master<br/>(producción)"]
-    Master -->|deploy automático| Railway["Railway<br/>(app + Postgres)"]
+    Dev -->|merge| Prod["production<br/>(producción)"]
+    Prod -->|deploy automático| Railway["Railway<br/>(app + Postgres)"]
 ```
 
-> **Riesgo operativo:** un merge a `master` **publica**. No se mergea a `master` sin la intención de
-> desplegar.
+> **Riesgo operativo:** un merge a `production` **publica**. No se mergea a `production` sin la
+> intención de desplegar.
 >
-> **Pendiente de scaffolding:** hoy el repo está en la rama **`main`** (no `master`), y Railway todavía
-> **no está conectado** al repo. Hay que: (a) definir `master` como rama de producción (renombrar
-> `main` o crear `master`), (b) conectar Railway a `master` para el deploy automático. Hasta que eso
-> esté, el deploy es manual.
+> **Estado (17/12/2026):** el remoto ya tiene las ramas **`production`** (producción, en el commit
+> inicial) y **`development`** (integración). Railway todavía **no está conectado** al repo: falta
+> conectarlo a `production` para que el merge dispare el deploy. Hasta entonces, el deploy es manual.
 
 ## Deploy en Railway
 
@@ -102,8 +104,8 @@ Objetivo: app Next + PostgreSQL en **un mismo proyecto** Railway, dentro del pla
 > cambios de variables ni SQL contra la base de producción por iniciativa propia. Las migraciones se
 > **escriben**, no se aplican a producción sin pedido.
 >
-> **Deploy por push:** una vez conectado Railway a `master`, **mergear a `master` despliega**. Por eso
-> los commits y merges a `master` se hacen solo con pedido explícito de Erik. El trabajo diario va a
+> **Deploy por push:** una vez conectado Railway a `production`, **mergear a `production` despliega**.
+> Por eso los merges a `production` se hacen solo con pedido explícito de Erik. El trabajo diario va a
 > `development`.
 
 ## Problemas frecuentes (esperables)

@@ -24,7 +24,7 @@ El detalle de dónde aparece cada cosa en el legacy está en
 | N5 | **Datos personales del cliente** (Ley 25.326) | Vigilar | La cara pública junta nombre/teléfono/dirección. Pedir solo lo necesario, no loguear completos, no exponer pedidos entre clientes. Sin política de privacidad publicada todavía. |
 | N6 | **Tope de gasto en Railway** | Vigilar | Railway no limita solo; hay que fijar el usage limit (~USD 15–20) y evitar servicios extra. |
 | N7 | **Validación de input público** | Decidido (regla) | Todo input del cliente se valida/sanitiza en el servidor; consultas siempre por el ORM, nunca SQL por string. |
-| N8 | **Flujo de ramas y deploy** | Decidido (falta conectar Railway) | Código en GitHub; `master` = producción, `development` = integración. **Mergear `development → master` dispara el deploy en Railway.** Riesgo operativo: **un merge a `master` publica** → no mergear a master sin querer desplegar. Falta conectar Railway al repo (hoy el repo está en rama `main`, no `master`: a resolver en el scaffolding). |
+| N8 | **Flujo de ramas y deploy** | Decidido (falta conectar Railway) | Código en GitHub; rama **`production`** = producción (Erik la llama "master"), **`development`** = integración. **Mergear `development → production` dispara el deploy en Railway.** Riesgo operativo: **un merge a `production` publica** → no mergear sin querer desplegar. El remoto ya tiene ambas ramas; falta **conectar Railway a `production`**. |
 | N9 | **Admin táctil en 1366×768 con CPU vieja** | Vigilar | El POS (i5-2520M, 2011, pantalla chica, táctil) obliga a un front liviano, targets grandes y sin hover. No asumir una máquina potente ni una pantalla grande. |
 
 ---
