@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1366, initial-scale=1.0">
+<title>Verde Oliva — Admin · Inicio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { olive:{50:'#f4f6ee',100:'#e7edda',200:'#cfdbb6',300:'#aec088',400:'#8ca45f',500:'#6f8a43',600:'#566d33',700:'#43552a',800:'#374525',900:'#2f3a22'},
+    cream:'#faf7f0', surface:'#ffffff', ink:'#26231d', muted:'#6f6a60', line:'#e6ded0', wa:'#25d366', terra:'#c2541f', amber:'#b45309' },
+  fontFamily:{ sans:['"Space Grotesk"','system-ui','sans-serif'], display:['"Bricolage Grotesque"','system-ui','sans-serif'] }
+}}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{width:1366px;height:768px;overflow:hidden;font-family:"Space Grotesk",system-ui,sans-serif}
+  .font-display{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+  .no-sb::-webkit-scrollbar{width:0;display:none}.no-sb{scrollbar-width:none}
+</style>
+</head>
+<body class="bg-[#f1ece1] text-ink">
+<div class="flex h-full">
+
+  <!-- RAIL -->
+  <aside class="w-[216px] shrink-0 bg-olive-800 text-cream/90 flex flex-col">
+    <div class="px-5 py-5 flex items-center gap-3 border-b border-white/10">
+      <div class="h-10 w-10 rounded-lg bg-cream grid place-items-center"><span class="text-olive-800 font-display font-extrabold">VO</span></div>
+      <div class="leading-tight"><div class="font-display font-extrabold text-cream">Verde Oliva</div><div class="text-[11px] text-cream/60">Admin</div></div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 text-[15px] font-semibold">
+      <a class="flex items-center gap-3 px-4 h-12 rounded-xl bg-cream text-olive-800"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg> Inicio</a>
+      <a href="admin.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg> Tomar pedido</a>
+      <a href="admin-pedidos.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Pedidos</a>
+      <a href="admin-productos.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/></svg> Productos</a>
+      <a href="admin-zonas.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> Zonas de envío</a>
+      <a href="admin-reporte.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg> Reportes</a>
+    </nav>
+    <div class="p-3 border-t border-white/10">
+      <div class="flex items-center gap-3 px-4 h-14 rounded-xl">
+        <div class="h-9 w-9 rounded-full bg-cream/20 grid place-items-center text-cream font-bold">G</div>
+        <div class="leading-tight text-[13px]"><div class="font-semibold text-cream">Gabi</div><div class="text-cream/50 text-[11px]">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="flex-1 min-w-0 flex flex-col overflow-hidden">
+    <header class="px-7 pt-6 pb-4 flex items-end justify-between">
+      <div>
+        <h1 class="text-[28px] font-display font-extrabold tracking-tight">Hola, Gabi</h1>
+        <p class="text-[14px] text-muted">Jueves 18 de diciembre · <span class="text-olive-700 font-semibold">Local abierto</span></p>
+      </div>
+      <a href="admin.html" class="h-14 px-6 rounded-2xl bg-olive-600 text-cream font-display font-bold text-[17px] flex items-center gap-2.5 active:scale-[.99]">
+        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        Tomar pedido
+      </a>
+    </header>
+
+    <div class="px-7 pb-6 flex-1 overflow-y-auto no-sb">
+      <!-- stats del día -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="bg-surface border border-line rounded-2xl p-5">
+          <div class="text-[13px] text-muted font-semibold">Pedidos de hoy</div>
+          <div class="text-[34px] font-display font-extrabold tracking-tight mt-1">18</div>
+          <div class="text-[12.5px] text-muted mt-0.5">12 enviados · 6 retiran</div>
+        </div>
+        <div class="bg-surface border border-line rounded-2xl p-5">
+          <div class="text-[13px] text-muted font-semibold">Vendido hoy</div>
+          <div class="text-[34px] font-display font-extrabold tracking-tight mt-1">$184.300</div>
+          <div class="text-[12.5px] text-muted mt-0.5">Promedio $10.240 / pedido</div>
+        </div>
+        <div class="bg-surface border border-line rounded-2xl p-5">
+          <div class="text-[13px] text-muted font-semibold">En preparación</div>
+          <div class="text-[34px] font-display font-extrabold tracking-tight mt-1 text-amber">3</div>
+          <div class="text-[12.5px] text-muted mt-0.5">Pendientes de cerrar</div>
+        </div>
+      </div>
+
+      <!-- accesos -->
+      <h2 class="text-[16px] font-display font-bold tracking-tight mt-6 mb-3">Gestión</h2>
+      <div class="grid grid-cols-4 gap-4">
+        <a href="admin-pedidos.html" class="bg-surface border border-line rounded-2xl p-5 h-32 flex flex-col justify-between hover:border-olive-300">
+          <svg class="h-8 w-8 text-olive-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <div><div class="font-display font-bold text-[16px]">Pedidos</div><div class="text-[12.5px] text-muted">Ver y gestionar</div></div>
+        </a>
+        <a href="admin-productos.html" class="bg-surface border border-line rounded-2xl p-5 h-32 flex flex-col justify-between hover:border-olive-300">
+          <svg class="h-8 w-8 text-olive-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/></svg>
+          <div><div class="font-display font-bold text-[16px]">Productos</div><div class="text-[12.5px] text-muted">Precios y menú</div></div>
+        </a>
+        <a href="admin-zonas.html" class="bg-surface border border-line rounded-2xl p-5 h-32 flex flex-col justify-between hover:border-olive-300">
+          <svg class="h-8 w-8 text-olive-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <div><div class="font-display font-bold text-[16px]">Zonas de envío</div><div class="text-[12.5px] text-muted">Nombre y precio</div></div>
+        </a>
+        <a href="admin-reporte.html" class="bg-surface border border-line rounded-2xl p-5 h-32 flex flex-col justify-between hover:border-olive-300">
+          <svg class="h-8 w-8 text-olive-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg>
+          <div><div class="font-display font-bold text-[16px]">Reportes</div><div class="text-[12.5px] text-muted">Ventas por fecha</div></div>
+        </a>
+      </div>
+
+      <!-- últimos pedidos -->
+      <h2 class="text-[16px] font-display font-bold tracking-tight mt-6 mb-3">Últimos pedidos</h2>
+      <div class="bg-surface border border-line rounded-2xl overflow-hidden">
+        <div class="grid grid-cols-[80px_1fr_120px_120px_110px] gap-2 px-5 py-2.5 text-[12px] font-bold text-muted uppercase tracking-wide border-b border-line">
+          <span>#</span><span>Cliente</span><span>Entrega</span><span>Total</span><span>Estado</span>
+        </div>
+        <a href="admin-pedido-detalle.html" class="grid grid-cols-[80px_1fr_120px_120px_110px] gap-2 px-5 py-3 items-center text-[14px] border-b border-line hover:bg-cream">
+          <span class="font-bold">#1042</span><span>Carla M.</span><span class="text-muted">Envío</span><span class="font-semibold">$24.700</span>
+          <span><span class="inline-flex px-2.5 py-1 rounded-full bg-amber/10 text-amber text-[12px] font-bold">En prep.</span></span>
+        </a>
+        <a href="admin-pedido-detalle.html" class="grid grid-cols-[80px_1fr_120px_120px_110px] gap-2 px-5 py-3 items-center text-[14px] border-b border-line hover:bg-cream">
+          <span class="font-bold">#1041</span><span>Mostrador</span><span class="text-muted">Retira</span><span class="font-semibold">$9.800</span>
+          <span><span class="inline-flex px-2.5 py-1 rounded-full bg-olive-100 text-olive-700 text-[12px] font-bold">Cerrado</span></span>
+        </a>
+        <a href="admin-pedido-detalle.html" class="grid grid-cols-[80px_1fr_120px_120px_110px] gap-2 px-5 py-3 items-center text-[14px] hover:bg-cream">
+          <span class="font-bold">#1040</span><span>Diego R.</span><span class="text-muted">Envío</span><span class="font-semibold">$15.600</span>
+          <span><span class="inline-flex px-2.5 py-1 rounded-full bg-olive-100 text-olive-700 text-[12px] font-bold">Cerrado</span></span>
+        </a>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

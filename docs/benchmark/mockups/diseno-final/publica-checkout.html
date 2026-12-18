@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verde Oliva — Tus datos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: { extend: {
+    colors: {
+      olive:{50:'#f4f6ee',100:'#e7edda',200:'#cfdbb6',300:'#aec088',400:'#8ca45f',500:'#6f8a43',600:'#566d33',700:'#43552a',800:'#374525',900:'#2f3a22'},
+      cream:'#faf7f0', surface:'#ffffff', ink:'#26231d', muted:'#6f6a60', line:'#eae3d6',
+      wa:'#25d366', amber:'#c98a1a'
+    },
+    fontFamily:{ sans:['"Space Grotesk"','system-ui','sans-serif'], display:['"Bricolage Grotesque"','system-ui','sans-serif'] }
+  }}
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:"Space Grotesk",system-ui,sans-serif}
+  .font-display{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+  .phone{width:390px;min-height:844px}
+</style>
+</head>
+<body class="bg-[#efe9dd] min-h-screen flex justify-center py-6">
+
+  <div class="phone relative bg-cream shadow-[0_20px_60px_rgba(38,35,29,.18)] rounded-[28px] overflow-hidden border border-line">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-cream/95 backdrop-blur border-b border-line px-4 py-3 flex items-center gap-3">
+      <a href="publica-carrito.html" class="h-10 w-10 grid place-items-center rounded-xl bg-surface border border-line" aria-label="Volver al pedido">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+      </a>
+      <div>
+        <div class="font-display font-extrabold text-[18px] tracking-tight leading-none">Tus datos</div>
+        <div class="text-[12px] text-muted mt-0.5">Último paso antes de enviar</div>
+      </div>
+    </header>
+
+    <main class="px-4 pb-44 pt-4 space-y-5">
+
+      <!-- Entrega -->
+      <section>
+        <h2 class="font-display font-bold text-[15px] tracking-tight mb-2">¿Cómo lo recibís?</h2>
+        <div class="grid grid-cols-2 gap-1 p-1 bg-olive-50 border border-line rounded-xl text-[14px] font-semibold">
+          <button class="py-2.5 rounded-lg bg-olive-700 text-cream">Envío a domicilio</button>
+          <button class="py-2.5 rounded-lg text-muted">Retiro en el local</button>
+        </div>
+
+        <!-- Zona (solo envío) -->
+        <div class="mt-2">
+          <label class="text-[12.5px] font-semibold text-muted">Zona de envío</label>
+          <button class="mt-1 w-full flex items-center justify-between bg-surface border border-line rounded-xl px-3.5 h-12 text-[14px]">
+            <span class="font-semibold">Mi Valle Golf</span>
+            <span class="flex items-center gap-2 text-muted"><span class="font-semibold text-ink">$1.200</span>
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Datos -->
+      <section class="space-y-3">
+        <h2 class="font-display font-bold text-[15px] tracking-tight">Tus datos</h2>
+        <div>
+          <label class="text-[12.5px] font-semibold text-muted">Nombre</label>
+          <input placeholder="Cómo te anotamos" class="mt-1 w-full bg-surface border border-line rounded-xl px-3.5 h-12 text-[14px] outline-none focus:border-olive-400">
+        </div>
+        <div>
+          <label class="text-[12.5px] font-semibold text-muted">Teléfono</label>
+          <input inputmode="tel" placeholder="351 …" class="mt-1 w-full bg-surface border border-line rounded-xl px-3.5 h-12 text-[14px] outline-none focus:border-olive-400">
+        </div>
+        <div>
+          <label class="text-[12.5px] font-semibold text-muted">Dirección <span class="text-muted/70 font-normal">(para el envío)</span></label>
+          <input placeholder="Calle, número, piso/dpto, referencia" class="mt-1 w-full bg-surface border border-line rounded-xl px-3.5 h-12 text-[14px] outline-none focus:border-olive-400">
+        </div>
+        <div>
+          <label class="text-[12.5px] font-semibold text-muted">Hora <span class="text-muted/70 font-normal">(opcional)</span></label>
+          <input placeholder="Ej: 21:30 — o lo antes posible" class="mt-1 w-full bg-surface border border-line rounded-xl px-3.5 h-12 text-[14px] outline-none focus:border-olive-400">
+        </div>
+      </section>
+
+      <!-- Resumen -->
+      <section class="bg-surface border border-line rounded-2xl p-4 text-[14px] space-y-1.5">
+        <div class="flex justify-between text-muted"><span>Subtotal (3 ítems)</span><span>$23.500</span></div>
+        <div class="flex justify-between text-muted"><span>Envío · Mi Valle Golf</span><span>$1.200</span></div>
+        <div class="flex justify-between items-center pt-2 mt-1 border-t border-line">
+          <span class="font-display font-bold text-[15px]">Total</span>
+          <span class="font-display font-extrabold text-[22px]">$24.700</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- Barra WhatsApp -->
+    <div class="absolute bottom-0 inset-x-0 p-3 bg-gradient-to-t from-cream via-cream to-transparent pt-8">
+      <button class="w-full rounded-2xl bg-wa text-white font-display font-bold text-[16px] h-14 flex items-center justify-center gap-2.5 shadow-lg active:scale-[.99]">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Zm5.5 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1-.4-.1-1-.3-1.6-.6-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.8 0-1.3.7-2 .9-2.2.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.1.1.3 0 .5l-.4.5-.3.3c-.1.1-.3.3-.1.5.1.3.7 1.1 1.4 1.7.9.8 1.7 1.1 2 1.2.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.5-.1l1.9.9c.2.1.4.2.4.3.1.1.1.6-.1 1.1Z"/></svg>
+        Enviar pedido por WhatsApp
+      </button>
+      <p class="text-center text-[11px] text-muted mt-2">Se abre WhatsApp con tu pedido escrito · Pagás al recibir</p>
+    </div>
+  </div>
+</body>
+</html>
