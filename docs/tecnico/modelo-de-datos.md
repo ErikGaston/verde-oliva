@@ -27,7 +27,7 @@ erDiagram
     }
     pedido {
         bigserial id PK
-        enum canal "whatsapp | mostrador | telefono"
+        enum origen "whatsapp | mostrador"
         enum tipo_entrega "envio | retira"
         enum estado "a definir"
         text cliente_nombre
@@ -73,7 +73,7 @@ Cabecera de la orden. La puede crear el **cliente** (web) o el **local** (admin)
 | Columna | Tipo (propuesto) | Notas |
 |---|---|---|
 | `id` | `bigserial` PK | Autogenerado. |
-| `canal` | `enum` | Cómo **llegó** el pedido al local: `whatsapp` (lo armó el cliente en la web y lo mandó) \| `mostrador` \| `telefono`. Nuevo respecto del legacy. Ver nota de WhatsApp. |
+| `origen` | `enum` | Cómo **llegó** el pedido al local: `whatsapp` (lo armó el cliente en la web y lo mandó) \| `mostrador` (posible `telefono`). Nuevo respecto del legacy. Ver nota de WhatsApp. |
 | `tipo_entrega` | `enum` | `envio` \| `retira`. Reemplaza los "productos" ENVIO del legacy. |
 | `estado` | `enum` | **A definir** (ver abajo). |
 | `cliente_nombre` | `text` | Dato personal. |
@@ -89,8 +89,9 @@ Cabecera de la orden. La puede crear el **cliente** (web) o el **local** (admin)
 > admin (de mostrador, teléfono o transcribiendo lo que llegó por WhatsApp). Que el local cargue o no
 > el pedido de WhatsApp está **a definir** (ver [visión general](../producto/vision-general.md)).
 >
-> **`estado` — a definir.** Erik todavía no bajó el flujo. Propuesta tentativa (**no** definitiva):
-> `pendiente → en_preparacion → listo → entregado`, más `cancelado`. Se fija cuando se defina.
+> **`estado`** (alineado con la skill `datos-drizzle`): `en_preparacion → listo → entregado`, más
+> `cancelado`. **A confirmar con Erik:** si quiere un paso previo `pendiente`/`confirmado` para
+> registrar lo que llega por WhatsApp antes de aceptarlo.
 
 ### `detalle_pedido`
 Líneas del pedido. Guarda una **foto** del producto al momento de la venta (como el legacy, que esto
@@ -143,7 +144,7 @@ Cuentas del staff para el panel. Gestionadas por **Auth.js**.
 | Rubro | prefijo del nombre (`LIKE`) | columna `categoria` (enum) | no romper al renombrar |
 | Contraseña | texto plano | hash (Auth.js) | seguridad |
 | Envío | "producto" ENVIO1/2 | `tipo_entrega` + `costo_envio` | modelo más limpio |
-| Canal del pedido | solo operador | `canal` whatsapp/mostrador/teléfono | el pedido web llega por WhatsApp |
+| Origen del pedido | solo operador | `origen` whatsapp/mostrador | el pedido web llega por WhatsApp |
 | Detalle | snapshot (bien) | snapshot (se mantiene) | histórico estable |
 
 Detalle de por qué cada cambio, en [deuda-tecnica-y-riesgos.md](deuda-tecnica-y-riesgos.md).
