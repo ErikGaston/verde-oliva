@@ -39,9 +39,10 @@ Prioridad estilo Must-have / Nice-to-have / Future (práctica estándar de scopi
 - ABMC de **productos** (nombre, rubro, precio, disponibilidad) + **aumento de precio por rubro**.
 - ABMC de **zonas de envío** (nombre + precio).
 - **Tomar / gestionar pedidos** (alta, modificar, eliminar, consultar) desde el POS.
-- **Imprimir 2 tickets** al cerrar el pedido (local + cliente).
+- **Imprimir 2 tickets** al cerrar el pedido (local + cliente), desde el dashboard a la tickeadora
+  instalada en el POS.
 - **Reporte de pedidos por fecha** con total vendido.
-- Autenticación con al menos el rol admin.
+- Autenticación con dos roles: **`admin`** (administrador) y **`operador`**.
 
 ### Nice-to-have / Fase posterior — decidido como "después"
 - **Segunda pantalla** (11.6", de cara al cliente) en el POS mostrando pedido y total.
@@ -50,11 +51,12 @@ Prioridad estilo Must-have / Nice-to-have / Future (práctica estándar de scopi
 - **Rol diferenciado** `cajero` vs `admin` (el legacy los tenía).
 
 ### A definir (Erik) — bloquea parte del alcance
-- Si el admin **carga el pedido que llega por WhatsApp** (y si hay estado `pendiente/confirmado`
-  previo). Define si los pedidos web cuentan en tickets/reportes.
-- **Mecanismo de impresión térmica** desde la web en el POS (probable puente local). Sin esto, no hay
-  tickets reales.
+- Si el admin **carga el pedido que llega por WhatsApp** (y si hay un estado previo
+  "pendiente/confirmado"). Define si los pedidos web cuentan en tickets/reportes.
 - **Métricas de éxito** (arriba).
+
+> **Impresión:** ya decidida — los tickets salen desde el dashboard a la tickeadora instalada en el
+> POS (falta solo el detalle de implementación; ver [decisiones](../decisiones/README.md) D6).
 
 ## Fuera de alcance (no se hace en este proyecto, salvo decisión nueva)
 

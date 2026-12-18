@@ -3,13 +3,10 @@
 > **Última revisión:** 2026-12-17
 
 Modelo del sistema nuevo en **PostgreSQL + Drizzle**, derivado del legacy (SQL Server) pero **rehecho**,
-no copiado. El schema legacy está en [legacy/referencia.md](../legacy/referencia.md); acá va el modelo
-nuevo y las decisiones de migración.
+no copiado. El schema legacy está en [legacy/referencia.md](../legacy/referencia.md).
 
-> **Decidido:** las entidades (**Producto**, **Pedido** + **DetallePedido**, **Usuario**), PostgreSQL
-> y Drizzle.
-> **Propuesta / a validar:** los nombres y tipos exactos de columnas de abajo. El schema Drizzle real
-> lo fija la sesión que implementa `src/db/schema.ts`; esto es el modelo conceptual que debe cumplir.
+> **Fuente de verdad:** el schema real está en **`src/lib/db/schema.ts`** (ya scaffoldeado). Este
+> documento lo refleja; **si difieren, manda el código**.
 
 ## Diagrama
 
@@ -19,158 +16,161 @@ erDiagram
     pedido ||--o{ detalle_pedido : "se compone de"
     zona_envio ||--o{ pedido : "aplica a (si envío)"
     producto {
-        bigserial id PK
-        text nombre
-        enum categoria
-        integer precio "centavos"
+        serial id PK
+        varchar nombre
+        text descripcion
+        varchar categoria "rubro"
+        integer precio_centavos
         boolean disponible
-        timestamptz created_at
+        timestamptz creado_en
+        timestamptz actualizado_en
     }
     pedido {
-        bigserial id PK
-        enum origen "whatsapp | mostrador"
-        enum tipo_entrega "envio | retira"
-        enum estado "a definir"
-        text cliente_nombre
-        text cliente_telefono
-        text direccion "si es envío"
-        bigint zona_envio_id FK "si envío"
-        timestamptz hora_pedida "opcional"
-        integer monto_total "centavos"
+        serial id PK
+        enum estado "en_preparacion | listo | entregado | cancelado"
+        enum origen "whatsapp | mostrador | telefono"
+        varchar cliente_nombre
+        varchar cliente_telefono
+        boolean entrega_domicilio
+        text direccion "si envío"
+        integer zona_envio_id FK "si envío"
+        integer total_centavos
+        text notas
         timestamptz creado_en
+        timestamptz actualizado_en
     }
     zona_envio {
-        bigserial id PK
-        text nombre
-        integer precio "centavos"
-        boolean activo
+        serial id PK
+        varchar nombre
+        integer costo_envio_centavos
+        boolean activa
     }
     detalle_pedido {
-        bigserial id PK
-        bigint pedido_id FK
-        bigint producto_id FK "nullable (snapshot)"
-        text nombre "snapshot"
+        serial id PK
+        integer pedido_id FK
+        integer producto_id FK "nullable (snapshot)"
+        varchar nombre_producto "snapshot"
         integer cantidad
-        integer precio_unitario "centavos, snapshot"
-        integer subtotal "centavos"
+        integer precio_unitario_centavos "snapshot"
+        integer subtotal_centavos
     }
     usuario {
-        bigserial id PK
-        text nombre
+        serial id PK
+        varchar nombre
+        varchar email UK
         text password_hash
-        enum rol "a definir"
+        enum rol "admin | operador"
+        timestamptz creado_en
     }
 ```
 
 ## Entidades
 
-### `producto`
-Catálogo. Lo gestiona el admin; lo consume el catálogo público.
+### `productos`
+Catálogo. Lo gestiona el **admin**; lo consume el catálogo público.
 
-| Columna | Tipo (propuesto) | Notas |
+| Columna | Tipo | Notas |
 |---|---|---|
-| `id` | `bigserial` PK | **Autogenerado** (no manual como el legacy). |
-| `nombre` | `text` | Nombre visible del producto. |
-| `categoria` | `enum` | **Rubro explícito** (lomo, pizza, media_pizza, empanada, hamburguesa, promo, menu, bebida, otros). Reemplaza el prefijo del nombre del legacy. |
-| `precio` | `integer` (centavos) | Nunca `float`. Ver "Dinero". |
-| `disponible` | `boolean` | Si se muestra/puede pedirse en el catálogo público. |
-| `created_at` / `updated_at` | `timestamptz` | Auditoría. |
+| `id` | `serial` PK | **Autogenerado** (no manual como el legacy). |
+| `nombre` | `varchar(120)` | Nombre visible del producto. |
+| `descripcion` | `text` nullable | Descripción opcional. |
+| `categoria` | `varchar(60)` nullable | **Rubro** (lomo, pizza, empanada, etc.) como texto. Reemplaza el prefijo del nombre del legacy. No es enum: se arranca flexible. |
+| `precio_centavos` | `integer` | Nunca `float`. Ver "Dinero". |
+| `disponible` | `boolean` (default `true`) | Si se muestra/puede pedirse en el catálogo público. |
+| `creado_en` / `actualizado_en` | `timestamptz` | Auditoría. |
 
-### `pedido`
-Cabecera de la orden. La puede crear el **cliente** (web) o el **local** (admin).
+### `pedidos`
+Cabecera de la orden. **La carga el local** (admin); la web pública no escribe acá.
 
-| Columna | Tipo (propuesto) | Notas |
+| Columna | Tipo | Notas |
 |---|---|---|
-| `id` | `bigserial` PK | Autogenerado. |
-| `origen` | `enum` | Cómo **llegó** el pedido al local: `whatsapp` (lo armó el cliente en la web y lo mandó) \| `mostrador` (posible `telefono`). Nuevo respecto del legacy. Ver nota de WhatsApp. |
-| `tipo_entrega` | `enum` | `envio` \| `retira`. Reemplaza los "productos" ENVIO del legacy. |
-| `estado` | `enum` | **A definir** (ver abajo). |
-| `cliente_nombre` | `text` | Dato personal. |
-| `cliente_telefono` | `text` | Dato personal. |
-| `direccion` | `text` nullable | Solo si `tipo_entrega = envio`. Dato personal. |
-| `zona_envio_id` | `bigint` FK → `zona_envio.id`, nullable | Solo si `tipo_entrega = envio`. La zona se elige al tomar el pedido. |
-| `costo_envio` | `integer` (centavos) | Snapshot del precio de la zona al momento; 0 si retira. |
-| `hora_pedida` | `timestamptz` nullable | Hora para la que el cliente pide el pedido (opcional). En el pedido web **viaja en el mensaje de WhatsApp** (la web no persiste). |
-| `monto_total` | `integer` (centavos) | Suma de subtotales (+ envío). |
-| `nota` | `text` nullable | Aclaraciones del pedido. |
-| `creado_en` | `timestamptz` | `now()`. Zona de presentación: `America/Argentina/Cordoba`. |
+| `id` | `serial` PK | Autogenerado. |
+| `estado` | `enum` (default `en_preparacion`) | `en_preparacion → listo → entregado`, más `cancelado`. |
+| `origen` | `enum` | Cómo **llegó** el pedido: `whatsapp` \| `mostrador` \| `telefono`. Nuevo respecto del legacy. |
+| `cliente_nombre` | `varchar(120)` nullable | Dato personal. |
+| `cliente_telefono` | `varchar(40)` nullable | Dato personal. |
+| `entrega_domicilio` | `boolean` (default `false`) | `true` = envío a domicilio, `false` = retira. (Reemplaza el "producto" ENVIO del legacy.) |
+| `direccion` | `text` nullable | Solo si `entrega_domicilio = true`. Dato personal. |
+| `zona_envio_id` | `integer` FK → `zonas_envio.id`, nullable | Solo si hay envío. La zona se elige al tomar el pedido. |
+| `total_centavos` | `integer` (default 0) | Total del pedido (subtotales + envío). Queda **congelado** en el registro. |
+| `notas` | `text` nullable | Aclaraciones del pedido. |
+| `creado_en` / `actualizado_en` | `timestamptz` | `now()`. Presentación en `America/Argentina/Cordoba`. |
 
-> **Pedido web = por WhatsApp.** La cara pública **no escribe** en la tabla `pedido`: arma el pedido y
-> lo manda por WhatsApp (deep link). Los registros de `pedido` son los que **carga el local** desde el
-> admin (de mostrador, teléfono o transcribiendo lo que llegó por WhatsApp). Que el local cargue o no
-> el pedido de WhatsApp está **a definir** (ver [visión general](../producto/vision-general.md)).
+> **El pedido web = por WhatsApp.** La cara pública **no escribe** en `pedidos`: arma el mensaje y lo
+> manda por WhatsApp (deep link). Los registros los **carga el operador** desde el admin (de mostrador,
+> teléfono o transcribiendo lo que llegó por WhatsApp). Que el local cargue o no el pedido de WhatsApp
+> sigue **a definir** (ver [alcance-mvp](../producto/alcance-mvp.md)).
 >
-> **`estado`** (alineado con la skill `datos-drizzle`): `en_preparacion → listo → entregado`, más
-> `cancelado`. **A confirmar con Erik:** si quiere un paso previo `pendiente`/`confirmado` para
-> registrar lo que llega por WhatsApp antes de aceptarlo.
+> **La hora que pide el cliente no se persiste**: viaja dentro del mensaje de WhatsApp (por eso no hay
+> columna de hora en `pedidos`).
 
-### `detalle_pedido`
-Líneas del pedido. Guarda una **foto** del producto al momento de la venta (como el legacy, que esto
-lo hacía bien): así el histórico no cambia si después se edita o borra el producto.
+### `detalles_pedido`
+Líneas del pedido. Guarda una **foto** del producto al momento de la venta (como el legacy, que esto lo
+hacía bien): el histórico no cambia si después se edita o borra el producto.
 
-| Columna | Tipo (propuesto) | Notas |
+| Columna | Tipo | Notas |
 |---|---|---|
-| `id` | `bigserial` PK | (El legacy usaba PK compuesta manual.) |
-| `pedido_id` | `bigint` FK → `pedido.id` | `on delete cascade`. |
-| `producto_id` | `bigint` FK → `producto.id`, nullable | Referencia al producto (opcional, por el snapshot). |
-| `nombre` | `text` | Snapshot del nombre. |
+| `id` | `serial` PK | (El legacy usaba PK compuesta manual.) |
+| `pedido_id` | `integer` FK → `pedidos.id` | `on delete cascade`. |
+| `producto_id` | `integer` FK → `productos.id`, nullable | Referencia al producto (opcional, por el snapshot). |
+| `nombre_producto` | `varchar(120)` | Snapshot del nombre. |
 | `cantidad` | `integer` | > 0. |
-| `precio_unitario` | `integer` (centavos) | Snapshot del precio. |
-| `subtotal` | `integer` (centavos) | `cantidad × precio_unitario`. |
+| `precio_unitario_centavos` | `integer` | Snapshot del precio. |
+| `subtotal_centavos` | `integer` | `cantidad × precio_unitario`. |
 
-### `zona_envio`
+### `zonas_envio`
 Zonas de reparto, **cargables por el admin** (decisión de Erik, 17/12/2026). Reemplazan el hack del
-legacy (que modelaba el envío como "productos" `ENVIO1`/`ENVIO2`). Al 17/12/2026 se arranca con 2–3
-zonas.
+legacy (que modelaba el envío como "productos" `ENVIO1`/`ENVIO2`). Se arranca con 2–3 zonas.
 
-| Columna | Tipo (propuesto) | Notas |
+| Columna | Tipo | Notas |
 |---|---|---|
-| `id` | `bigserial` PK | |
-| `nombre` | `text` | Nombre del lugar/zona (ej. "Centro", "Mi Valle"). |
-| `precio` | `integer` (centavos) | Costo del envío a esa zona. |
-| `activo` | `boolean` | Si se ofrece al tomar el pedido. |
+| `id` | `serial` PK | |
+| `nombre` | `varchar(120)` | Nombre del lugar/zona (ej. "Centro", "Mi Valle"). |
+| `costo_envio_centavos` | `integer` (default 0) | Costo del envío a esa zona. |
+| `activa` | `boolean` (default `true`) | Si se ofrece al tomar el pedido. |
 
-> En el pedido, la zona se elige por **select/autocomplete** (a futuro, botones) y el `costo_envio` se
-> toma del `precio` de la zona (snapshot).
+> En el pedido, la zona se elige por **select/autocomplete** (a futuro, botones). El costo de la zona
+> entra en el `total_centavos` del pedido al cerrarlo; cambiar el costo de una zona después **no**
+> altera pedidos ya registrados (el total quedó guardado).
 
-### `usuario` (admin)
-Cuentas del staff para el panel. Gestionadas por **Auth.js**.
+### `usuarios` (staff del admin)
+Cuentas del staff para el panel. La autenticación la maneja **Auth.js**.
 
-| Columna | Tipo (propuesto) | Notas |
+| Columna | Tipo | Notas |
 |---|---|---|
-| `id` | `bigserial` PK | |
-| `nombre` / `email` | `text` | Identificador de login. |
+| `id` | `serial` PK | |
+| `nombre` | `varchar(120)` | |
+| `email` | `varchar(160)` **único** | Identificador de login. |
 | `password_hash` | `text` | **Hasheada** (bcrypt/argon2). Nunca texto plano como el legacy. |
-| `rol` | `enum` | **A definir** si hay más de un rol (admin/cajero, como el legacy). |
+| `rol` | `enum` (default `operador`) | **`admin`** (administrador: todo el dashboard, precios, productos, zonas, reportes, usuarios) o **`operador`** (toma y gestiona pedidos, imprime tickets). Ver [roles](../producto/vision-general.md#actores). |
 
-> Auth.js, según el proveedor/adapter que se use (p. ej. el adapter de Drizzle), puede requerir
-> tablas propias (`users`, `accounts`, `sessions`, `verification_tokens`). Eso lo define la config de
-> Auth.js al implementarse.
+> Auth.js, según el adapter que se use, puede requerir tablas propias (`users`, `accounts`,
+> `sessions`…). Eso lo define la config de Auth.js al implementarse.
 
 ## Dinero (regla dura del proyecto)
 
-- **Nunca `float`.** Todos los montos son **enteros en centavos** (`integer`/`bigint`) o `numeric` en
-  Postgres. El legacy usaba `int` de **pesos enteros** (sin centavos) y `float` en partes de la UI:
-  inconsistencia a no repetir.
+- **Nunca `float`.** Todos los montos son **enteros en centavos**. El legacy usaba `int` de **pesos
+  enteros** (sin centavos) y `float` en partes de la UI: inconsistencia a no repetir.
 - Mostrar en pesos se hace solo en la capa de presentación (dividir por 100, formato local).
 
 ## Fechas y zona horaria
 
 - Columnas de tiempo como **`timestamptz`**; guardar en UTC, **presentar** en
   `America/Argentina/Cordoba`.
-- **Nunca** calcular "hoy" con `toISOString()` (da UTC y corre el día). El reporte por fecha del
-  legacy parcheaba esto sumando 3 horas a mano: en el nuevo se maneja la zona explícitamente.
+- **Nunca** calcular "hoy" con `toISOString()` (da UTC y corre el día). El reporte por fecha del legacy
+  parcheaba esto sumando 3 horas a mano: en el nuevo se maneja la zona explícitamente.
 
 ## Cambios respecto del legacy (resumen)
 
 | Tema | Legacy | Nuevo | Por qué |
 |---|---|---|---|
-| IDs | manuales (`MAX+1`) | autogenerados por la base | evita carrera y el crash con tabla vacía |
+| IDs | manuales (`MAX+1`) | autogenerados (`serial`) | evita carrera y el crash con tabla vacía |
 | Dinero | `int` pesos / `float` | centavos (`integer`) | precisión y consistencia |
-| Rubro | prefijo del nombre (`LIKE`) | columna `categoria` (enum) | no romper al renombrar |
+| Rubro | prefijo del nombre (`LIKE`) | columna `categoria` | no romper al renombrar |
 | Contraseña | texto plano | hash (Auth.js) | seguridad |
-| Envío | "producto" ENVIO1/2 | entidad `zona_envio` (nombre + precio) + `tipo_entrega` | zonas cargables por el admin |
-| Origen del pedido | solo operador | `origen` whatsapp/mostrador | el pedido web llega por WhatsApp |
+| Envío | "producto" ENVIO1/2 | `entrega_domicilio` + entidad `zonas_envio` | zonas cargables por el admin |
+| Origen del pedido | solo operador | `origen` whatsapp/mostrador/telefono | el pedido web llega por WhatsApp |
+| Roles | `Identificacion` 0/1 | enum `rol` (`admin`/`operador`) | roles explícitos |
 | Detalle | snapshot (bien) | snapshot (se mantiene) | histórico estable |
 
 Detalle de por qué cada cambio, en [deuda-tecnica-y-riesgos.md](deuda-tecnica-y-riesgos.md).

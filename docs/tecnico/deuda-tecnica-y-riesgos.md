@@ -17,7 +17,7 @@ El detalle de dónde aparece cada cosa en el legacy está en
 
 | # | Tema | Estado | Riesgo si no se resuelve |
 |---|------|--------|--------------------------|
-| N1 | **Mecanismo de impresión** de los **dos tickets** (comanda del local + comprobante del cliente) | A elegir | **Viable:** el admin corre en un POS **Windows** con impresora térmica, así que ESC/POS es posible. Falta elegir el cómo: `window.print()` + CSS 80 mm, o puente local tipo QZ Tray / agente de impresión. |
+| N1 | **Impresión de los dos tickets** (comanda del local + comprobante del cliente) | Decidido (dirección); falta el cómo | Salen **desde el dashboard** a la **tickeadora instalada** en el POS Windows (Erik, 17/12/2026). Requisito de setup: **instalar la impresora**. Falta el detalle técnico: `window.print()` + CSS 80 mm vs agente/puente local para impresión directa sin diálogo. |
 | N2 | **Cajón de dinero** | Fuera de alcance por ahora | No hay cajón en el local (Erik, 17/12/2026). El diseño del ticket/impresión lo deja **contemplado** para sumarlo a futuro (ESC/POS). |
 | N3 | **¿El local carga en el admin el pedido que llega por WhatsApp?** | **A definir** (Erik) | El pedido web entra por WhatsApp y no persiste desde la web. Si se carga, cuenta en tickets y reportes; define el `estado` y el `origen` del pedido. No inventar. |
 | N4 | **Zona horaria** | Decidido (regla) | Usar `timestamptz` + `America/Argentina/Cordoba`; nunca `toISOString()` para "hoy". El reporte por fecha es sensible a esto. |

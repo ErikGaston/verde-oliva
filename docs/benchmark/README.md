@@ -12,6 +12,7 @@ resolvieron y copiar el piso que el cliente ya espera.
 | Documento | Qué cubre |
 |---|---|
 | [Sistemas de pedido (público + admin)](2026-12-17-sistemas-de-pedido.md) | Relevamiento sobre sistemas completos y conocidos (PedidosYa, Fudo, Uber Eats, KDS) para la cara pública del pedido y la cola de pedidos del admin. Con patrones y recomendaciones para Verde Oliva. |
+| [Mockups de diseño](mockups/) | 5 direcciones visuales distintas (anti-IA) del menú público + prototipos funcionales de la pública y el admin. Borradores para ver y tocar en la POS; no es diseño decidido. |
 
 ## Reglas de esta carpeta
 

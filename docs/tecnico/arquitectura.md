@@ -65,7 +65,8 @@ Regla del proyecto (`.claude/rules/02-codigo.md`): **dos zonas, dos reglas de ac
   WhatsApp. No escriben en la base. Si en el futuro escribieran algo, se valida/sanitiza en el
   servidor.
 - **Admin** (`/admin/...`): protegidas con Auth.js. Cada Route Handler y Server Action del admin
-  **verifica la sesión en el servidor** — no alcanza con esconder el link.
+  **verifica la sesión en el servidor** — no alcanza con esconder el link. Dos roles con login:
+  **`admin`** (administrador, acceso completo) y **`operador`** (toma pedidos e imprime tickets).
 
 ## Entorno de ejecución (dónde corre el admin)
 
@@ -85,9 +86,10 @@ Consecuencias de diseño (del `CLAUDE.md` del proyecto):
   navegador/kiosco; no para cargas pesadas en el cliente.
 - La **segunda pantalla (11.6", de cara al cliente)** puede mostrar el pedido y el total al cliente de
   mostrador. Idea para una **fase posterior**, no para el MVP.
-- Que el POS sea **Windows con impresora térmica** es lo que hace **viable** la impresión térmica
-  (ESC/POS). **Sin cajón de dinero por ahora** (no hay cajón en el local); se deja contemplado en el
-  diseño para sumarlo a futuro. Ver [deuda-tecnica-y-riesgos](deuda-tecnica-y-riesgos.md).
+- **Impresión de tickets:** salen **desde el dashboard** hacia la **impresora térmica (tickeadora)
+  instalada en el POS** (Windows). Requisito de puesta en marcha: **instalar la tickeadora** en esa
+  máquina. **Sin cajón de dinero por ahora** (no hay en el local); el diseño lo deja contemplado. Ver
+  [deuda-tecnica-y-riesgos](deuda-tecnica-y-riesgos.md).
 
 ## Capas lógicas (equivalencia con el legacy)
 
@@ -148,8 +150,9 @@ verde-oliva/
 
 Detalle en [deuda-tecnica-y-riesgos.md](deuda-tecnica-y-riesgos.md). En resumen:
 
-1. **Mecanismo de impresión** de los dos tickets desde la web en el POS Windows (navegador con CSS
-   80 mm vs puente local tipo QZ Tray). **Viable** por el entorno; falta elegir el cómo.
+1. **Impresión de tickets:** decidido — salen desde el dashboard a la **tickeadora instalada** en el
+   POS. Falta el detalle de implementación (navegador con CSS 80 mm vs agente/puente local para
+   impresión directa) e **instalar la impresora** en la máquina.
 2. **Cajón de dinero:** sin cajón por ahora (no hay en el local); contemplado en el diseño para
    sumarlo a futuro.
 3. **Si el local carga en el admin** el pedido que llega por WhatsApp (para ticket y reportes).

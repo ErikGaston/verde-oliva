@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es-AR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1 · Bodegón porteño</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Bitter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+ body{font-family:Bitter,serif}
+ .disp{font-family:'DM Serif Display',serif}
+ .phone{width:390px;min-height:820px}
+ .no-sb::-webkit-scrollbar{display:none}.no-sb{scrollbar-width:none}
+ .paper{background-color:#f3ead6;background-image:radial-gradient(#00000008 1px,transparent 1px);background-size:14px 14px}
+</style></head>
+<body class="bg-[#2a1a12] min-h-screen flex justify-center py-6">
+<div class="phone paper relative overflow-hidden border-[6px] border-[#7a1f1f] shadow-2xl">
+  <!-- Encabezado tipo almacén -->
+  <header class="text-center pt-6 pb-4 px-5 border-b-2 border-dashed border-[#7a1f1f]/40">
+    <div class="text-[11px] tracking-[.3em] text-[#7a1f1f] font-bold">EST. ROTISERÍA</div>
+    <h1 class="disp text-[#5a1616] text-[40px] leading-none mt-1">Verde Oliva</h1>
+    <div class="disp italic text-[#3f5225] text-[17px] mt-1">cocina casera · Mi Valle Golf</div>
+    <div class="mt-3 inline-flex items-center gap-2 text-[12px] font-bold text-[#3f5225]"><span class="h-1.5 w-1.5 rounded-full bg-[#3f5225]"></span>ABIERTO HASTA LAS 22</div>
+  </header>
+  <!-- rubros -->
+  <nav class="flex gap-5 justify-center py-3 text-[13px] font-bold tracking-wide text-[#7a1f1f] border-b-2 border-[#7a1f1f]/20">
+    <span class="border-b-2 border-[#7a1f1f] pb-0.5">LOMOS</span><span class="opacity-50">PIZZAS</span><span class="opacity-50">EMPANADAS</span><span class="opacity-50">BEBIDAS</span>
+  </nav>
+  <main class="px-5 pt-4 pb-32">
+    <h2 class="disp text-[26px] text-[#5a1616] mb-1">Lomos</h2>
+    <div class="h-[2px] bg-[#7a1f1f]/30 mb-3"></div>
+    <!-- item estilo carta -->
+    <div class="flex items-baseline gap-2 mb-1">
+      <span class="disp text-[18px] text-[#2a1a12]">Lomo completo</span>
+      <span class="flex-1 border-b border-dotted border-[#2a1a12]/30 translate-y-[-3px]"></span>
+      <span class="disp text-[18px] text-[#7a1f1f]">$6.800</span>
+    </div>
+    <p class="text-[13px] text-[#6b4a38] mb-4">Jamón, queso, lechuga, tomate, huevo y papas.</p>
+    <div class="flex items-baseline gap-2 mb-1">
+      <span class="disp text-[18px] text-[#2a1a12]">Lomo a caballo</span>
+      <span class="flex-1 border-b border-dotted border-[#2a1a12]/30 translate-y-[-3px]"></span>
+      <span class="disp text-[18px] text-[#7a1f1f]">$7.300</span>
+    </div>
+    <p class="text-[13px] text-[#6b4a38] mb-4">Lomo completo con dos huevos fritos.</p>
+    <h2 class="disp text-[26px] text-[#5a1616] mb-1 mt-7">Pizzas</h2>
+    <div class="h-[2px] bg-[#7a1f1f]/30 mb-3"></div>
+    <div class="flex items-baseline gap-2 mb-1">
+      <span class="disp text-[18px] text-[#2a1a12]">Muzzarella</span>
+      <span class="flex-1 border-b border-dotted border-[#2a1a12]/30 translate-y-[-3px]"></span>
+      <span class="disp text-[18px] text-[#7a1f1f]">$8.900</span>
+    </div>
+    <p class="text-[13px] text-[#6b4a38] mb-4">Grande, 8 porciones.</p>
+  </main>
+  <div class="absolute bottom-0 inset-x-0 p-4 paper border-t-2 border-dashed border-[#7a1f1f]/40">
+    <button class="w-full border-2 border-[#5a1616] bg-[#7a1f1f] text-[#f3ead6] h-14 disp text-[20px] flex items-center justify-center gap-3">Pedir por WhatsApp — $14.600</button>
+  </div>
+</div></body></html>

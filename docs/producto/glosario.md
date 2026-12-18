@@ -14,7 +14,16 @@ Términos del dominio de Verde Oliva, tal como aparecen en el legacy y como se u
   unitario y subtotal. Guarda el **nombre y precio al momento de la venta** (una "foto"), no una
   referencia viva al producto.
 - **Usuario** — Cuenta del staff para entrar al admin. En el nuevo lo maneja Auth.js, con contraseña
-  hasheada.
+  hasheada. Tiene un **rol** (ver abajo).
+
+## Roles
+
+- **Cliente** — Quien pide desde la web pública. **No se loguea ni es usuario del sistema** (por
+  ahora): el término sirve para nombrarlo en los flujos.
+- **Administrador** (`admin`) — Staff con acceso completo al dashboard: productos, precios, zonas de
+  envío, reportes y usuarios. Hace todo lo del operador y además configura el sistema.
+- **Operador** (`operador`) — Staff que **toma los pedidos** (carga, modifica, cambia estado) e
+  **imprime los tickets**. Es el rol por defecto de un usuario nuevo.
 
 ## Entrega
 
