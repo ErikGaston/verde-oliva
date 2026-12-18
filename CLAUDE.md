@@ -44,8 +44,9 @@ mismo proyecto, plan Hobby con **usage limit ~USD 15-20** como tope de gasto).
   Node/Nest separado.
 - Por qué este stack (y por qué no un backend aparte ni Supabase), con los números de pricing: ver
   `docs/` (decisiones) cuando esté, o la conversación del 17/12/2026.
-- Falta definir al scaffoldear: dónde vive el código (raíz del repo vs subcarpeta), nombre de rama
-  por defecto, y si Railway queda conectado al repo (eso definiría si un push dispara deploy).
+- Código: la app Next vive en la **raíz del repo**; el legacy queda en `VerdeOliva/` (ignorado).
+  Ramas: **`development`** (trabajo) y **`production`** (producción); **no hay `main`**. Railway se
+  conecta **después** de la primera versión desplegable (ahí un push a `production` dispararía deploy).
 
 ## Operación — dónde corre
 
