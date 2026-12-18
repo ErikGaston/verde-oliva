@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { centavosAPesos, pesosACentavos } from './dinero';
+import { centavosAPesos, pesosACentavos, precioCorto } from './dinero';
 
 test('pesosACentavos desde number', () => {
   assert.equal(pesosACentavos(1500.5), 150050);
@@ -27,4 +27,10 @@ test('centavosAPesos formatea en es-AR', () => {
   assert.equal(centavosAPesos(0), '$ 0,00');
   assert.equal(centavosAPesos(5), '$ 0,05');
   assert.equal(centavosAPesos(1234567), '$ 12.345,67');
+});
+
+test('precioCorto omite los decimales cuando el monto es entero', () => {
+  assert.equal(precioCorto(680000), '$6.800');
+  assert.equal(precioCorto(730050), '$7.300,50');
+  assert.equal(precioCorto(0), '$0');
 });

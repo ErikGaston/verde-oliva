@@ -1,4 +1,4 @@
-import { centavosAPesos } from './dinero';
+import { precioCorto } from './dinero';
 import { subtotalLinea } from './pedidos/calculo';
 
 // Armado del pedido para enviar por WhatsApp (deep link tipo Pedix). La web
@@ -31,10 +31,10 @@ export function construirMensajePedido(pedido: PedidoWhatsApp): string {
       cantidad: item.cantidad,
       precioUnitarioCentavos: item.precioUnitarioCentavos,
     });
-    lineas.push(`• ${item.cantidad}x ${item.nombre} — ${centavosAPesos(sub)}`);
+    lineas.push(`• ${item.cantidad}x ${item.nombre} — ${precioCorto(sub)}`);
   }
 
-  lineas.push('', `Total: ${centavosAPesos(pedido.totalCentavos)}`);
+  lineas.push('', `Total: ${precioCorto(pedido.totalCentavos)}`);
 
   if (pedido.entrega === 'envio') {
     lineas.push(pedido.direccion ? `Envío a: ${pedido.direccion}` : 'Con envío');

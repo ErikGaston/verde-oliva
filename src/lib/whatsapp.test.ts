@@ -13,7 +13,7 @@ const pedidoBase = {
 test('el mensaje lista items y total', () => {
   const msg = construirMensajePedido(pedidoBase);
   assert.match(msg, /2x Lomito completo/);
-  assert.match(msg, /Total: \$ 18\.500,00/);
+  assert.match(msg, /Total: \$18\.500/);
 });
 
 test('incluye envío con dirección', () => {
