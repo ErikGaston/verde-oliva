@@ -17,6 +17,7 @@ nuevo y las decisiones de migración.
 erDiagram
     producto ||--o{ detalle_pedido : "aparece en"
     pedido ||--o{ detalle_pedido : "se compone de"
+    zona_envio ||--o{ pedido : "aplica a (si envío)"
     producto {
         bigserial id PK
         text nombre
@@ -33,8 +34,16 @@ erDiagram
         text cliente_nombre
         text cliente_telefono
         text direccion "si es envío"
+        bigint zona_envio_id FK "si envío"
+        timestamptz hora_pedida "opcional"
         integer monto_total "centavos"
         timestamptz creado_en
+    }
+    zona_envio {
+        bigserial id PK
+        text nombre
+        integer precio "centavos"
+        boolean activo
     }
     detalle_pedido {
         bigserial id PK
@@ -79,7 +88,9 @@ Cabecera de la orden. La puede crear el **cliente** (web) o el **local** (admin)
 | `cliente_nombre` | `text` | Dato personal. |
 | `cliente_telefono` | `text` | Dato personal. |
 | `direccion` | `text` nullable | Solo si `tipo_entrega = envio`. Dato personal. |
-| `costo_envio` | `integer` (centavos) | 0 si retira. |
+| `zona_envio_id` | `bigint` FK → `zona_envio.id`, nullable | Solo si `tipo_entrega = envio`. La zona se elige al tomar el pedido. |
+| `costo_envio` | `integer` (centavos) | Snapshot del precio de la zona al momento; 0 si retira. |
+| `hora_pedida` | `timestamptz` nullable | Hora para la que el cliente pide el pedido (opcional). En el pedido web **viaja en el mensaje de WhatsApp** (la web no persiste). |
 | `monto_total` | `integer` (centavos) | Suma de subtotales (+ envío). |
 | `nota` | `text` nullable | Aclaraciones del pedido. |
 | `creado_en` | `timestamptz` | `now()`. Zona de presentación: `America/Argentina/Cordoba`. |
@@ -106,6 +117,21 @@ lo hacía bien): así el histórico no cambia si después se edita o borra el pr
 | `cantidad` | `integer` | > 0. |
 | `precio_unitario` | `integer` (centavos) | Snapshot del precio. |
 | `subtotal` | `integer` (centavos) | `cantidad × precio_unitario`. |
+
+### `zona_envio`
+Zonas de reparto, **cargables por el admin** (decisión de Erik, 17/12/2026). Reemplazan el hack del
+legacy (que modelaba el envío como "productos" `ENVIO1`/`ENVIO2`). Al 17/12/2026 se arranca con 2–3
+zonas.
+
+| Columna | Tipo (propuesto) | Notas |
+|---|---|---|
+| `id` | `bigserial` PK | |
+| `nombre` | `text` | Nombre del lugar/zona (ej. "Centro", "Mi Valle"). |
+| `precio` | `integer` (centavos) | Costo del envío a esa zona. |
+| `activo` | `boolean` | Si se ofrece al tomar el pedido. |
+
+> En el pedido, la zona se elige por **select/autocomplete** (a futuro, botones) y el `costo_envio` se
+> toma del `precio` de la zona (snapshot).
 
 ### `usuario` (admin)
 Cuentas del staff para el panel. Gestionadas por **Auth.js**.
@@ -143,7 +169,7 @@ Cuentas del staff para el panel. Gestionadas por **Auth.js**.
 | Dinero | `int` pesos / `float` | centavos (`integer`) | precisión y consistencia |
 | Rubro | prefijo del nombre (`LIKE`) | columna `categoria` (enum) | no romper al renombrar |
 | Contraseña | texto plano | hash (Auth.js) | seguridad |
-| Envío | "producto" ENVIO1/2 | `tipo_entrega` + `costo_envio` | modelo más limpio |
+| Envío | "producto" ENVIO1/2 | entidad `zona_envio` (nombre + precio) + `tipo_entrega` | zonas cargables por el admin |
 | Origen del pedido | solo operador | `origen` whatsapp/mostrador | el pedido web llega por WhatsApp |
 | Detalle | snapshot (bien) | snapshot (se mantiene) | histórico estable |
 

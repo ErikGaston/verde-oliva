@@ -18,11 +18,16 @@ Términos del dominio de Verde Oliva, tal como aparecen en el legacy y como se u
 
 ## Entrega
 
-- **Envío** — El pedido se lleva al domicilio del cliente. En el legacy sumaba un "producto" `ENVIO1`
-  o `ENVIO2` (dos zonas/costos de envío). Hora de salida estimada del legacy: **+40 min**.
+- **Envío** — El pedido se lleva al domicilio del cliente. Se cobra según la **zona de envío** (ver
+  abajo). El legacy lo modelaba como "productos" `ENVIO1`/`ENVIO2`; el nuevo usa **zonas cargables**.
 - **Retira / "Busca"** — El cliente pasa a buscar el pedido por el local. Sin costo de envío. Hora de
   salida estimada del legacy: **+20 min**.
-- **Hora de salida** — Estimación de cuándo sale/está listo el pedido, impresa en el ticket.
+- **Hora de salida** — Estimación de cuándo sale/está listo el pedido, impresa en el ticket (en el
+  legacy: +20 min si retira, +40 min si se envía).
+- **Zona de envío** — Área de reparto con un **precio** propio, cargable por el admin (entidad
+  `zona_envio`). Al tomar un envío se elige la zona y el `costo_envio` sale de ahí.
+- **Hora pedida** — Hora para la que el cliente quiere el pedido (opcional). En el pedido web viaja en
+  el mensaje de WhatsApp.
 
 ## Rubros / categorías de producto
 
@@ -62,5 +67,5 @@ importante a entender del sistema viejo.
 - **Ticket** — Comprobante interno (no fiscal) que se imprime para el cliente y/o la cocina. El legacy
   lo imprimía **dos veces**.
 - **Cajón de dinero** — Caja registradora física; el legacy la abría con un comando ESC/POS al
-  finalizar la venta.
+  finalizar la venta. En el nuevo **no hay cajón por ahora**; queda contemplado para el futuro.
 - **Rotisería** — El rubro del local: comida rápida / para llevar (lomos, pizzas, empanadas, etc.).
