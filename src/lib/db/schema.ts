@@ -1,0 +1,110 @@
+import { relations } from 'drizzle-orm';
+import {
+  boolean,
+  integer,
+  pgEnum,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  varchar,
+} from 'drizzle-orm/pg-core';
+
+// Dinero: SIEMPRE en centavos (enteros). Nunca float ni el `int` de pesos
+// enteros que usaba el legacy. Zona horaria de las fechas: Postgres guarda
+// timestamptz; el formateo a America/Argentina/Cordoba va en la capa de vista.
+
+export const estadoPedido = pgEnum('estado_pedido', [
+  'en_preparacion',
+  'listo',
+  'entregado',
+  'cancelado',
+]);
+
+// La web pública NO crea pedidos: los carga el operador. `origen` registra de
+// dónde vino el pedido que el operador toma.
+export const origenPedido = pgEnum('origen_pedido', [
+  'whatsapp',
+  'mostrador',
+  'telefono',
+]);
+
+export const rolUsuario = pgEnum('rol_usuario', ['admin', 'operador']);
+
+export const productos = pgTable('productos', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 120 }).notNull(),
+  descripcion: text('descripcion'),
+  categoria: varchar('categoria', { length: 60 }),
+  precioCentavos: integer('precio_centavos').notNull(),
+  disponible: boolean('disponible').notNull().default(true),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Zonas de reparto con su costo de envío (decisión del 17/12/2026).
+export const zonasEnvio = pgTable('zonas_envio', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 120 }).notNull(),
+  costoEnvioCentavos: integer('costo_envio_centavos').notNull().default(0),
+  activa: boolean('activa').notNull().default(true),
+});
+
+export const pedidos = pgTable('pedidos', {
+  id: serial('id').primaryKey(),
+  estado: estadoPedido('estado').notNull().default('en_preparacion'),
+  origen: origenPedido('origen').notNull(),
+  clienteNombre: varchar('cliente_nombre', { length: 120 }),
+  clienteTelefono: varchar('cliente_telefono', { length: 40 }),
+  entregaDomicilio: boolean('entrega_domicilio').notNull().default(false),
+  direccion: text('direccion'),
+  zonaEnvioId: integer('zona_envio_id').references(() => zonasEnvio.id),
+  totalCentavos: integer('total_centavos').notNull().default(0),
+  notas: text('notas'),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Snapshot de nombre y precio al momento del pedido: si después cambia el
+// producto, el pedido viejo conserva lo que se cobró.
+export const detallesPedido = pgTable('detalles_pedido', {
+  id: serial('id').primaryKey(),
+  pedidoId: integer('pedido_id')
+    .notNull()
+    .references(() => pedidos.id, { onDelete: 'cascade' }),
+  productoId: integer('producto_id').references(() => productos.id),
+  nombreProducto: varchar('nombre_producto', { length: 120 }).notNull(),
+  cantidad: integer('cantidad').notNull(),
+  precioUnitarioCentavos: integer('precio_unitario_centavos').notNull(),
+  subtotalCentavos: integer('subtotal_centavos').notNull(),
+});
+
+// Contraseña SIEMPRE hasheada (bcrypt/argon2), nunca en texto plano como la
+// tabla Usuario del legacy.
+export const usuarios = pgTable('usuarios', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 120 }).notNull(),
+  email: varchar('email', { length: 160 }).notNull().unique(),
+  passwordHash: text('password_hash').notNull(),
+  rol: rolUsuario('rol').notNull().default('operador'),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const pedidosRelations = relations(pedidos, ({ one, many }) => ({
+  zonaEnvio: one(zonasEnvio, {
+    fields: [pedidos.zonaEnvioId],
+    references: [zonasEnvio.id],
+  }),
+  detalles: many(detallesPedido),
+}));
+
+export const detallesPedidoRelations = relations(detallesPedido, ({ one }) => ({
+  pedido: one(pedidos, {
+    fields: [detallesPedido.pedidoId],
+    references: [pedidos.id],
+  }),
+  producto: one(productos, {
+    fields: [detallesPedido.productoId],
+    references: [productos.id],
+  }),
+}));

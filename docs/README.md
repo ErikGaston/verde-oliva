@@ -35,14 +35,20 @@ Es una **herramienta interna de un solo local**: no es SaaS, no es multi-tenant.
 
 ### Producto — qué es y qué hace
 - [Visión general](producto/vision-general.md) — qué es, para quién, alcance, actores.
+- [Alcance del MVP](producto/alcance-mvp.md) — qué entra / qué queda para después / qué está fuera (Must/Nice/Future).
 - [Funcionalidades](producto/funcionalidades.md) — features de la cara pública y de la admin.
+- [Flujos de usuario](producto/flujos.md) — recorridos de punta a punta con criterios de aceptación.
 - [Glosario](producto/glosario.md) — términos de dominio (rubros, envío/retira, etc.).
 
 ### Técnico — cómo está construido
 - [Arquitectura](tecnico/arquitectura.md) — stack, cómo encajan las piezas, estructura de carpetas.
 - [Modelo de datos](tecnico/modelo-de-datos.md) — entidades en PostgreSQL + Drizzle.
+- [Requisitos no funcionales](tecnico/requisitos-no-funcionales.md) — rendimiento, disponibilidad, seguridad, privacidad, localización.
 - [Instalación y ejecución](tecnico/instalacion-y-ejecucion.md) — requisitos, env, migraciones, dev, deploy en Railway.
 - [Deuda técnica y riesgos](tecnico/deuda-tecnica-y-riesgos.md) — puntos abiertos del nuevo y lecciones del legacy.
+
+### Decisiones — por qué se hizo así
+- [Registro de decisiones](decisiones/README.md) — el porqué de cada decisión (stack, WhatsApp, zonas, tickets…) y qué falta decidir.
 
 ### Legacy — de dónde viene
 - [Sistema legacy (referencia)](legacy/referencia.md) — qué era el sistema viejo y qué **no** repetir.
