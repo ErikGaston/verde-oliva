@@ -19,9 +19,13 @@ el producto: **español rioplatense**. Zona horaria: `America/Argentina/Cordoba`
 
 El dueño del local (CEO) es **Gabi**, hermano de Erik. Erik maneja la parte técnica.
 
-> **Estado al 17/12/2026:** repo recién iniciado (solo README). La app todavía **no está scaffoldeada**.
-> La documentación del proyecto se está escribiendo en `docs/` (otra sesión). El `.claude/` (este
-> config) se armó el 17/12/2026.
+> **Estado al 17/12/2026:** app **scaffoldeada**. Base Next.js 16 (App Router, TS estricto, Tailwind 4),
+> capa de datos con Drizzle (schema + migración inicial: productos, pedidos+detalles, usuarios,
+> zonas_envio) y auth del admin con Auth.js v5 (login + proxy que protege `/admin`). Compila y buildea.
+> **Falta para correrla:** crear `.env` con `DATABASE_URL` (Neon/Railway) y `AUTH_SECRET`, aplicar la
+> migración (`npx drizzle-kit migrate`) y sembrar un usuario. La cara pública (`/`) y el panel real son
+> placeholders: se diseñan con `/feature`. Docs del producto en `docs/` (otra sesión). El `.claude/`
+> se armó el 17/12/2026.
 
 ---
 
