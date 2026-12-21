@@ -1,12 +1,21 @@
 # Modelo de datos
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-21
 
 Modelo del sistema nuevo en **PostgreSQL + Drizzle**, derivado del legacy (SQL Server) pero **rehecho**,
 no copiado. El schema legacy está en [legacy/referencia.md](../legacy/referencia.md).
 
 > **Fuente de verdad:** el schema real está en **`src/lib/db/schema.ts`** (ya scaffoldeado). Este
 > documento lo refleja; **si difieren, manda el código**.
+
+> ⚠️ **Ampliación planificada (21/12/2026), aún NO en el schema.** La decisión del 21/12 agrega
+> entidades y columnas que todavía no están en `schema.ts`: nuevas entidades `configuracion`,
+> `rubros`, `clientes`, `adicionales`; en `productos` `rubro_id` + `posicion`; en `pedidos`
+> `usuario_id`, `forma_pago` (`efectivo`/`transferencia`/`tarjeta`), `paga_con_centavos`,
+> `descuento_centavos`, `recargo_centavos`, `cancelado_por` y timestamps por estado; y el enum de
+> estado suma `en_camino`. Cada una se implementa en su ticket (VO-21…VO-28, ver
+> [`PRIORIDAD.md`](../../PRIORIDAD.md)) y se documenta acá al construirla. El detalle está en
+> [../producto/modulos.md](../producto/modulos.md) § "Ampliación de alcance".
 
 ## Diagrama
 

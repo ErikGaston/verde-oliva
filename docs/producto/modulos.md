@@ -1,0 +1,144 @@
+# Módulos del sistema
+
+> **Última revisión:** 2026-12-21
+
+Las funcionalidades del MVP (ver [funcionalidades](funcionalidades.md) y [alcance](alcance-mvp.md))
+agrupadas en **módulos**, con su(s) pantalla(s) y su(s) entidad(es) de datos. Es el mapa de
+construcción: cada módulo se arma con `/feature`. El detalle de cada pantalla vive en
+[mapa-de-pantallas](mapa-de-pantallas.md); el modelo de datos, en
+[../tecnico/modelo-de-datos](../tecnico/modelo-de-datos.md).
+
+**Pantallas:** públicas **P1–P4**, admin **A1–A10**.
+**Entidades hoy en el schema:** `productos`, `pedidos` + `detalles_pedido`, `zonas_envio`, `usuarios`.
+
+---
+
+## 1. Pública / Storefront
+*Cara sin login, mobile-first. No persiste nada: arma el mensaje y abre WhatsApp.*
+**Pantallas:** P1–P4 · **Lee:** `productos`, `zonas_envio`
+
+- **1.1 Landing** (P1): presentación, contacto, cómo pedir.
+- **1.2 Catálogo / menú** (P2): productos disponibles, precio real, por rubro.
+- **1.3 Armado del pedido** (P2/P3): productos + cantidades, total calculado en el cliente.
+- **1.4 Checkout** (P4): entrega (envío/retira), zona (si envío), datos de contacto, hora opcional.
+- **1.5 Envío por WhatsApp** (P4): deep link `wa.me`, mensaje armado y sanitizado; sin pago online,
+  paga al recibir.
+
+## 2. Autenticación y usuarios
+*Puerta del admin y quién puede hacer qué.*
+**Pantallas:** A1 (+ A2 home) · **Entidad:** `usuarios`
+
+- **2.1 Login** (A1): Auth.js, sesión verificada en el servidor.
+- **2.2 Roles**: `admin` y `operador`.
+- **2.3 Contraseñas hasheadas**.
+- **2.4 Home / panel de inicio** (A2): accesos a los módulos del admin.
+- **2.5 ABM de staff**: usuarios con su rol. *(VO-13; el seed cubre el arranque.)*
+- *Fase posterior: rol `cajero` diferenciado de `admin`.*
+
+## 3. Pedidos
+*El corazón del admin: el operador gestiona el pedido durante toda su vida.*
+**Pantallas:** A3, A4, A5 · **Entidades:** `pedidos` + `detalles_pedido`
+
+- **3.1 Alta** (A3): productos por rubro, cantidades, entrega (envío/retira + zona), datos del
+  cliente, notas, origen; total calculado en el servidor.
+- **3.2 Listado + búsqueda + filtros** (A4): por fecha, estado y origen.
+- **3.3 Detalle** (A5): ítems, totales, contacto, estado, origen; con snapshot de precio.
+- **3.4 Edición** (A5): ítems, cantidades, datos, zona/entrega, notas; recalcula total. Solo si no
+  está entregado ni cancelado.
+- **3.5 Ciclo de estado** (A5/A4): `en_preparacion → listo → entregado`.
+- **3.6 Cancelación** (A5): marca `cancelado`, no borra, queda en el histórico.
+- **3.7 Eliminación** (A5): borrado real, solo para un error de carga.
+- **3.8 Origen**: `whatsapp` / `mostrador` / `telefono`.
+
+## 4. Tickets / Impresión
+*Lo que sale a la tickeadora del POS.*
+**Pantallas:** dentro de A3 (cerrar) y A5 (reimprimir)
+
+- **4.1 Impresión al cerrar**: 2 tickets — comanda (local) + comprobante (cliente).
+- **4.2 Reimpresión** de un pedido ya cargado.
+- *Punto técnico abierto: el **cómo** (CSS 80 mm vs agente/puente local). Es implementación, no alcance.*
+- *Fase posterior: apertura del cajón de dinero (el diseño lo deja contemplado).*
+
+## 5. Productos
+*El catálogo que ve el público y usa el admin para cargar pedidos.*
+**Pantallas:** A6, A7, A8 · **Entidad:** `productos`
+
+- **5.1 ABMC de productos** (A6/A7): nombre, rubro, precio, disponibilidad.
+- **5.2 Disponibilidad**: un producto no disponible no aparece en el menú público.
+- **5.3 Aumento de precio por rubro** (A8): sube un monto a toda una categoría.
+
+## 6. Zonas de envío
+*Reemplaza el hack del legacy de modelar el envío como un "producto".*
+**Pantalla:** A9 · **Entidad:** `zonas_envio`
+
+- **6.1 ABM de zonas**: nombre + costo. Al tomar un pedido con envío se elige la zona y de ahí sale
+  el costo.
+
+## 7. Reportes
+*La vista de ventas del dueño.*
+**Pantalla:** A10 · **Lee:** `pedidos`
+
+- **7.1 Reporte por rango de fechas** + total vendido, en zona `America/Argentina/Cordoba`.
+
+---
+
+## Transversal (no es un módulo; aplica a todos)
+
+- **Dinero** en centavos (enteros), nunca float.
+- **Zona horaria** Córdoba para todo cálculo de fechas.
+- **Español rioplatense** en todo texto visible.
+- **Público**: mobile-first (360 px), sin escritura en la base. **Admin**: táctil 1366×768,
+  validación/sanitización en el servidor.
+- **Un solo local**: no multi-tenant, no multisucursal.
+
+---
+
+## Ampliación de alcance — decidida 21/12/2026
+
+Surgió de cruzar los 7 módulos contra apps de pedido/delivery (Pedix, PedidosYa, Fudo) y contra el
+schema real. **Erik las aprobó todas el 21/12.** Cada una entra como funcionalidad nueva → se
+construye con `/feature` + Gate 1. Los tickets están en [`PRIORIDAD.md`](../../PRIORIDAD.md)
+(VO-21…VO-28). El schema todavía **no** tiene estos cambios; los deltas de datos de acá son el plan,
+y se reflejan en [modelo-de-datos](../tecnico/modelo-de-datos.md) cuando se construya cada uno.
+
+### 8. Configuración del local *(módulo + entidad nuevos)*
+Una **fila única** `configuracion`: nombre del local, **número de WhatsApp destino** (hoy quedaría
+hardcodeado), dirección, mínimo de pedido. Pantalla propia en el admin.
+
+### 9. Horarios de atención *(dentro del módulo 8)*
+Horario de apertura por día. **Decisión:** cuando está cerrado, la cara pública **avisa** ("cerrado,
+abrimos a las 20 hs") pero **igual deja armar y enviar** el pedido por WhatsApp — no bloquea.
+Entidad `horarios_atencion` (día + rango) o un JSON en `configuracion`.
+
+### Rubros como entidad + orden del menú *(módulos 1 y 5)*
+`productos.categoria` (texto) pasa a entidad **`rubros`** (`nombre`, `posicion`, `activo`), y
+`productos` gana `rubro_id` + `posicion`. Habilita ordenar el menú (flechas ↑/↓ en el admin),
+renombrar un rubro de una y que el **aumento por rubro** opere sobre un id, no sobre un string.
+
+### Forma de pago + vuelto, descuentos y recargos *(módulo 3)*
+**Decisión de pago:** `efectivo`, `transferencia` y `tarjeta` (posnet al recibir/mostrador). Con
+efectivo se guarda **paga con $X → vuelto**. En `pedidos`: `forma_pago` (enum), `paga_con_centavos` (nullable),
+`descuento_centavos`, `recargo_centavos` (ajuste manual al cerrar).
+
+### Usuario responsable + estado "en camino" + timestamps *(módulos 2 y 3)*
+- `pedidos.usuario_id` → quién tomó el pedido; `cancelado_por` → quién lo canceló.
+- Enum de estado suma **`en_camino`** (paso opcional **solo para envíos**; retira lo saltea):
+  `en_preparacion → listo → [en_camino] → entregado`.
+- Timestamps por transición: `listo_en`, `en_camino_en`, `entregado_en`, `cancelado_en` → para medir
+  tiempo de preparación.
+
+### Libreta de clientes *(módulo nuevo, admin)*
+Entidad **`clientes`** (`telefono` único, `nombre`, `direccion`). **Decisión:** se **autocaptura
+desde cada pedido** por teléfono (sin trabajo extra del operador) y autocompleta en el próximo, para
+rearmar/reenviar rápido. ⚠️ Es dato personal más persistente que hoy: se usa **solo para tomar
+pedidos** (regla `03-seguridad`, Ley 25.326); nada de marketing sin consultar.
+
+### Adicionales con precio *(módulo 5 / 1)*
+**Decisión:** adicionales **sueltos con precio** (ej. "+ cheddar $500", "+ huevo $400") que se tildan
+sobre un ítem y suman al subtotal. Entidad `adicionales` (`nombre`, `precio_centavos`, `activo`) +
+su enganche a la línea de pedido (con snapshot de nombre y precio). **Variantes/tamaños y grupos de
+opciones quedan para una fase posterior.**
+
+### Reportes ampliados *(módulo 7)*
+Además del total por fecha: **top de productos**, ventas por **rubro / origen / zona**, **ticket
+promedio**, cantidad de pedidos y **% cancelados**.
