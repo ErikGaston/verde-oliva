@@ -105,7 +105,7 @@ Nuestra config (nombre, nº WhatsApp destino, dirección, mínimo) + horarios se
 - **Falta decidir:** si además de los horarios semanales se contemplan **feriados / cierres
   excepcionales** (botón "cerrado hoy") y el **mínimo de pedido** (D1). → Decisión **D6**.
 
-## Módulo 10 — Tickets / Impresión
+## Módulo 4 — Tickets / Impresión
 Sin novedades sobre el 17/12 (2 copias comanda+comprobante, cajón futuro, el *cómo* técnico es el
 riesgo). KDS: color por estado + aviso al "listo".
 
