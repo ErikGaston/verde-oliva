@@ -5,13 +5,14 @@ la skill `.claude/skills/benchmark`. No es análisis de competencia para vender:
 herramienta interna de un local. El objetivo es **no reinventar mal** lo que las buenas apps ya
 resolvieron y copiar el piso que el cliente ya espera.
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-21
 
 ## Qué hay acá
 
 | Documento | Qué cubre |
 |---|---|
 | [Sistemas de pedido (público + admin)](2026-12-17-sistemas-de-pedido.md) | Relevamiento sobre sistemas completos y conocidos (PedidosYa, Fudo, Uber Eats, KDS) para la cara pública del pedido y la cola de pedidos del admin. Con patrones y recomendaciones para Verde Oliva. |
+| [Revisión por módulos](2026-12-21-revision-por-modulos.md) | Segunda pasada, módulo por módulo sobre los 11 módulos (incluye configuración/horarios, adicionales, reportes y el fichaje de empleados). Referentes: Pedix, Toast, Wix, control horario, Humand. Termina con las **decisiones pendientes** de Erik (D1…D9). |
 | [Mockups de diseño](mockups/) | 5 direcciones visuales distintas (anti-IA) del menú público + prototipos funcionales de la pública y el admin. Borradores para ver y tocar en la POS; no es diseño decidido. |
 
 ## Reglas de esta carpeta

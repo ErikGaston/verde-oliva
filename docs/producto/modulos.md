@@ -163,3 +163,14 @@ pedidos, pero comparte el POS y la gente del local.*
 - **11.3 Reporte de horas** *(para la liquidación)*: por empleado, **total de horas del mes** +
   detalle por día; exportable. **Decisión:** solo el total (sin desglose de extra/nocturnas/feriados
   por ahora).
+
+---
+
+## Revisión de benchmark (21/12/2026) — decisiones pendientes
+
+Una segunda pasada de benchmark módulo por módulo
+([docs/benchmark/revisión por módulos](../benchmark/2026-12-21-revision-por-modulos.md)) dejó **9
+precisiones (D1…D9)** para cerrar los módulos — ninguna cambia lo ya decidido. Pendientes de que Erik
+las conteste: mínimo de pedido, permisos del `operador`, aviso sonoro, alcance de adicionales, horas
+pico en reportes, feriados/cierres, **PIN en el fichaje**, desglose de horas para liquidar y formato
+de exportación. El detalle y la recomendación de cada una están en el doc de benchmark.
