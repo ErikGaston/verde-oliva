@@ -142,3 +142,24 @@ opciones quedan para una fase posterior.**
 ### Reportes ampliados *(módulo 7)*
 Además del total por fecha: **top de productos**, ventas por **rubro / origen / zona**, **ticket
 promedio**, cantidad de pedidos y **% cancelados**.
+
+---
+
+## 11. Control horario / fichaje de empleados *(módulo nuevo — RRHH)*
+*Pedido por los dueños (21/12/2026): los empleados fichan entrada/salida y al cierre de mes sale el
+total de horas para la liquidación. Estilo Humand. Es dominio nuevo (RRHH), aparte del sistema de
+pedidos, pero comparte el POS y la gente del local.*
+**Entidades nuevas:** `empleado`, `fichaje` · **Tickets:** VO-29…VO-31
+
+- **11.1 Empleados** *(entidad `empleado` propia)*: nombre, activo; opcionalmente vinculado a un
+  `usuario` del sistema. **Decisión:** fichan **todos** los empleados (cocina, cadetes, mostrador),
+  usen o no el sistema de pedidos. ABM en el admin.
+- **11.2 Fichaje** *(entidad `fichaje`)*: pantalla en el POS donde el empleado marca **Entrada** o
+  **Salida**; se guarda la **marca cruda** (empleado, tipo, momento `timestamptz`). Las jornadas
+  (horas trabajadas) se **derivan** de los pares entrada→salida.
+  - **Decisión:** el empleado ficha **seleccionando su nombre, sin PIN**. ⚠️ Menos control (uno puede
+    fichar por otro); un PIN por empleado es un agregado fácil si hace falta.
+  - **MVP:** solo entrada/salida (sin pausas/descansos). El **admin corrige** marcas (olvidos).
+- **11.3 Reporte de horas** *(para la liquidación)*: por empleado, **total de horas del mes** +
+  detalle por día; exportable. **Decisión:** solo el total (sin desglose de extra/nocturnas/feriados
+  por ahora).

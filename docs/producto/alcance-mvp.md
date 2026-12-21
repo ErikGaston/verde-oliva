@@ -59,6 +59,13 @@ Prioridad estilo Must-have / Nice-to-have / Future (práctica estándar de scopi
 - **Adicionales con precio** (sueltos; variantes/tamaños quedan para después).
 - **Reportes ampliados**: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados.
 
+**Control horario / fichaje de empleados (RRHH, 21/12/2026)** — pedido de los dueños (estilo Humand);
+dominio nuevo, aparte del sistema de pedidos. Tickets VO-29…VO-31 (Fase 1.c), detalle en
+[modulos](modulos.md) § 11:
+- **Fichaje** de entrada/salida en el POS (el empleado selecciona su nombre, sin PIN).
+- **Empleados** como entidad propia (todos los del local, usen o no el sistema de pedidos).
+- **Reporte de horas** mensual por empleado para la liquidación.
+
 ### Nice-to-have / Fase posterior — decidido como "después"
 - **Segunda pantalla** (11.6", de cara al cliente) en el POS mostrando pedido y total.
 - **Botones** para elegir zona de envío (en el MVP: select/autocomplete).

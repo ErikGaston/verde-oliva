@@ -16,6 +16,10 @@ no copiado. El schema legacy está en [legacy/referencia.md](../legacy/referenci
 > estado suma `en_camino`. Cada una se implementa en su ticket (VO-21…VO-28, ver
 > [`PRIORIDAD.md`](../../PRIORIDAD.md)) y se documenta acá al construirla. El detalle está en
 > [../producto/modulos.md](../producto/modulos.md) § "Ampliación de alcance".
+>
+> **Control horario / fichaje (RRHH, 21/12/2026, VO-29…VO-31):** entidades nuevas `empleado`
+> (nombre, activo, `usuario_id` opcional) y `fichaje` (empleado, tipo `entrada`/`salida`, momento
+> `timestamptz`). Las jornadas se derivan de los pares. Ver [../producto/modulos.md](../producto/modulos.md) § 11.
 
 ## Diagrama
 

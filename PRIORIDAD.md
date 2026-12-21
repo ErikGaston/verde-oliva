@@ -59,6 +59,18 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | ⬜ |
 | **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados. | ~1 día | VO-12 | — (ajusta A10) | ⬜ |
 
+## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)
+
+Pedido por los dueños: fichaje de entrada/salida + reporte mensual de horas para la liquidación
+(estilo Humand). **Dominio nuevo (RRHH)**, aparte del sistema de pedidos; comparte POS y empleados.
+Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 días.
+
+| Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
+|---|---|---|---|---|---|
+| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | ⬜ |
+| **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre → Entrada/Salida, **sin PIN**); guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ⬜ |
+| **VO-31** | Reporte de horas: por empleado, total del mes + detalle por día, exportable (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ⬜ |
+
 ## Fase 2 — Cara pública (el diferencial)
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
@@ -115,3 +127,6 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   (Fase 1.b) — configuración del local, horarios, rubros como entidad, formas de pago + vuelto,
   descuentos/recargos, usuario responsable + `en_camino` + timestamps, libreta de clientes, adicionales
   con precio y reportes ampliados. ~6-8 días extra. Decisiones de Erik en `docs/producto/modulos.md`.
+- **2026-12-21** — **Control horario / fichaje de empleados** (pedido de los dueños, estilo Humand):
+  Fase 1.c, VO-29…VO-31 (empleados, fichaje sin PIN, reporte de horas mensual para liquidación).
+  Dominio nuevo (RRHH). ~2-3 días. Módulo 11 en `docs/producto/modulos.md`.
