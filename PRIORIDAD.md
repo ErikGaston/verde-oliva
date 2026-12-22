@@ -18,7 +18,7 @@ para navegarlos). Los tickets sin pantalla (entorno, seed, impresión, deploy) n
 
 ---
 
-## ▶ Empezá por acá — estado al 2026-12-21
+## ▶ Empezá por acá — estado al 2026-12-22
 
 **Si abrís una sesión de Verde Oliva, leé este bloque primero.** Es la única fuente de "qué sigue":
 no deduzcas el próximo paso del código ni de otro doc. Si algo acá quedó viejo, es un bug de proceso —
@@ -65,6 +65,12 @@ avisá y corregilo, no improvises.
     Datos de muestra, `tsc`/`lint`/`build` ✓ y **verificado en Chrome** (ruta de prueba descartable).
     Sesión [5b6865]. **No está terminado**: persistir e imprimir (VO-1 + VO-11). Reutiliza
     `src/lib/pedidos` y `pedidoInputSchema`.
+  - **VO-9** — pedidos: lista + detalle (A4/A5), **read-only**: tabla con búsqueda + filtros
+    (estado, entrega, origen) y detalle con líneas, totales y stepper de estado. Datos de muestra,
+    `tsc`/`lint`/`build` ✓ y **verificado en Chrome** (lista, filtros, detalle y rama cancelado).
+    Sesión [5b6865]. **No está terminado**: cambiar estado/editar/cancelar (VO-10), imprimir (VO-11)
+    y datos reales (VO-1) — en el detalle esos controles van deshabilitados. Reutiliza
+    `src/lib/pedidos/estado.ts`, `dinero.ts` y `fechas.ts`.
   - **VO-22** — configuración del local: pantalla admin `/admin/configuracion` (form de fila única:
     nombre, WhatsApp destino, dirección, mínimo de pedido solo-envío, toggle "cerrado hoy"). Sin
     mockup, diseñada con los patrones admin. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 73 tests.
@@ -105,7 +111,7 @@ avisá y corregilo, no improvises.
 | **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | 🟡 [5b6865] UI+build ✓; aplicar en stub pend. VO-1 · [feat](docs/features/004-aumento-rubro/00-plan.md) |
 | **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | 🟡 [8d8703] UI+build ✓; persistencia/baja en stub pend. VO-1 · [feat](docs/features/005-zonas-envio/00-encuadre.md) |
 | **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/008-tomar-pedido/00-plan.md) |
-| **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
+| **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome (read-only); estado/editar/imprimir pend. VO-10/VO-11 · [feat](docs/features/009-pedidos-lista/00-plan.md) |
 | **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
 | **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | 🟡 [8d8703] *cómo* técnico resuelto (spike): Chrome `--kiosk-printing` + fallback QZ Tray · [doc](docs/tecnico/impresion-termica.md). Implementación pend. VO-1/VO-8 |
 | **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | 🟡 [8d8703] UI+build ✓; datos reales pend. VO-1/VO-9 · [feat](docs/features/007-reportes/00-encuadre.md) |
