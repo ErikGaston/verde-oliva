@@ -1,0 +1,287 @@
+'use client';
+
+import { useActionState, useMemo, useState } from 'react';
+import { precioCorto } from '@/lib/dinero';
+import { totalPedido } from '@/lib/pedidos/calculo';
+import { cerrarPedido, type ResultadoPedido } from '../acciones';
+import type { ProductoMuestra } from '../../../productos/_datos-muestra';
+import type { ZonaMuestra } from '../../_datos-muestra';
+
+const INICIAL: ResultadoPedido = { estado: 'inicial' };
+const TODOS = 'Todos';
+type Origen = 'mostrador' | 'telefono' | 'whatsapp';
+
+type ItemCarrito = { id: number; nombre: string; precioCentavos: number; cantidad: number };
+
+const ORIGENES: { valor: Origen; label: string }[] = [
+  { valor: 'mostrador', label: 'Mostrador' },
+  { valor: 'telefono', label: 'Teléfono' },
+  { valor: 'whatsapp', label: 'WhatsApp' },
+];
+
+export function TomarPedido({
+  productos,
+  rubros,
+  zonas,
+}: {
+  productos: ProductoMuestra[];
+  rubros: readonly string[];
+  zonas: ZonaMuestra[];
+}) {
+  const [busqueda, setBusqueda] = useState('');
+  const [rubroActivo, setRubroActivo] = useState<string>(TODOS);
+  const [items, setItems] = useState<ItemCarrito[]>([]);
+  const [origen, setOrigen] = useState<Origen>('mostrador');
+  const [entregaDomicilio, setEntregaDomicilio] = useState(false);
+  const [zonaId, setZonaId] = useState<number | ''>('');
+  const [cerrado, accion, cerrando] = useActionState(cerrarPedido, INICIAL);
+
+  const disponibles = useMemo(() => productos.filter((p) => p.disponible), [productos]);
+  const grilla = useMemo(() => {
+    const q = busqueda.trim().toLowerCase();
+    return disponibles.filter(
+      (p) =>
+        (rubroActivo === TODOS || p.categoria === rubroActivo) &&
+        (q === '' || p.nombre.toLowerCase().includes(q)),
+    );
+  }, [disponibles, rubroActivo, busqueda]);
+
+  const zona = zonas.find((z) => z.id === zonaId);
+  const costoEnvio = entregaDomicilio && zona ? zona.costoEnvioCentavos : 0;
+  const lineasCalc = items.map((i) => ({ cantidad: i.cantidad, precioUnitarioCentavos: i.precioCentavos }));
+  const subtotal = totalPedido(lineasCalc, 0);
+  const total = subtotal + costoEnvio;
+
+  const cantidadDe = (id: number) => items.find((i) => i.id === id)?.cantidad ?? 0;
+
+  function agregar(p: ProductoMuestra) {
+    setItems((prev) => {
+      const existe = prev.find((i) => i.id === p.id);
+      if (existe) return prev.map((i) => (i.id === p.id ? { ...i, cantidad: i.cantidad + 1 } : i));
+      return [...prev, { id: p.id, nombre: p.nombre, precioCentavos: p.precioCentavos, cantidad: 1 }];
+    });
+  }
+  function cambiar(id: number, delta: number) {
+    setItems((prev) =>
+      prev
+        .map((i) => (i.id === id ? { ...i, cantidad: i.cantidad + delta } : i))
+        .filter((i) => i.cantidad > 0),
+    );
+  }
+
+  const errores = cerrado.estado === 'error' ? cerrado.errores : {};
+  const lineasJson = JSON.stringify(
+    items.map((i) => ({
+      productoId: i.id,
+      nombreProducto: i.nombre,
+      cantidad: i.cantidad,
+      precioUnitarioCentavos: i.precioCentavos,
+    })),
+  );
+
+  return (
+    <div className="flex h-full">
+      {/* CENTRO — selección de productos */}
+      <section className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex items-center justify-between px-6 pb-3 pt-5">
+          <div>
+            <h1 className="font-display text-[24px] font-extrabold tracking-tight">Tomar pedido</h1>
+            <p className="text-[13px] text-muted">Tocá un rubro y después el producto.</p>
+          </div>
+          <div className="flex h-11 w-[300px] items-center gap-2 rounded-xl border border-line bg-surface px-3">
+            <svg className="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3-3" />
+            </svg>
+            <input
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder="Buscar producto…"
+              className="w-full bg-transparent text-[15px] outline-none"
+            />
+          </div>
+        </header>
+
+        <div className="flex flex-wrap gap-2.5 px-6 pb-3">
+          {[TODOS, ...rubros].map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => setRubroActivo(r)}
+              className={`h-12 rounded-xl px-5 text-[15px] font-bold ${
+                rubroActivo === r ? 'bg-olive-700 text-cream' : 'border border-line bg-surface font-semibold'
+              }`}
+            >
+              {r}
+            </button>
+          ))}
+        </div>
+
+        <div className="no-sb flex-1 overflow-y-auto px-6 pb-6 pt-1">
+          {grilla.length === 0 ? (
+            <p className="py-10 text-center text-[15px] text-muted">No hay productos que coincidan.</p>
+          ) : (
+            <div className="grid grid-cols-4 gap-3">
+              {grilla.map((p) => {
+                const cant = cantidadDe(p.id);
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => agregar(p)}
+                    className={`relative flex h-28 flex-col justify-between rounded-2xl p-4 text-left active:scale-[.98] ${
+                      cant > 0 ? 'border-2 border-olive-500 bg-surface' : 'border border-line bg-surface hover:border-olive-300'
+                    }`}
+                  >
+                    {cant > 0 && (
+                      <span className="absolute right-2 top-2 grid h-7 min-w-7 place-items-center rounded-full bg-olive-600 px-1.5 text-[13px] font-bold text-cream">
+                        {cant}
+                      </span>
+                    )}
+                    <span className="text-[15px] font-bold leading-tight">{p.nombre}</span>
+                    <span className="text-[17px] font-extrabold">{precioCorto(p.precioCentavos)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* DERECHA — pedido actual */}
+      <form action={accion} className="flex w-[360px] shrink-0 flex-col border-l border-line bg-surface">
+        <div className="flex items-center justify-between border-b border-line px-5 pb-3 pt-5">
+          <h2 className="font-display text-[18px] font-extrabold tracking-tight">Pedido actual</h2>
+          <span className="text-[12px] font-semibold text-muted">Nuevo</span>
+        </div>
+
+        {/* origen */}
+        <div className="flex items-center gap-2 px-4 pt-3">
+          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wide text-muted">Origen</span>
+          <div className="grid flex-1 grid-cols-3 gap-1 rounded-xl border border-line bg-olive-50 p-1 text-[12.5px] font-semibold">
+            {ORIGENES.map((o) => (
+              <button
+                key={o.valor}
+                type="button"
+                onClick={() => setOrigen(o.valor)}
+                className={`rounded-lg py-1.5 ${origen === o.valor ? 'bg-olive-700 text-cream' : 'text-muted'}`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* items */}
+        <div className="no-sb flex-1 space-y-2 overflow-y-auto px-4 py-3">
+          {items.length === 0 ? (
+            <p className="px-2 py-8 text-center text-[13.5px] text-muted">
+              Tocá productos de la izquierda para armar el pedido.
+            </p>
+          ) : (
+            items.map((i) => (
+              <div key={i.id} className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-cream">
+                <div className="flex items-center gap-1.5 rounded-full border border-line bg-olive-50 px-1">
+                  <button type="button" onClick={() => cambiar(i.id, -1)} aria-label="Menos" className="grid h-9 w-9 place-items-center text-olive-700">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14" /></svg>
+                  </button>
+                  <span className="w-4 text-center text-[15px] font-bold">{i.cantidad}</span>
+                  <button type="button" onClick={() => cambiar(i.id, 1)} aria-label="Más" className="grid h-9 w-9 place-items-center text-olive-700">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M12 5v14M5 12h14" /></svg>
+                  </button>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[14px] font-semibold">{i.nombre}</div>
+                  <div className="text-[12px] text-muted">{precioCorto(i.precioCentavos)} c/u</div>
+                </div>
+                <div className="text-[14px] font-bold">{precioCorto(i.precioCentavos * i.cantidad)}</div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* entrega + datos + totales + cerrar */}
+        <div className="space-y-3 border-t border-line p-4">
+          <div className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-olive-50 p-1 text-[14px] font-semibold">
+            <button type="button" onClick={() => setEntregaDomicilio(true)} className={`rounded-lg py-2.5 ${entregaDomicilio ? 'bg-olive-700 text-cream' : 'text-muted'}`}>
+              Envío
+            </button>
+            <button type="button" onClick={() => setEntregaDomicilio(false)} className={`rounded-lg py-2.5 ${!entregaDomicilio ? 'bg-olive-700 text-cream' : 'text-muted'}`}>
+              Retira
+            </button>
+          </div>
+
+          {entregaDomicilio && (
+            <div className="relative">
+              <select
+                value={zonaId}
+                onChange={(e) => setZonaId(e.target.value === '' ? '' : Number(e.target.value))}
+                className="h-12 w-full appearance-none rounded-xl border border-line bg-surface px-4 text-[14px] outline-none focus:border-olive-400"
+              >
+                <option value="">Elegí la zona de envío…</option>
+                {zonas.map((z) => (
+                  <option key={z.id} value={z.id}>
+                    {z.nombre} · {precioCorto(z.costoEnvioCentavos)}
+                  </option>
+                ))}
+              </select>
+              <svg className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+              {errores.zonaEnvioId && <p role="alert" className="mt-1 text-[12.5px] text-terra">{errores.zonaEnvioId}</p>}
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <div className="grid grid-cols-2 gap-2">
+              <input name="clienteNombre" placeholder="Nombre" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+              <input name="clienteTelefono" placeholder="Teléfono" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+            </div>
+            {entregaDomicilio && (
+              <>
+                <input name="direccion" placeholder="Dirección (para el envío)" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+                {errores.direccion && <p role="alert" className="text-[12.5px] text-terra">{errores.direccion}</p>}
+              </>
+            )}
+            <input name="notas" placeholder="Nota (opcional) — ej. sin aceitunas" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+          </div>
+
+          <div className="space-y-1 pt-1 text-[14px]">
+            <div className="flex justify-between text-muted"><span>Subtotal</span><span>{precioCorto(subtotal)}</span></div>
+            {entregaDomicilio && <div className="flex justify-between text-muted"><span>Envío</span><span>{precioCorto(costoEnvio)}</span></div>}
+            <div className="flex justify-between pt-1 text-[20px] font-extrabold text-ink"><span>Total</span><span>{precioCorto(total)}</span></div>
+          </div>
+
+          {errores.lineas && <p role="alert" className="text-[13px] text-terra">{errores.lineas}</p>}
+          {cerrado.estado === 'error' && !errores.lineas && !errores.direccion && !errores.zonaEnvioId && (
+            <p role="alert" className="text-[13px] text-terra">{cerrado.mensaje}</p>
+          )}
+          {cerrado.estado === 'pendiente' && (
+            <p role="status" className="rounded-xl border border-olive-200 bg-olive-50 px-3 py-2 text-[13px] text-olive-700">
+              {cerrado.mensaje}
+            </p>
+          )}
+
+          {/* datos que no son campos de texto van en hidden, sincronizados con el estado */}
+          <input type="hidden" name="lineas" value={lineasJson} readOnly />
+          <input type="hidden" name="origen" value={origen} readOnly />
+          <input type="hidden" name="entregaDomicilio" value={entregaDomicilio ? '1' : ''} readOnly />
+          <input type="hidden" name="zonaEnvioId" value={zonaId === '' ? '' : String(zonaId)} readOnly />
+          <input type="hidden" name="costoEnvioCentavos" value={String(costoEnvio)} readOnly />
+
+          <button
+            type="submit"
+            disabled={cerrando || items.length === 0}
+            className="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-olive-600 text-[16px] font-bold text-cream active:scale-[.99] disabled:opacity-50"
+          >
+            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <rect x="6" y="9" width="12" height="7" rx="1" />
+              <path d="M6 9V4h12v5M8 16v4h8v-4" />
+            </svg>
+            {cerrando ? 'Cerrando…' : 'Cerrar e imprimir'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

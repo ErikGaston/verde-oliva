@@ -1,0 +1,171 @@
+import type { detallesPedido, pedidos, zonasEnvio } from '@/lib/db/schema';
+import { formatearFechaHoraCordoba } from '@/lib/fechas';
+
+// Zona de envío para la UI de tomar pedido. (El ABM de zonas es VO-7.)
+export type ZonaMuestra = Pick<typeof zonasEnvio.$inferSelect, 'id' | 'nombre' | 'costoEnvioCentavos'>;
+
+// ⚠️ DATOS DE MUESTRA — provisorios hasta la capa de datos real (VO-1).
+export const ZONAS_MUESTRA: ZonaMuestra[] = [
+  { id: 1, nombre: 'Centro', costoEnvioCentavos: 80_000 },
+  { id: 2, nombre: 'Mi Valle Golf', costoEnvioCentavos: 120_000 },
+  { id: 3, nombre: 'Villa Allende', costoEnvioCentavos: 150_000 },
+  { id: 4, nombre: 'Saldán', costoEnvioCentavos: 180_000 },
+];
+
+export function zonaMuestraPorId(id: number | null): ZonaMuestra | undefined {
+  if (id === null) return undefined;
+  return ZONAS_MUESTRA.find((z) => z.id === id);
+}
+
+// Una línea del pedido: snapshot de nombre y precio al momento de tomarlo (los
+// tipos salen del schema real para que al enganchar VO-1 ya coincidan).
+export type DetalleMuestra = Pick<
+  typeof detallesPedido.$inferSelect,
+  'nombreProducto' | 'cantidad' | 'precioUnitarioCentavos' | 'subtotalCentavos'
+>;
+
+// Un pedido con sus líneas. `estado` y `origen` toman la unión del enum real.
+export type PedidoMuestra = Pick<
+  typeof pedidos.$inferSelect,
+  | 'id'
+  | 'estado'
+  | 'origen'
+  | 'clienteNombre'
+  | 'clienteTelefono'
+  | 'entregaDomicilio'
+  | 'direccion'
+  | 'zonaEnvioId'
+  | 'totalCentavos'
+  | 'notas'
+  | 'creadoEn'
+> & { detalles: DetalleMuestra[] };
+
+// Fecha fija de muestra (jueves 2026-12-22). Se reemplaza por los pedidos reales
+// en VO-9 sobre la base migrada (VO-1).
+function hoyA(hora: string): Date {
+  return new Date(`2026-12-22T${hora}:00-03:00`);
+}
+
+// ⚠️ DATOS DE MUESTRA — cada total = suma de líneas + envío de su zona.
+export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
+  {
+    id: 1042,
+    estado: 'en_preparacion',
+    origen: 'whatsapp',
+    clienteNombre: 'Carla Medina',
+    clienteTelefono: '351 382 3066',
+    entregaDomicilio: true,
+    direccion: 'Los Álamos 452, dpto 3',
+    zonaEnvioId: 2,
+    totalCentavos: 2_470_000,
+    notas: 'Una pizza sin aceitunas.',
+    creadoEn: hoyA('21:04'),
+    detalles: [
+      { nombreProducto: 'Lomo a caballo', cantidad: 2, precioUnitarioCentavos: 730_000, subtotalCentavos: 1_460_000 },
+      { nombreProducto: 'Muzzarella grande', cantidad: 1, precioUnitarioCentavos: 890_000, subtotalCentavos: 890_000 },
+    ],
+  },
+  {
+    id: 1041,
+    estado: 'entregado',
+    origen: 'mostrador',
+    clienteNombre: null,
+    clienteTelefono: null,
+    entregaDomicilio: false,
+    direccion: null,
+    zonaEnvioId: null,
+    totalCentavos: 980_000,
+    notas: null,
+    creadoEn: hoyA('20:58'),
+    detalles: [
+      { nombreProducto: 'Hamburguesa doble', cantidad: 1, precioUnitarioCentavos: 690_000, subtotalCentavos: 690_000 },
+      { nombreProducto: 'Papas fritas', cantidad: 1, precioUnitarioCentavos: 290_000, subtotalCentavos: 290_000 },
+    ],
+  },
+  {
+    id: 1040,
+    estado: 'listo',
+    origen: 'whatsapp',
+    clienteNombre: 'Diego Ramírez',
+    clienteTelefono: '351 555 1212',
+    entregaDomicilio: true,
+    direccion: 'Bv. Los Granados 1180',
+    zonaEnvioId: 1,
+    totalCentavos: 1_560_000,
+    notas: null,
+    creadoEn: hoyA('20:49'),
+    detalles: [
+      { nombreProducto: 'Pizza napolitana', cantidad: 1, precioUnitarioCentavos: 800_000, subtotalCentavos: 800_000 },
+      { nombreProducto: 'Lomo completo', cantidad: 1, precioUnitarioCentavos: 680_000, subtotalCentavos: 680_000 },
+    ],
+  },
+  {
+    id: 1039,
+    estado: 'cancelado',
+    origen: 'telefono',
+    clienteNombre: 'Sofía Paz',
+    clienteTelefono: null,
+    entregaDomicilio: false,
+    direccion: null,
+    zonaEnvioId: null,
+    totalCentavos: 620_000,
+    notas: null,
+    creadoEn: hoyA('20:40'),
+    detalles: [
+      { nombreProducto: 'Empanada de carne', cantidad: 4, precioUnitarioCentavos: 155_000, subtotalCentavos: 620_000 },
+    ],
+  },
+  {
+    id: 1038,
+    estado: 'entregado',
+    origen: 'whatsapp',
+    clienteNombre: 'Martín Sosa',
+    clienteTelefono: '351 444 8080',
+    entregaDomicilio: true,
+    direccion: 'Los Cedros 234',
+    zonaEnvioId: 2,
+    totalCentavos: 1_700_000,
+    notas: null,
+    creadoEn: hoyA('20:31'),
+    detalles: [
+      { nombreProducto: 'Muzzarella grande', cantidad: 1, precioUnitarioCentavos: 890_000, subtotalCentavos: 890_000 },
+      { nombreProducto: 'Hamburguesa doble', cantidad: 1, precioUnitarioCentavos: 690_000, subtotalCentavos: 690_000 },
+    ],
+  },
+  {
+    id: 1037,
+    estado: 'entregado',
+    origen: 'mostrador',
+    clienteNombre: 'Lucía Fernández',
+    clienteTelefono: null,
+    entregaDomicilio: false,
+    direccion: null,
+    zonaEnvioId: null,
+    totalCentavos: 1_110_000,
+    notas: null,
+    creadoEn: hoyA('20:22'),
+    detalles: [
+      { nombreProducto: 'Muzzarella grande', cantidad: 1, precioUnitarioCentavos: 890_000, subtotalCentavos: 890_000 },
+      { nombreProducto: 'Gaseosa 1.5 L', cantidad: 1, precioUnitarioCentavos: 220_000, subtotalCentavos: 220_000 },
+    ],
+  },
+];
+
+export function pedidoMuestraPorId(id: number): PedidoMuestra | undefined {
+  return PEDIDOS_MUESTRA.find((p) => p.id === id);
+}
+
+/** Suma de las líneas (sin envío). */
+export function subtotalPedido(p: PedidoMuestra): number {
+  return p.detalles.reduce((acc, d) => acc + d.subtotalCentavos, 0);
+}
+
+/** Costo de envío = total − subtotal (lo que la zona sumó al pedido). */
+export function envioPedido(p: PedidoMuestra): number {
+  return p.totalCentavos - subtotalPedido(p);
+}
+
+/** Solo la hora "HH:mm" en zona Córdoba, reutilizando el formateador central. */
+export function horaCorta(d: Date): string {
+  return formatearFechaHoraCordoba(d).split(' ')[1] ?? '';
+}

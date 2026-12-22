@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatearFechaCordoba, formatearFechaHoraCordoba } from './fechas';
+import { diaCordoba, formatearFechaCordoba, formatearFechaHoraCordoba } from './fechas';
 
 // Córdoba es UTC-3. Un instante UTC se presenta en hora local, no en UTC.
 
@@ -16,4 +16,10 @@ test('respeta la zona en el cruce de medianoche (no usa UTC)', () => {
   const d = new Date('2026-12-22T02:00:00Z');
   assert.equal(formatearFechaCordoba(d), '21/12/2026');
   assert.equal(formatearFechaHoraCordoba(d), '21/12/2026 23:00');
+});
+
+test('día local en Córdoba como yyyy-mm-dd', () => {
+  assert.equal(diaCordoba(new Date('2026-12-22T23:30:00Z')), '2026-12-22');
+  // cruce de medianoche: 02:00 UTC del 22 → 21/12 en Córdoba
+  assert.equal(diaCordoba(new Date('2026-12-22T02:00:00Z')), '2026-12-21');
 });
