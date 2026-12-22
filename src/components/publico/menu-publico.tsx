@@ -25,9 +25,10 @@ interface Props {
   productos: ProductoMenu[];
   categorias: readonly string[];
   local: LocalConfig;
+  aviso?: string;
 }
 
-export default function MenuPublico({ productos, categorias, local }: Props) {
+export default function MenuPublico({ productos, categorias, local, aviso }: Props) {
   const [carrito, setCarrito] = useState<ItemCarrito[]>([]);
   const [entrega, setEntrega] = useState<TipoEntrega>("envio");
   const [busqueda, setBusqueda] = useState("");
@@ -201,6 +202,14 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
             ))}
           </nav>
         </header>
+
+        {/* Aviso de cerrado (no bloquea: se puede seguir pidiendo). */}
+        {aviso ? (
+          <div className="flex items-center gap-2 border-b border-line bg-amber/20 px-4 py-2.5 text-[13px] font-semibold text-ink">
+            <span className="h-2 w-2 shrink-0 rounded-full bg-amber" />
+            {aviso}
+          </div>
+        ) : null}
 
         <main className="px-4 pb-40 pt-2">
           {grupos.length === 0 ? (

@@ -60,6 +60,12 @@ avisá y corregilo, no improvises.
     Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 67 tests. Sesión [8d8703]. **No está terminado**:
     datos reales pend. VO-1/VO-9; export en stub. Reutiliza `src/lib/reportes/ventas.ts` y `fechas.ts`
     (con `diaCordoba` nuevo).
+  - **VO-23** — horarios + aviso "cerrado" en la cara pública: dominio `src/lib/horarios.ts`
+    (`estadoDeAtencion` en zona Córdoba, maneja tramos que cruzan medianoche) + banner **no bloqueante**
+    en landing/menú + badge "Abierto/Cerrado" **calculado** (antes booleano fijo). Horarios como dato
+    estructurado en `config-local.ts`. `tsc`/`lint`/`build` ✓ (0/0), 80 tests. Sesión [8d8703]. **No
+    está terminado**: edición admin de los 7 días (follow-up), datos reales pend. VO-1; QA visual en
+    Chrome pendiente. Reutiliza `fechas.ts`.
   - **VO-8** — tomar pedido (A3): grilla de productos + carrito con `-/+`, origen, envío/retira +
     zona, datos del cliente, totales en vivo; `cerrarPedido` **recalcula el total en el servidor**.
     Datos de muestra, `tsc`/`lint`/`build` ✓ y **verificado en Chrome** (ruta de prueba descartable).
@@ -128,7 +134,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 |---|---|---|---|---|---|
 | **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | ⬜ |
 | **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñado sin mockup) | 🟡 [8d8703] UI+build ✓ (0/0), 73 tests; stub pend. VO-1, link del rail pend. [5b6865] · [feat](docs/features/010-configuracion-local/00-encuadre.md) |
-| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñar con `/feature`) | ⬜ |
+| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | 🟡 [8d8703] dominio+banner, build ✓ (0/0), 80 tests; edición admin de 7 días = follow-up; QA Chrome pend. · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
 | **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | ⬜ |
 | **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | ⬜ |
 | **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | ⬜ |

@@ -20,6 +20,7 @@ slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin
 | [008](008-tomar-pedido/00-plan.md) | Tomar pedido (admin) | VO-8 | 🛠️ desarrollado (tsc/lint/build OK) · **verificado en Chrome** · persistencia+impresión pend. VO-1/VO-11 |
 | [009](009-pedidos-lista/00-plan.md) | Pedidos: lista + detalle | VO-9 | 🛠️ desarrollado (tsc/lint/build OK) · **verificado en Chrome** · cambiar estado/editar/imprimir pend. VO-10/VO-11 · datos reales pend. VO-1 |
 | [010](010-configuracion-local/00-encuadre.md) | Configuración del local | VO-22 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 73 tests) · sin mockup · stub pend. VO-1 · link del rail pend. |
+| [011](011-horarios-cerrado/00-encuadre.md) | Horarios + aviso "cerrado" público | VO-23 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 80 tests) · sin mockup · edición admin 7 días = follow-up · QA Chrome pend. |
 
 > Estados: 🔍 investigando/plan · ✅ aprobada (Gate 1) · 🛠️ en desarrollo · 🧪 lista para publicar · 🚀 publicada.
 

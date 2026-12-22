@@ -29,11 +29,25 @@ const PASOS = [
   },
 ] as const;
 
-export default function Landing({ local }: { local: LandingLocal }) {
+export default function Landing({
+  local,
+  aviso,
+}: {
+  local: LandingLocal;
+  aviso?: string;
+}) {
   const waLink = `https://wa.me/${local.whatsapp.replace(/\D/g, "")}`;
 
   return (
     <div className="mx-auto min-h-dvh max-w-md bg-cream">
+      {/* Aviso de cerrado (no bloquea: se puede seguir viendo el menú y pedir). */}
+      {aviso ? (
+        <div className="flex items-center gap-2 bg-amber/20 px-5 py-2.5 text-[13px] font-semibold text-ink">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-amber" />
+          {aviso}
+        </div>
+      ) : null}
+
       {/* Hero */}
       <section className="relative overflow-hidden bg-olive-800 px-5 pb-8 pt-7 text-cream">
         <div className="absolute -right-10 -top-10 h-44 w-44 rounded-full bg-olive-700/60" />
