@@ -1,6 +1,6 @@
 # PRIORIDAD — Verde Oliva
 
-> **Última revisión:** 2026-12-21
+> **Última revisión:** 2026-12-22
 
 La **lista única** de qué se hace y en qué orden (regla `.claude/rules/04-prioridad.md`). No hay otra.
 Se lee al empezar una sesión de trabajo y se actualiza antes de terminar.
@@ -39,6 +39,22 @@ avisá y corregilo, no improvises.
     route group `(panel)/`) + placeholders de las rutas aún no construidas. Datos de muestra, `tsc`/
     `lint`/`build` ✓ y render verificado. Sesión [5b6865]. **No está terminado**: stats/pedidos reales
     necesitan VO-1 + VO-9. Reutiliza `src/lib/dinero.ts` y `fechas.ts`.
+  - **VO-5** — productos del admin: listado (búsqueda + filtro por rubro) + form de alta/edición/baja
+    (A6/A7). Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión [5b6865]. **No está terminado**: la
+    persistencia está en **stub** (valida pero no guarda) hasta VO-1; sin login real no se pudo
+    verificar en navegador. Reutiliza `src/lib/validaciones/producto.ts` y `dinero.ts`.
+  - **VO-6** — aumento de precio por rubro (A8): panel + vista previa en vivo del antes→después.
+    Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión [5b6865]. **No está terminado**: aplicar es
+    **stub** hasta VO-1. Reutiliza `src/lib/precios/aumento.ts`.
+  - **VO-7** — zonas de envío del admin (A9): listado + form de alta/edición, validación real con
+    `zona.ts`. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0). Sesión [8d8703]. **No está terminado**:
+    persistencia y baja en **stub** hasta VO-1; sin login real no se verificó en navegador. Reutiliza
+    `src/lib/validaciones/zona.ts` y `dinero.ts`.
+  - **VO-13** — usuarios/staff del admin: lista + form de alta/edición/baja, ítem "Usuarios" en el
+    rail **solo para rol admin**. **Primer ticket sin mockup**: se diseñaron 2 mockups (aprobados por
+    Erik) + feedback "ocupar 100% de la pantalla". Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión
+    [5b6865]. **No está terminado**: persistencia en **stub** hasta VO-1 (auth + rol admin + bcrypt).
+    Reutiliza `src/lib/validaciones/usuario.ts`.
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Único *cómo* técnico abierto:** impresión térmica (VO-11, riesgo N1). Se puede investigar sin la base.
@@ -69,15 +85,15 @@ avisá y corregilo, no improvises.
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | ⬜ |
-| **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | ⬜ |
-| **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | ⬜ |
+| **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | 🟡 [5b6865] UI+build ✓; persistencia en stub pend. VO-1 · [feat](docs/features/003-productos-admin/00-plan.md) |
+| **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | 🟡 [5b6865] UI+build ✓; aplicar en stub pend. VO-1 · [feat](docs/features/004-aumento-rubro/00-plan.md) |
+| **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | 🟡 [8d8703] UI+build ✓; persistencia/baja en stub pend. VO-1 · [feat](docs/features/005-zonas-envio/00-encuadre.md) |
 | **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | ⬜ |
 | **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
 | **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
 | **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | ⬜ |
 | **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | ⬜ |
-| **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | — (sin mockup; diseñar con `/feature`) | ⬜ |
+| **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | [A11 lista](docs/benchmark/mockups/diseno-final/admin-usuarios.html) · [A12 form](docs/benchmark/mockups/diseno-final/admin-usuario-form.html) | 🟡 [5b6865] UI+build ✓; stub pend. VO-1 · [feat](docs/features/006-usuarios-admin/00-plan.md) |
 
 ## Fase 1.b — Ampliación de alcance (decidida 21/12/2026)
 

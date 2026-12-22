@@ -23,6 +23,29 @@ publica sin el **Gate 2**.
                                            engineer
 ```
 
+## Elegí el tier antes de arrancar (y decíselo a Erik en una línea)
+
+Dos formas de correr este proceso. La diferencia es **cuántos subagentes spawnás**: cada spawn cuesta
+tokens y, con la misma tarea y el mismo modelo, no mejora la respuesta (guía de Anthropic sobre
+subagentes). Spawná solo lo que agrega algo.
+
+- **Completo** — funcionalidad nueva, ambigua o **sin diseño aprobado**. Las 9 fases, un subagente por
+  fase, como el diagrama de arriba.
+- **Compacto** — hay **mockup aprobado** (en `docs/benchmark/mockups/diseno-final/`) y el scope es
+  chico y acotado (un ABM, una pantalla ya diseñada, un incremento de algo ya aprobado):
+  - **Salteás** Fase 1 (benchmark), 2 (PRD) y 3 (UX): el mockup aprobado **es** el diseño.
+  - **El orquestador (vos) codea inline.** No spawnás `developer`, ni `tech-lead` para el review, ni
+    `qa-engineer` si el cambio se verifica con comandos (`tsc`/`lint`/`build` + leer el diff). Hacer
+    eso con un subagente no mejora el resultado y gasta tokens de más.
+  - **Mantenés siempre**: Gate 1 (sobre el mockup), QA (tsc/lint/build + cada criterio, inline) y
+    Gate 2. Un `00-encuadre.md` que registre proceso + Gate 1 + QA + Gate 2 alcanza como rastro; no
+    spawnás `documentor` salvo que haya que actualizar `docs/producto` o `docs/tecnico`.
+  - **Regla de corte:** si en el medio aparece ambigüedad de alcance o una decisión de datos/seguridad
+    no trivial, **frená y subí a completo** (o al menos spawneá `tech-lead` para el plan). El compacto
+    es para lo que ya está decidido, no para improvisar.
+
+Si dudás entre los dos, es completo.
+
 ## Fase 0 — Encuadre (vos, ~10 min)
 1. Leé `docs/README.md`, el doc de decisiones y la deuda técnica (`docs/`), y `docs/features/README.md`
    (¿ya existe algo parecido?). Si falta contexto del dominio, mirá el legacy `VerdeOliva/`.
@@ -82,11 +105,14 @@ pedido explícito. Después: índice en `🚀 publicada` con fecha.
 
 ## Reglas del proceso
 - **Nada inventado**: cada dato de terceros, precio o límite con fuente y fecha.
-- Cada subagente recibe contexto completo: ruta de la carpeta de la feature, documentos previos y la
-  skill que tiene que cargar. No le pidas que «lea todo el proyecto».
+- Cada subagente recibe contexto completo pero **acotado**: ruta de la carpeta de la feature,
+  documentos previos y la skill que tiene que cargar. No le pidas que «lea todo el proyecto», y
+  **pedile un resumen corto de vuelta** ("ask for short summaries back", guía de Anthropic) para que
+  su salida no te llene el contexto.
 - Si una fase descubre que la feature no conviene, **se para y se le dice a Erik** con el dato. Frenar
   a tiempo también es un resultado.
-- Features chicas (un fix, un texto): se puede saltear 1 y 3, nunca el Gate 1 ni QA. Decilo.
+- Para una feature chica con diseño aprobado, usá el **tier compacto** (ver arriba): nunca saltees el
+  Gate 1 ni el QA, y decile a Erik qué tier elegiste y por qué.
 - Al terminar cada fase, contale a Erik en una línea qué salió y seguí.
 
 Plantillas: `references/plantillas/`. Definición de terminado: `references/definicion-de-terminado.md`.
