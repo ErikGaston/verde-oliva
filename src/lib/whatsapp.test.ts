@@ -16,18 +16,44 @@ test('el mensaje lista items y total', () => {
   assert.match(msg, /Total: \$18\.500/);
 });
 
-test('incluye envío con dirección', () => {
+test('deja claro que se paga al recibir', () => {
+  const msg = construirMensajePedido(pedidoBase);
+  assert.match(msg, /Pago: al recibir/);
+});
+
+test('incluye envío con dirección y desglosa el costo', () => {
   const msg = construirMensajePedido({
     ...pedidoBase,
     entrega: 'envio',
+    costoEnvioCentavos: 120000,
     direccion: 'San Martín 123',
   });
-  assert.match(msg, /Envío a: San Martín 123/);
+  assert.match(msg, /Entrega: Envío a domicilio/);
+  assert.match(msg, /Dirección: San Martín 123/);
+  assert.match(msg, /Subtotal: \$17\.300/);
+  assert.match(msg, /Envío: \$1\.200/);
+  assert.match(msg, /Total: \$18\.500/);
 });
 
-test('incluye retiro en el local', () => {
+test('incluye retiro en el local sin dirección ni envío', () => {
   const msg = construirMensajePedido({ ...pedidoBase, entrega: 'retira' });
-  assert.match(msg, /Retiro en el local/);
+  assert.match(msg, /Entrega: Retiro en el local/);
+  assert.doesNotMatch(msg, /Envío:/);
+  assert.doesNotMatch(msg, /Dirección:/);
+});
+
+test('incluye los datos de contacto que carga el cliente', () => {
+  const msg = construirMensajePedido({
+    ...pedidoBase,
+    entrega: 'envio',
+    direccion: 'Aguaribay 61, Mi Valle Golf',
+    nombreCliente: 'Gabi',
+    telefono: '3513823066',
+    horario: 'Lo antes posible',
+  });
+  assert.match(msg, /Nombre: Gabi/);
+  assert.match(msg, /Teléfono: 3513823066/);
+  assert.match(msg, /Hora: Lo antes posible/);
 });
 
 test('el link apunta a wa.me con el número limpio y el texto codificado', () => {

@@ -33,11 +33,25 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
   const [busqueda, setBusqueda] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState<string | null>(null);
 
+  // Paso de datos del pedido (checkout). La web no guarda nada: estos datos
+  // solo se usan para armar el mensaje de WhatsApp.
+  const [checkoutAbierto, setCheckoutAbierto] = useState(false);
+  const [nombre, setNombre] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [direccion, setDireccion] = useState("");
+  const [horario, setHorario] = useState("");
+  const [notas, setNotas] = useState("");
+
   const costoEnvio = entrega === "envio" ? local.costoEnvioCentavos : 0;
   const total = totalCarritoCentavos(carrito, costoEnvio);
   const cantidadItems = carrito.reduce((acc, i) => acc + i.cantidad, 0);
   const cantidadDe = (id: number) =>
     carrito.find((i) => i.productoId === id)?.cantidad ?? 0;
+
+  const telDigitos = telefono.replace(/\D/g, "");
+  const faltaDireccion = entrega === "envio" && direccion.trim().length === 0;
+  const datosValidos =
+    nombre.trim().length > 0 && telDigitos.length >= 6 && !faltaDireccion;
 
   const grupos = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -55,7 +69,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
   }, [productos, categorias, busqueda, categoriaActiva]);
 
   const linkWhatsApp = useMemo(() => {
-    if (carrito.length === 0) return null;
+    if (carrito.length === 0 || !datosValidos) return null;
     const pedido: PedidoWhatsApp = {
       items: carrito.map((i) => ({
         nombre: i.nombre,
@@ -64,13 +78,31 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
       })),
       totalCentavos: total,
       entrega,
+      costoEnvioCentavos: costoEnvio,
+      direccion: entrega === "envio" ? direccion.trim() : undefined,
+      nombreCliente: nombre.trim(),
+      telefono: telefono.trim(),
+      horario: horario.trim() || undefined,
+      notas: notas.trim() || undefined,
     };
     try {
       return construirLinkWhatsApp(local.whatsapp, pedido);
     } catch {
       return null;
     }
-  }, [carrito, total, entrega, local.whatsapp]);
+  }, [
+    carrito,
+    total,
+    entrega,
+    costoEnvio,
+    direccion,
+    nombre,
+    telefono,
+    horario,
+    notas,
+    datosValidos,
+    local.whatsapp,
+  ]);
 
   const agregar = (p: ProductoMenu) =>
     setCarrito((c) =>
@@ -198,11 +230,10 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
 
       <div className="fixed inset-x-0 bottom-0 z-40">
         <div className="mx-auto max-w-md bg-gradient-to-t from-cream via-cream to-transparent p-3 pt-8">
-          {linkWhatsApp ? (
-            <a
-              href={linkWhatsApp}
-              target="_blank"
-              rel="noopener noreferrer"
+          {cantidadItems > 0 ? (
+            <button
+              type="button"
+              onClick={() => setCheckoutAbierto(true)}
               className="flex h-14 w-full items-center justify-between rounded-2xl bg-wa px-5 text-[15px] font-bold text-white shadow-lg transition active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-waink"
             >
               <span className="flex items-center gap-2.5">
@@ -217,7 +248,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
                   {precioCorto(total)}
                 </span>
               </span>
-            </a>
+            </button>
           ) : (
             <div className="flex h-14 w-full items-center justify-center rounded-2xl border border-line bg-surface px-5 text-[14px] font-semibold text-muted">
               Elegí algo del menú para pedir
@@ -231,7 +262,285 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
           </p>
         </div>
       </div>
+
+      {checkoutAbierto ? (
+        <CheckoutSheet
+          items={carrito}
+          entrega={entrega}
+          onEntrega={setEntrega}
+          costoEnvioCentavos={local.costoEnvioCentavos}
+          total={total}
+          nombre={nombre}
+          onNombre={setNombre}
+          telefono={telefono}
+          onTelefono={setTelefono}
+          direccion={direccion}
+          onDireccion={setDireccion}
+          horario={horario}
+          onHorario={setHorario}
+          notas={notas}
+          onNotas={setNotas}
+          datosValidos={datosValidos}
+          linkWhatsApp={linkWhatsApp}
+          onCerrar={() => setCheckoutAbierto(false)}
+        />
+      ) : null}
     </>
+  );
+}
+
+function CheckoutSheet({
+  items,
+  entrega,
+  onEntrega,
+  costoEnvioCentavos,
+  total,
+  nombre,
+  onNombre,
+  telefono,
+  onTelefono,
+  direccion,
+  onDireccion,
+  horario,
+  onHorario,
+  notas,
+  onNotas,
+  datosValidos,
+  linkWhatsApp,
+  onCerrar,
+}: {
+  items: ItemCarrito[];
+  entrega: TipoEntrega;
+  onEntrega: (e: TipoEntrega) => void;
+  costoEnvioCentavos: number;
+  total: number;
+  nombre: string;
+  onNombre: (v: string) => void;
+  telefono: string;
+  onTelefono: (v: string) => void;
+  direccion: string;
+  onDireccion: (v: string) => void;
+  horario: string;
+  onHorario: (v: string) => void;
+  notas: string;
+  onNotas: (v: string) => void;
+  datosValidos: boolean;
+  linkWhatsApp: string | null;
+  onCerrar: () => void;
+}) {
+  const envio = entrega === "envio" ? costoEnvioCentavos : 0;
+  const subtotal = total - envio;
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end justify-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Datos del pedido"
+    >
+      <button
+        type="button"
+        aria-label="Cerrar"
+        onClick={onCerrar}
+        className="absolute inset-0 bg-ink/40"
+      />
+      <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-3xl bg-cream shadow-2xl">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <h2 className="font-display text-[18px] font-extrabold tracking-tight text-ink">
+            Tu pedido
+          </h2>
+          <button
+            type="button"
+            aria-label="Cerrar"
+            onClick={onCerrar}
+            className="grid h-9 w-9 place-items-center rounded-full text-muted transition hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500"
+          >
+            <IconCerrar />
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          <ul className="mb-4 space-y-1.5">
+            {items.map((i) => (
+              <li
+                key={i.productoId}
+                className="flex items-baseline justify-between gap-3 text-[13.5px] text-ink"
+              >
+                <span className="min-w-0">
+                  <span className="font-semibold">{i.cantidad}x</span> {i.nombre}
+                </span>
+                <span className="shrink-0 font-display font-bold">
+                  {precioCorto(i.cantidad * i.precioUnitarioCentavos)}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <div
+            role="tablist"
+            aria-label="Tipo de entrega"
+            className="mb-4 grid grid-cols-2 gap-1 rounded-xl border border-line bg-olive-50 p-1 text-[13px] font-semibold"
+          >
+            <EntregaTab
+              activo={entrega === "envio"}
+              onClick={() => onEntrega("envio")}
+            >
+              Envío a domicilio
+            </EntregaTab>
+            <EntregaTab
+              activo={entrega === "retira"}
+              onClick={() => onEntrega("retira")}
+            >
+              Retiro en el local
+            </EntregaTab>
+          </div>
+
+          <div className="space-y-3">
+            <Field
+              id="co-nombre"
+              label="Nombre"
+              value={nombre}
+              onChange={onNombre}
+              placeholder="Tu nombre"
+              autoComplete="name"
+            />
+            <Field
+              id="co-telefono"
+              label="Teléfono"
+              value={telefono}
+              onChange={onTelefono}
+              placeholder="Ej: 351 555 0100"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+            />
+            {entrega === "envio" ? (
+              <Field
+                id="co-direccion"
+                label="Dirección"
+                value={direccion}
+                onChange={onDireccion}
+                placeholder="Calle, número y barrio"
+                autoComplete="street-address"
+              />
+            ) : null}
+            <Field
+              id="co-horario"
+              label="Hora (opcional)"
+              value={horario}
+              onChange={onHorario}
+              placeholder="Lo antes posible"
+            />
+            <Field
+              id="co-notas"
+              label="Aclaraciones (opcional)"
+              value={notas}
+              onChange={onNotas}
+              placeholder="Ej: sin tomate, timbre roto"
+            />
+          </div>
+        </div>
+
+        <div className="border-t border-line px-4 pb-5 pt-3">
+          <div className="mb-3 space-y-0.5 text-[13px]">
+            {envio > 0 ? (
+              <>
+                <Fila etiqueta="Subtotal" valor={precioCorto(subtotal)} />
+                <Fila etiqueta="Envío" valor={precioCorto(envio)} />
+              </>
+            ) : null}
+            <div className="flex items-baseline justify-between pt-0.5">
+              <span className="font-display text-[15px] font-extrabold text-ink">
+                Total
+              </span>
+              <span className="font-display text-[18px] font-extrabold text-ink">
+                {precioCorto(total)}
+              </span>
+            </div>
+          </div>
+
+          {linkWhatsApp ? (
+            <a
+              href={linkWhatsApp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-wa px-5 text-[15px] font-bold text-white shadow-lg transition active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-waink"
+            >
+              <IconWhatsApp />
+              Pedir por WhatsApp
+            </a>
+          ) : (
+            <>
+              <div
+                aria-disabled="true"
+                className="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-wa/40 px-5 text-[15px] font-bold text-white"
+              >
+                <IconWhatsApp />
+                Pedir por WhatsApp
+              </div>
+              <p className="mt-2 text-center text-[12px] text-muted">
+                Completá{" "}
+                {datosValidos
+                  ? "los datos"
+                  : entrega === "envio"
+                    ? "nombre, teléfono y dirección"
+                    : "nombre y teléfono"}{" "}
+                para enviar el pedido.
+              </p>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  inputMode,
+  autoComplete,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  placeholder?: string;
+  type?: "text" | "tel";
+  inputMode?: "text" | "tel" | "numeric";
+  autoComplete?: string;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor={id}
+        className="mb-1 block text-[12.5px] font-semibold text-muted"
+      >
+        {label}
+      </label>
+      <input
+        id={id}
+        type={type}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="h-12 w-full rounded-xl border border-line bg-surface px-3.5 text-[14.5px] text-ink outline-none transition placeholder:text-muted focus:border-olive-400 focus:ring-2 focus:ring-olive-500"
+      />
+    </div>
+  );
+}
+
+function Fila({ etiqueta, valor }: { etiqueta: string; valor: string }) {
+  return (
+    <div className="flex items-baseline justify-between text-muted">
+      <span>{etiqueta}</span>
+      <span className="font-medium text-ink">{valor}</span>
+    </div>
   );
 }
 
@@ -374,6 +683,21 @@ function IconBuscar() {
     >
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3-3" />
+    </svg>
+  );
+}
+
+function IconCerrar() {
+  return (
+    <svg
+      className="h-5 w-5"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      aria-hidden="true"
+    >
+      <path d="M6 6l12 12M18 6 6 18" />
     </svg>
   );
 }
