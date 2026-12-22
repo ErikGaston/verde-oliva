@@ -1,6 +1,6 @@
 # Alcance del MVP
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-21
 
 Qué entra en la **primera versión usable** (MVP) y qué queda afuera o para después. Consolida las
 decisiones tomadas con Erik el 17/12/2026. Lo que todavía no se decidió se marca **A definir**; lo que
@@ -45,6 +45,30 @@ Prioridad estilo Must-have / Nice-to-have / Future (práctica estándar de scopi
   instalada en el POS.
 - **Reporte de pedidos por fecha** con total vendido.
 - Autenticación con dos roles: **`admin`** (administrador) y **`operador`**.
+
+**Ampliación decidida (21/12/2026)** — detalle y deltas de datos en [modulos](modulos.md) §
+"Ampliación de alcance"; tickets VO-21…VO-28 en [`PRIORIDAD.md`](../../PRIORIDAD.md):
+- **Configuración del local**: nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido**
+  (global, solo envío, configurable), y toggle **"cerrado hoy"** (cierre excepcional).
+- **Horarios de atención**: la cara pública **avisa** si está cerrado, pero **no bloquea** el envío.
+- **Rubros como entidad** (ordenables) + **orden del menú**; el aumento por rubro opera sobre un id.
+- **Forma de pago** (`efectivo` / `transferencia` / `tarjeta`-posnet) + **vuelto** (efectivo); y
+  **descuentos/recargos** manuales a nivel pedido.
+- **Usuario responsable** del pedido (quién lo tomó / canceló), estado **`en_camino`** (solo envíos)
+  y **timestamps** por transición de estado.
+- **Libreta de clientes**: autocaptura por teléfono para rearmar/reenviar (solo para tomar pedidos).
+- **Adicionales con precio** (sueltos, **lista global**; variantes/tamaños y asociar a rubro, después).
+- **Reportes ampliados**: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados
+  y **pedidos por hora/día** (horas pico).
+- **Aviso sonoro** al entrar un pedido nuevo a la cola del admin.
+
+**Control horario / fichaje de empleados (RRHH, 21/12/2026)** — pedido de los dueños (estilo Humand);
+dominio nuevo, aparte del sistema de pedidos. Tickets VO-29…VO-31 (Fase 1.c), detalle en
+[modulos](modulos.md) § 11:
+- **Fichaje** de entrada/salida en el POS (el empleado selecciona su nombre **+ PIN de 4 dígitos**).
+- **Empleados** como entidad propia (todos los del local, usen o no el sistema de pedidos).
+- **Reporte de horas** mensual por empleado para la liquidación (Gabi liquida por **total mensual**),
+  **exportable a Excel `.xlsx`**.
 
 ### Nice-to-have / Fase posterior — decidido como "después"
 - **Segunda pantalla** (11.6", de cara al cliente) en el POS mostrando pedido y total.

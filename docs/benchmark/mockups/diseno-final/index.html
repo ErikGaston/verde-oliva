@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verde Oliva — Mapa de pantallas</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { olive:{50:'#f4f6ee',100:'#e7edda',200:'#cfdbb6',300:'#aec088',400:'#8ca45f',500:'#6f8a43',600:'#566d33',700:'#43552a',800:'#374525',900:'#2f3a22'},
+    cream:'#faf7f0', surface:'#ffffff', ink:'#26231d', muted:'#6f6a60', line:'#e6ded0' },
+  fontFamily:{ sans:['"Space Grotesk"','system-ui','sans-serif'], display:['"Bricolage Grotesque"','system-ui','sans-serif'] }
+}}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>body{font-family:"Space Grotesk",system-ui,sans-serif}.font-display{font-family:"Bricolage Grotesque",system-ui,sans-serif}</style>
+</head>
+<body class="bg-[#efe9dd] text-ink min-h-screen">
+<div class="max-w-5xl mx-auto px-6 py-10">
+  <header class="mb-8">
+    <div class="flex items-center gap-3">
+      <div class="h-11 w-11 rounded-xl bg-olive-700 grid place-items-center"><span class="text-cream font-display font-extrabold">VO</span></div>
+      <div><h1 class="font-display font-extrabold text-[30px] tracking-tight leading-none">Verde Oliva · Mapa de pantallas</h1>
+      <p class="text-[14px] text-muted mt-1">Diseño final · Bricolage Grotesque + Space Grotesk, acento oliva. Tocá cada pantalla para verla.</p></div>
+    </div>
+  </header>
+
+  <section class="mb-8">
+    <h2 class="font-display font-bold text-[18px] tracking-tight mb-3 flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-olive-500"></span> Cara pública <span class="text-[13px] font-normal text-muted">— mobile, el cliente</span></h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <a href="publica-landing.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">P1</div><div class="font-display font-bold text-[15px] mt-1">Landing</div><div class="text-[12px] text-muted">Presentación + cómo pedir</div></a>
+      <a href="publica.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">P2</div><div class="font-display font-bold text-[15px] mt-1">Menú / catálogo</div><div class="text-[12px] text-muted">Agregar al pedido</div></a>
+      <a href="publica-carrito.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">P3</div><div class="font-display font-bold text-[15px] mt-1">Carrito</div><div class="text-[12px] text-muted">Revisar el pedido</div></a>
+      <a href="publica-checkout.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">P4</div><div class="font-display font-bold text-[15px] mt-1">Checkout</div><div class="text-[12px] text-muted">Datos → WhatsApp</div></a>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="font-display font-bold text-[18px] tracking-tight mb-3 flex items-center gap-2"><span class="h-2 w-2 rounded-full bg-olive-700"></span> Panel admin <span class="text-[13px] font-normal text-muted">— POS táctil 1366×768, el operador</span></h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <a href="admin-login.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A1</div><div class="font-display font-bold text-[15px] mt-1">Login</div><div class="text-[12px] text-muted">Ingresar</div></a>
+      <a href="admin-home.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A2</div><div class="font-display font-bold text-[15px] mt-1">Inicio</div><div class="text-[12px] text-muted">Accesos + día</div></a>
+      <a href="admin.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A3</div><div class="font-display font-bold text-[15px] mt-1">Tomar pedido</div><div class="text-[12px] text-muted">Alta de pedido</div></a>
+      <a href="admin-pedidos.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A4</div><div class="font-display font-bold text-[15px] mt-1">Pedidos</div><div class="text-[12px] text-muted">Listado + filtros</div></a>
+      <a href="admin-pedido-detalle.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A5</div><div class="font-display font-bold text-[15px] mt-1">Detalle pedido</div><div class="text-[12px] text-muted">Editar / cerrar</div></a>
+      <a href="admin-productos.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A6</div><div class="font-display font-bold text-[15px] mt-1">Productos</div><div class="text-[12px] text-muted">ABMC</div></a>
+      <a href="admin-producto-form.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A7</div><div class="font-display font-bold text-[15px] mt-1">Form producto</div><div class="text-[12px] text-muted">Alta / editar</div></a>
+      <a href="admin-aumento-rubro.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A8</div><div class="font-display font-bold text-[15px] mt-1">Aumento por rubro</div><div class="text-[12px] text-muted">Suba masiva</div></a>
+      <a href="admin-zonas.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A9</div><div class="font-display font-bold text-[15px] mt-1">Zonas de envío</div><div class="text-[12px] text-muted">ABM nombre + precio</div></a>
+      <a href="admin-reporte.html" class="bg-surface border border-line rounded-2xl p-4 hover:border-olive-300"><div class="text-[12px] font-bold text-olive-600">A10</div><div class="font-display font-bold text-[15px] mt-1">Reporte</div><div class="text-[12px] text-muted">Ventas por fecha</div></a>
+    </div>
+  </section>
+
+  <p class="text-center text-[12px] text-muted mt-10">Maquetas estáticas · precios y productos de ejemplo · no persisten nada</p>
+</div>
+</body>
+</html>

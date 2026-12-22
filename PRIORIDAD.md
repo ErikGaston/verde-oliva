@@ -1,0 +1,138 @@
+# PRIORIDAD — Verde Oliva
+
+> **Última revisión:** 2026-12-21
+
+La **lista única** de qué se hace y en qué orden (regla `.claude/rules/04-prioridad.md`). No hay otra.
+Se lee al empezar una sesión de trabajo y se actualiza antes de terminar.
+
+El alcance está partido en **tickets `VO-N`**, agrupados en **fases ordenadas por dependencia** (no son
+sprints con calendario: Verde Oliva compite por tiempo con otros frentes de Erik, así que no se fijan
+fechas; el orden lo manda la dependencia, no el almanaque). Cada pantalla se construye con **`/feature`**
+y deja su carpeta en `docs/features/NNN-slug/`.
+
+**Leyenda de estado:** ⬜ Pendiente · 🟡 En curso · ✅ Hecho · ⛔ Bloqueado.
+**Esfuerzo:** estimación honesta de tiempo de desarrollo (no incluye los gates de aprobación).
+**Prototipo:** el mockup HTML **ya aprobado por Erik** (18/12/2026) que `/feature` toma como diseño del
+Gate 1 — no se rediseña desde cero. Están en `docs/benchmark/mockups/diseno-final/` (abrir `index.html`
+para navegarlos). Los tickets sin pantalla (entorno, seed, impresión, deploy) no tienen.
+
+---
+
+## Fase 0 — Base (destraba todo lo demás)
+
+| Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
+|---|---|---|---|---|---|
+| **VO-1** | Entorno ejecutable: `.env` (`DATABASE_URL`, `AUTH_SECRET`), Postgres de dev (Neon/Railway), aplicar migración. *(El `.env` lo crea Erik; no se abre.)* | 1-2 h | scaffold ✅ | — (sin pantalla) | ⬜ |
+| **VO-2** | Seed: usuario admin (hash) + catálogo mínimo de prueba. | 1 h | VO-1 | — (sin pantalla) | ⬜ |
+| **VO-3** | Login del admin (pantalla + flujo Auth.js) y layout protegido de `/admin`. | 3-4 h | VO-2 | [A1 login](docs/benchmark/mockups/diseno-final/admin-login.html) | ⬜ |
+| **VO-4** | Shell del admin: navegación táctil 1366×768, layout base, tokens de UI (skill `ui-ux`). | ~0.5 día | VO-3 | [A2 inicio](docs/benchmark/mockups/diseno-final/admin-home.html) | ⬜ |
+
+## Fase 1 — Admin núcleo (reemplaza el sistema viejo → métrica 1)
+
+| Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
+|---|---|---|---|---|---|
+| **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | ⬜ |
+| **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | ⬜ |
+| **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | ⬜ |
+| **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | ⬜ |
+| **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
+| **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
+| **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | ⬜ |
+| **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | ⬜ |
+| **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | — (sin mockup; diseñar con `/feature`) | ⬜ |
+
+## Fase 1.b — Ampliación de alcance (decidida 21/12/2026)
+
+Surgió del análisis por módulos + benchmark; Erik aprobó todas el 21/12. Detalle y deltas de datos en
+[`docs/producto/modulos.md`](docs/producto/modulos.md) § "Ampliación de alcance". **Suma ~6-8 días de
+desarrollo** al MVP: no es gratis, y compite por tiempo con los frentes con fecha de Erik. Se intercala,
+no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña en el `/feature`.
+
+| Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
+|---|---|---|---|---|---|
+| **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | ⬜ |
+| **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñar con `/feature`) | ⬜ |
+| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñar con `/feature`) | ⬜ |
+| **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | ⬜ |
+| **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | ⬜ |
+| **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | ⬜ |
+| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | ⬜ |
+| **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | ⬜ |
+| **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | ⬜ |
+
+## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)
+
+Pedido por los dueños: fichaje de entrada/salida + reporte mensual de horas para la liquidación
+(estilo Humand). **Dominio nuevo (RRHH)**, aparte del sistema de pedidos; comparte POS y empleados.
+Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 días.
+
+| Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
+|---|---|---|---|---|---|
+| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | ⬜ |
+| **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ⬜ |
+| **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ⬜ |
+
+## Fase 2 — Cara pública (el diferencial)
+
+| Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
+|---|---|---|---|---|---|
+| **VO-14** | Catálogo/menú público: lee productos reales, por rubro, mobile-first. | ~1 día | VO-5 | [P2 menú](docs/benchmark/mockups/diseno-final/publica.html) | ⬜ |
+| **VO-15** | Armado del pedido: carrito en el cliente, total, envío/retira + zona, datos, hora. | ~1.5 días | VO-14, VO-7 | [P3 carrito](docs/benchmark/mockups/diseno-final/publica-carrito.html) | ⬜ |
+| **VO-16** | Envío por WhatsApp: deep link `wa.me`, armado y **sanitizado** del mensaje. | ~0.5 día | VO-15 | [P4 checkout](docs/benchmark/mockups/diseno-final/publica-checkout.html) | ⬜ |
+| **VO-17** | Landing: presentación, contacto, cómo pedir. | ~0.5 día | — | [P1 landing](docs/benchmark/mockups/diseno-final/publica-landing.html) | ⬜ |
+
+## Fase 3 — Puesta en marcha
+
+| Ticket | Qué | Esf. | Dep. | Estado |
+|---|---|---|---|---|
+| **VO-18** | Deploy en Railway (app + Postgres, usage limit, migraciones en release). *(Producción: solo con pedido explícito de Erik.)* | ~0.5 día | Fase 1 mín. | ⬜ |
+| **VO-19** | Instalar la tickeadora en el POS + smoke test de impresión real. *(Hardware; con Gabi.)* | — | VO-11, VO-18 | ⬜ |
+| **VO-20** | Carga del catálogo real + **corte del sistema viejo** (métrica 1). | — | todo lo anterior | ⬜ |
+
+---
+
+## Camino crítico (lo que recomiendo seguir)
+
+`VO-1 → VO-2 → VO-3 → VO-4 → VO-5 → VO-7 → VO-8 → VO-9 → VO-10 → VO-11`.
+Con eso el local ya puede **tomar, gestionar e imprimir pedidos** desde el POS, que es lo que reemplaza
+al sistema viejo. Reportes (VO-12) y la cara pública (Fase 2) vienen después. VO-6 y VO-13 se pueden
+intercalar cuando convenga; no bloquean el núcleo.
+La **ampliación del 21/12 (Fase 1.b, VO-21…VO-28)** se intercala: **VO-21 (rubros) va antes de VO-6**,
+que lo necesita; el resto entra después del núcleo o pegado a su ticket base (VO-24/25/26 con pedidos,
+VO-27 con productos, VO-28 con reportes).
+
+## Fuente de cada ticket
+
+Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-mvp.md`, pantallas en
+`docs/producto/mapa-de-pantallas.md`, detalle en `docs/producto/funcionalidades.md` y
+`docs/producto/flujos.md`, datos en `docs/tecnico/modelo-de-datos.md`, decisiones en
+`docs/decisiones/README.md`, riesgos en `docs/tecnico/deuda-tecnica-y-riesgos.md`.
+
+## ✅ Hecho
+
+- **2026-12-18** — **Mockups de las 14 pantallas del MVP** (diseño final, tipografía Bricolage
+  Grotesque + Space Grotesk, acento oliva). Referencia visual para la fase UX de cada `/feature`.
+  En `docs/benchmark/mockups/diseno-final/` (14 html + `index.html` navegable) e imágenes en
+  `capturas/pantallas/`. Las 5 direcciones descartadas en `exploracion/`. Commit `84a4115`.
+- *(la app está scaffoldeada — ver `CLAUDE.md` — pero sin pantallas reales todavía)*
+
+## Registro de cambios de prioridad
+
+- **2026-12-18** — Se crea `PRIORIDAD.md` con el backlog inicial del MVP (VO-1 … VO-20), orden
+  admin-primero, a partir de la documentación de `docs/`.
+- **2026-12-18** — Terminados los mockups del diseño final de las 14 pantallas (ver ✅ Hecho).
+  Quedan como referencia visual para la fase UX de los tickets de desarrollo.
+- **2026-12-21** — Se agrega la columna **Prototipo** a los tickets y al mapa de pantallas, atando cada
+  pantalla a su mockup aprobado de `diseno-final/`, para que ninguna sesión rediseñe lo ya decidido.
+- **2026-12-21** — **Ampliación de alcance** (análisis por módulos + benchmark): se agregan VO-21…VO-28
+  (Fase 1.b) — configuración del local, horarios, rubros como entidad, formas de pago + vuelto,
+  descuentos/recargos, usuario responsable + `en_camino` + timestamps, libreta de clientes, adicionales
+  con precio y reportes ampliados. ~6-8 días extra. Decisiones de Erik en `docs/producto/modulos.md`.
+- **2026-12-21** — **Control horario / fichaje de empleados** (pedido de los dueños, estilo Humand):
+  Fase 1.c, VO-29…VO-31 (empleados, fichaje, reporte de horas mensual para liquidación).
+  Dominio nuevo (RRHH). ~2-3 días. Módulo 11 en `docs/producto/modulos.md`.
+- **2026-12-21** — **Revisión de benchmark por módulos**, decisiones D1…D9 de Erik (doc en
+  `docs/benchmark/2026-12-21-revision-por-modulos.md`): mínimo de pedido y "cerrado hoy" (VO-22),
+  permisos del `operador`, aviso sonoro (VO-32 nuevo), adicionales **lista global** (VO-27), horas
+  pico (VO-28), **PIN en el fichaje** (VO-29/30), liquidación por total mensual + export a **Excel**
+  (VO-31). Precisiones, no cambian el alcance ya aprobado.

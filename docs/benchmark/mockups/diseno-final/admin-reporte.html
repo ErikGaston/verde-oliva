@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1366, initial-scale=1.0">
+<title>Verde Oliva — Admin · Reporte por fecha</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { olive:{50:'#f4f6ee',100:'#e7edda',200:'#cfdbb6',300:'#aec088',400:'#8ca45f',500:'#6f8a43',600:'#566d33',700:'#43552a',800:'#374525',900:'#2f3a22'},
+    cream:'#faf7f0', surface:'#ffffff', ink:'#26231d', muted:'#6f6a60', line:'#e6ded0', wa:'#25d366', terra:'#c2541f', amber:'#b45309' },
+  fontFamily:{ sans:['"Space Grotesk"','system-ui','sans-serif'], display:['"Bricolage Grotesque"','system-ui','sans-serif'] }
+}}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{width:1366px;height:768px;overflow:hidden;font-family:"Space Grotesk",system-ui,sans-serif}
+  .font-display{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+  .no-sb::-webkit-scrollbar{width:0;display:none}.no-sb{scrollbar-width:none}
+</style>
+</head>
+<body class="bg-[#f1ece1] text-ink">
+<div class="flex h-full">
+
+  <aside class="w-[216px] shrink-0 bg-olive-800 text-cream/90 flex flex-col">
+    <div class="px-5 py-5 flex items-center gap-3 border-b border-white/10">
+      <div class="h-10 w-10 rounded-lg bg-cream grid place-items-center"><span class="text-olive-800 font-display font-extrabold">VO</span></div>
+      <div class="leading-tight"><div class="font-display font-extrabold text-cream">Verde Oliva</div><div class="text-[11px] text-cream/60">Admin</div></div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 text-[15px] font-semibold">
+      <a href="admin-home.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg> Inicio</a>
+      <a href="admin.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg> Tomar pedido</a>
+      <a href="admin-pedidos.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Pedidos</a>
+      <a href="admin-productos.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/></svg> Productos</a>
+      <a href="admin-zonas.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> Zonas de envío</a>
+      <a class="flex items-center gap-3 px-4 h-12 rounded-xl bg-cream text-olive-800"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg> Reportes</a>
+    </nav>
+    <div class="p-3 border-t border-white/10">
+      <div class="flex items-center gap-3 px-4 h-14 rounded-xl">
+        <div class="h-9 w-9 rounded-full bg-cream/20 grid place-items-center text-cream font-bold">G</div>
+        <div class="leading-tight text-[13px]"><div class="font-semibold text-cream">Gabi</div><div class="text-cream/50 text-[11px]">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0 flex flex-col overflow-hidden">
+    <header class="px-7 pt-6 pb-4 flex items-end justify-between">
+      <div><h1 class="text-[26px] font-display font-extrabold tracking-tight">Reporte de ventas</h1>
+        <p class="text-[14px] text-muted">Pedidos y total vendido por rango de fechas.</p></div>
+      <button class="h-12 px-4 rounded-xl bg-surface border border-line font-semibold text-[14px] flex items-center gap-2"><svg class="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12M8 11l4 4 4-4M4 19h16"/></svg> Exportar</button>
+    </header>
+
+    <!-- selector de rango -->
+    <div class="px-7 pb-4 flex items-center gap-2.5">
+      <div class="flex items-center gap-2 bg-surface border border-line rounded-xl px-3.5 h-12">
+        <svg class="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+        <span class="text-[14px] text-muted">Desde</span><span class="text-[15px] font-semibold">01/12/2026</span>
+      </div>
+      <span class="text-muted">—</span>
+      <div class="flex items-center gap-2 bg-surface border border-line rounded-xl px-3.5 h-12">
+        <svg class="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M8 2v4M16 2v4"/></svg>
+        <span class="text-[14px] text-muted">Hasta</span><span class="text-[15px] font-semibold">18/12/2026</span>
+      </div>
+      <button class="h-12 px-6 rounded-xl bg-olive-600 text-cream font-display font-bold text-[15px]">Ver</button>
+      <div class="ml-1 flex gap-1 p-1 bg-surface border border-line rounded-xl text-[13px] font-semibold">
+        <button class="px-3.5 h-9 rounded-lg text-muted">Hoy</button>
+        <button class="px-3.5 h-9 rounded-lg bg-olive-700 text-cream">Este mes</button>
+        <button class="px-3.5 h-9 rounded-lg text-muted">Mes pasado</button>
+      </div>
+    </div>
+
+    <div class="px-7 pb-7 flex-1 overflow-y-auto no-sb">
+      <!-- totales -->
+      <div class="grid grid-cols-3 gap-4">
+        <div class="bg-olive-700 text-cream rounded-2xl p-5">
+          <div class="text-[13px] text-cream/70 font-semibold">Total vendido</div>
+          <div class="text-[36px] font-display font-extrabold tracking-tight mt-1">$2.486.900</div>
+          <div class="text-[12.5px] text-cream/60 mt-0.5">1 al 18 de diciembre</div>
+        </div>
+        <div class="bg-surface border border-line rounded-2xl p-5">
+          <div class="text-[13px] text-muted font-semibold">Pedidos</div>
+          <div class="text-[36px] font-display font-extrabold tracking-tight mt-1">243</div>
+          <div class="text-[12.5px] text-muted mt-0.5">172 envío · 71 retiran</div>
+        </div>
+        <div class="bg-surface border border-line rounded-2xl p-5">
+          <div class="text-[13px] text-muted font-semibold">Ticket promedio</div>
+          <div class="text-[36px] font-display font-extrabold tracking-tight mt-1">$10.234</div>
+          <div class="text-[12.5px] text-muted mt-0.5">Por pedido</div>
+        </div>
+      </div>
+
+      <!-- mini barras por día -->
+      <div class="bg-surface border border-line rounded-2xl p-5 mt-4">
+        <div class="flex items-center justify-between mb-3"><h2 class="font-display font-bold text-[15px] tracking-tight">Ventas por día</h2><span class="text-[12.5px] text-muted">en miles de $</span></div>
+        <div class="flex items-end gap-2 h-32">
+          <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-olive-200 rounded-t" style="height:48%"></div><span class="text-[10px] text-muted">1</span></div>
+          <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-olive-200 rounded-t" style="height:62%"></div><span class="text-[10px] text-muted">4</span></div>
+          <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-olive-300 rounded-t" style="height:71%"></div><span class="text-[10px] text-muted">7</span></div>
+          <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-olive-200 rounded-t" style="height:55%"></div><span class="text-[10px] text-muted">8</span></div>
+          <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-olive-300 rounded-t" style="height:83%"></div><span class="text-[10px] text-muted">11</span></div>
+          <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-olive-500 rounded-t" style="height:100%"></div><span class="text-[10px] text-muted">14</span></div>
+          <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-olive-300 rounded-t" style="height:76%"></div><span class="text-[10px] text-muted">15</span></div>
+          <div class="flex-1 flex flex-col items-center gap-1"><div class="w-full bg-olive-600 rounded-t" style="height:92%"></div><span class="text-[10px] text-muted">18</span></div>
+        </div>
+      </div>
+
+      <!-- tabla pedidos del período -->
+      <div class="bg-surface border border-line rounded-2xl overflow-hidden mt-4">
+        <div class="grid grid-cols-[100px_90px_1fr_120px_130px] gap-2 px-5 py-2.5 text-[12px] font-bold text-muted uppercase tracking-wide border-b border-line">
+          <span>Fecha</span><span>#</span><span>Cliente</span><span>Entrega</span><span class="text-right">Total</span>
+        </div>
+        <div class="grid grid-cols-[100px_90px_1fr_120px_130px] gap-2 px-5 py-2.5 items-center text-[14px] border-b border-line"><span class="text-muted">18/12</span><span class="font-bold">#1042</span><span>Carla Medina</span><span class="text-muted">Envío</span><span class="text-right font-display font-bold">$24.700</span></div>
+        <div class="grid grid-cols-[100px_90px_1fr_120px_130px] gap-2 px-5 py-2.5 items-center text-[14px] border-b border-line"><span class="text-muted">18/12</span><span class="font-bold">#1041</span><span>Mostrador</span><span class="text-muted">Retira</span><span class="text-right font-display font-bold">$9.800</span></div>
+        <div class="grid grid-cols-[100px_90px_1fr_120px_130px] gap-2 px-5 py-2.5 items-center text-[14px] border-b border-line"><span class="text-muted">18/12</span><span class="font-bold">#1040</span><span>Diego Ramírez</span><span class="text-muted">Envío</span><span class="text-right font-display font-bold">$15.600</span></div>
+        <div class="grid grid-cols-[100px_90px_1fr_120px_130px] gap-2 px-5 py-2.5 items-center text-[14px]"><span class="text-muted">17/12</span><span class="font-bold">#1039</span><span>Sofía Paz</span><span class="text-muted">Retira</span><span class="text-right font-display font-bold">$6.200</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

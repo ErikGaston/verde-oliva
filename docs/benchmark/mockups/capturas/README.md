@@ -1,8 +1,26 @@
 # Capturas
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-18
 
-Capturas de pantalla del trabajo de diseño, en dos carpetas:
+Imágenes del trabajo de diseño, para compartir sin abrir ningún HTML.
+
+## `pantallas/` — el diseño final renderizado
+
+Las **14 pantallas** del diseño final (carpeta `../diseno-final/`), ya con la tipografía elegida
+(Bricolage Grotesque + Space Grotesk, acento oliva). Son las que se comparten.
+
+**Cara pública (mobile):** `P1-landing.png`, `P2-menu.png`, `P3-carrito.png`, `P4-checkout.png`.
+
+**Panel admin (1366×768):** `A1-login.png`, `A2-inicio.png`, `A3-tomar-pedido.png`, `A4-pedidos.png`,
+`A5-pedido-detalle.png`, `A6-productos.png`, `A7-producto-form.png`, `A8-aumento-rubro.png`,
+`A9-zonas.png`, `A10-reporte.png`.
+
+## `publica/` — cómo se eligió la tipografía
+
+`a-fraunces.jpg` (opción A, descartada) y `b-bricolage.jpg` (opción B, **elegida**). Mismo layout del
+menú, dos sistemas tipográficos.
+
+## Las referencias y la exploración
 
 ## `referencias-grosos/` — tour visual en vivo
 
@@ -33,5 +51,4 @@ Renders de las 5 direcciones del menú público (ver los HTML en la carpeta de a
 | `4-brasa.jpg` | Brasa nocturna (condensada, carbón + brasa) |
 | `5-brutalista.jpg` | Brutalista (bloques, lima ácido, anti-IA) |
 
-> Los renders de los prototipos funcionales (`publica.html`, `admin.html`) se regeneran abriendo esos
-> HTML; sus capturas temporales se limpiaron.
+> Estas 5 son la exploración descartada. El diseño final renderizado está en `pantallas/`.

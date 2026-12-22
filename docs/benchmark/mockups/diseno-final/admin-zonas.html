@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1366, initial-scale=1.0">
+<title>Verde Oliva — Admin · Zonas de envío</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { olive:{50:'#f4f6ee',100:'#e7edda',200:'#cfdbb6',300:'#aec088',400:'#8ca45f',500:'#6f8a43',600:'#566d33',700:'#43552a',800:'#374525',900:'#2f3a22'},
+    cream:'#faf7f0', surface:'#ffffff', ink:'#26231d', muted:'#6f6a60', line:'#e6ded0', wa:'#25d366', terra:'#c2541f', amber:'#b45309' },
+  fontFamily:{ sans:['"Space Grotesk"','system-ui','sans-serif'], display:['"Bricolage Grotesque"','system-ui','sans-serif'] }
+}}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{width:1366px;height:768px;overflow:hidden;font-family:"Space Grotesk",system-ui,sans-serif}
+  .font-display{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+  .no-sb::-webkit-scrollbar{width:0;display:none}.no-sb{scrollbar-width:none}
+</style>
+</head>
+<body class="bg-[#f1ece1] text-ink">
+<div class="flex h-full">
+
+  <aside class="w-[216px] shrink-0 bg-olive-800 text-cream/90 flex flex-col">
+    <div class="px-5 py-5 flex items-center gap-3 border-b border-white/10">
+      <div class="h-10 w-10 rounded-lg bg-cream grid place-items-center"><span class="text-olive-800 font-display font-extrabold">VO</span></div>
+      <div class="leading-tight"><div class="font-display font-extrabold text-cream">Verde Oliva</div><div class="text-[11px] text-cream/60">Admin</div></div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 text-[15px] font-semibold">
+      <a href="admin-home.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg> Inicio</a>
+      <a href="admin.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg> Tomar pedido</a>
+      <a href="admin-pedidos.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Pedidos</a>
+      <a href="admin-productos.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/></svg> Productos</a>
+      <a class="flex items-center gap-3 px-4 h-12 rounded-xl bg-cream text-olive-800"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> Zonas de envío</a>
+      <a href="admin-reporte.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg> Reportes</a>
+    </nav>
+    <div class="p-3 border-t border-white/10">
+      <div class="flex items-center gap-3 px-4 h-14 rounded-xl">
+        <div class="h-9 w-9 rounded-full bg-cream/20 grid place-items-center text-cream font-bold">G</div>
+        <div class="leading-tight text-[13px]"><div class="font-semibold text-cream">Gabi</div><div class="text-cream/50 text-[11px]">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0 flex flex-col overflow-hidden">
+    <header class="px-7 pt-6 pb-4">
+      <h1 class="text-[26px] font-display font-extrabold tracking-tight">Zonas de envío</h1>
+      <p class="text-[14px] text-muted">El costo de envío sale de la zona que elegís al tomar el pedido.</p>
+    </header>
+
+    <div class="px-7 pb-7 flex-1 overflow-y-auto no-sb grid grid-cols-[1fr_380px] gap-5">
+      <!-- listado -->
+      <section class="bg-surface border border-line rounded-2xl overflow-hidden h-fit">
+        <div class="grid grid-cols-[1fr_140px_100px] gap-2 px-5 py-2.5 text-[12px] font-bold text-muted uppercase tracking-wide border-b border-line">
+          <span>Zona</span><span class="text-right">Precio de envío</span><span class="text-right">Acciones</span>
+        </div>
+        <div class="grid grid-cols-[1fr_140px_100px] gap-2 px-5 py-3.5 items-center text-[15px] border-b border-line hover:bg-cream">
+          <span class="font-semibold flex items-center gap-2.5"><svg class="h-5 w-5 text-olive-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> Mi Valle Golf</span>
+          <span class="text-right font-display font-bold">$1.200</span>
+          <span class="flex justify-end gap-1.5"><button class="h-9 w-9 grid place-items-center rounded-lg bg-cream border border-line"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z"/></svg></button><button class="h-9 w-9 grid place-items-center rounded-lg bg-cream border border-line text-terra"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13"/></svg></button></span>
+        </div>
+        <div class="grid grid-cols-[1fr_140px_100px] gap-2 px-5 py-3.5 items-center text-[15px] border-b border-line hover:bg-cream">
+          <span class="font-semibold flex items-center gap-2.5"><svg class="h-5 w-5 text-olive-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> Centro</span>
+          <span class="text-right font-display font-bold">$1.600</span>
+          <span class="flex justify-end gap-1.5"><button class="h-9 w-9 grid place-items-center rounded-lg bg-cream border border-line"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z"/></svg></button><button class="h-9 w-9 grid place-items-center rounded-lg bg-cream border border-line text-terra"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13"/></svg></button></span>
+        </div>
+        <div class="grid grid-cols-[1fr_140px_100px] gap-2 px-5 py-3.5 items-center text-[15px] hover:bg-cream">
+          <span class="font-semibold flex items-center gap-2.5"><svg class="h-5 w-5 text-olive-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> Villa Rivera</span>
+          <span class="text-right font-display font-bold">$2.000</span>
+          <span class="flex justify-end gap-1.5"><button class="h-9 w-9 grid place-items-center rounded-lg bg-cream border border-line"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z"/></svg></button><button class="h-9 w-9 grid place-items-center rounded-lg bg-cream border border-line text-terra"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13"/></svg></button></span>
+        </div>
+      </section>
+
+      <!-- form alta/edición -->
+      <section class="bg-surface border border-line rounded-2xl p-6 h-fit">
+        <h2 class="font-display font-bold text-[16px] tracking-tight">Nueva zona</h2>
+        <div class="mt-4 space-y-4">
+          <div>
+            <label class="text-[13px] font-semibold text-muted">Nombre de la zona</label>
+            <input placeholder="Ej: Barrio Jardín" class="mt-1.5 w-full bg-cream border border-line rounded-xl px-4 h-[52px] text-[16px] outline-none focus:border-olive-400">
+          </div>
+          <div>
+            <label class="text-[13px] font-semibold text-muted">Precio de envío</label>
+            <div class="mt-1.5 flex items-center bg-cream border border-line rounded-xl px-4 h-[52px] focus-within:border-olive-400">
+              <span class="text-[16px] text-muted font-semibold mr-1">$</span>
+              <input placeholder="0" inputmode="numeric" class="flex-1 bg-transparent text-[16px] font-semibold outline-none">
+            </div>
+          </div>
+          <button class="w-full h-13 py-3.5 rounded-xl bg-olive-600 text-cream font-display font-bold text-[15px] flex items-center justify-center gap-2"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg> Agregar zona</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

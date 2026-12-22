@@ -5,7 +5,7 @@ rotisería / local de comida rápida. El objetivo de esta carpeta es que cualqui
 futura sesión de trabajo) entienda **qué es el sistema, cómo está construido y de dónde viene** sin
 tener que leer todo el código.
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-21
 
 ## Contexto en una línea
 
@@ -37,7 +37,9 @@ Es una **herramienta interna de un solo local**: no es SaaS, no es multi-tenant.
 - [Visión general](producto/vision-general.md) — qué es, para quién, alcance, actores.
 - [Alcance del MVP](producto/alcance-mvp.md) — qué entra / qué queda para después / qué está fuera (Must/Nice/Future).
 - [Funcionalidades](producto/funcionalidades.md) — features de la cara pública y de la admin.
+- [Módulos del sistema](producto/modulos.md) — las funcionalidades agrupadas en módulos, con sus pantallas y entidades (+ huecos detectados por benchmark).
 - [Flujos de usuario](producto/flujos.md) — recorridos de punta a punta con criterios de aceptación.
+- [Mapa de pantallas](producto/mapa-de-pantallas.md) — índice único de pantallas (ruta, acceso, datos, ticket).
 - [Glosario](producto/glosario.md) — términos de dominio (rubros, envío/retira, etc.).
 
 ### Técnico — cómo está construido
@@ -52,6 +54,11 @@ Es una **herramienta interna de un solo local**: no es SaaS, no es multi-tenant.
 
 ### Legacy — de dónde viene
 - [Sistema legacy (referencia)](legacy/referencia.md) — qué era el sistema viejo y qué **no** repetir.
+
+### Plan de trabajo — qué se construye y en qué orden
+- [`PRIORIDAD.md`](../PRIORIDAD.md) (raíz del repo) — la **lista única** de trabajo: el alcance partido
+  en tickets `VO-N`, por fases ordenadas por dependencia. Es lo que se lee para saber qué pantalla
+  construir primero.
 
 ### Features — historial de construcción
 - [Features](features/README.md) — una carpeta por funcionalidad construida con `/feature` (`NNN-slug/`).

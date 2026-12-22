@@ -1,54 +1,86 @@
 # Mockups de diseño — Verde Oliva
 
-> **Última revisión:** 2026-12-18 · Borradores de exploración visual. Tipografía de la pública ya elegida (ver abajo); el resto sigue sin decidir.
+> **Última revisión:** 2026-12-18 · Prototipos HTML autónomos (Tailwind por CDN) para **ver y tocar**
+> el diseño antes de codear la app real.
 
-Prototipos HTML autónomos (Tailwind por CDN) para **ver y tocar** el diseño antes de codear la app
-real. Se abren con doble clic en cualquier navegador — **ideal probarlos en la POS del local** para
-sentir el tamaño de los botones con el dedo.
+## Estructura
 
-## Cómo abrirlos
+```
+mockups/
+├── diseno-final/      ← el diseño que VA A SER (todas las pantallas del sistema)
+│   ├── index.html         mapa: abrí este para navegar todas las pantallas
+│   ├── publica*.html      cara pública (mobile)
+│   └── admin*.html        panel admin (POS táctil 1366×768)
+├── exploracion/       ← las 5 direcciones visuales que se probaron y NO se usan
+│   └── mock1-5 *.html
+└── capturas/          ← imágenes (.png/.jpg) para compartir, sin abrir nada
+    ├── pantallas/         renders de cada pantalla del diseño final
+    ├── publica/           comparación tipográfica A vs B (cómo se eligió)
+    ├── direcciones/       renders de las 5 direcciones de exploracion/
+    └── referencias-grosos/ tour visual de Shake Shack, Ottolenghi, Dishoom
+```
 
-Doble clic en el `.html`, o arrastrarlo al navegador. No necesitan servidor ni internet (salvo para
-bajar las tipografías de Google Fonts la primera vez).
+**Para verlo rápido:** abrí `diseno-final/index.html` (doble clic) y navegá. Para compartir sin abrir
+nada, mandá las imágenes de `capturas/pantallas/`.
 
-## Las 5 direcciones (menú público = pantalla que define la identidad)
+## Diseño final (`diseno-final/`)
 
-Cada una tiene **su propia tipografía, paleta y vocabulario** — ninguna usa Inter ni el look genérico
-de IA (ver por qué en [el benchmark](../2026-12-17-sistemas-de-pedido.md) y las fuentes anti-IA).
+Identidad elegida (18/12/2026): **Bricolage Grotesque + Space Grotesk, acento oliva (verde)**. Son
+**14 pantallas**:
 
-| Archivo | Dirección | Personalidad | Tipografía |
-|---|---|---|---|
-| `mock1-bodegon.html` | **Bodegón porteño** | Carta de almacén criollo, cálido, apetitoso | DM Serif Display + Bitter |
-| `mock2-pizarra.html` | **Pizarra de parrilla** | Pizarrón oscuro con marco de madera, tiza | Caveat + Oswald |
-| `mock3-editorial.html` | **Editorial oliva** | Minimal premium, mucho aire | Fraunces + Space Grotesk |
-| `mock4-brasa.html` | **Brasa nocturna** | Oscuro con brasa naranja, letra condensada | Anton + Barlow |
-| `mock5-brutalista.html` | **Brutalista** | Bloques, bordes gruesos, lima ácido (anti-IA) | Archivo Black + Space Grotesk |
+**Cara pública** (mobile-first, el cliente, sin login):
 
-## Prototipos funcionales (layout, no identidad)
+| Archivo | # | Pantalla |
+|---|---|---|
+| `publica-landing.html` | P1 | Landing: presentación + cómo pedir |
+| `publica.html` | P2 | Menú / catálogo + agregar al pedido |
+| `publica-carrito.html` | P3 | Carrito: revisar el pedido |
+| `publica-checkout.html` | P4 | Checkout: datos + entrega → WhatsApp |
 
-| Archivo | Qué es |
-|---|---|
-| `publica.html` | Cara pública con carrito y barra de WhatsApp. **Tipografía elegida (18/12/2026): Bricolage Grotesque + Space Grotesk, acento oliva.** |
-| `admin.html` | Admin "Tomar pedido" a 1366×768 táctil (rubros, grilla, pedido en curso, cerrar e imprimir). Aprobado como está. |
+**Panel admin** (POS táctil 1366×768, el operador, con login):
 
-### Elección de tipografía de la pública (18/12/2026)
+| Archivo | # | Pantalla |
+|---|---|---|
+| `admin-login.html` | A1 | Login |
+| `admin-home.html` | A2 | Inicio (accesos + pedidos del día) |
+| `admin.html` | A3 | Tomar pedido |
+| `admin-pedidos.html` | A4 | Pedidos (listado + filtros) |
+| `admin-pedido-detalle.html` | A5 | Detalle / editar pedido |
+| `admin-productos.html` | A6 | Productos (ABMC) |
+| `admin-producto-form.html` | A7 | Alta / editar producto |
+| `admin-aumento-rubro.html` | A8 | Aumento de precio por rubro |
+| `admin-zonas.html` | A9 | Zonas de envío (ABM) |
+| `admin-reporte.html` | A10 | Reporte de ventas por fecha |
 
-Sobre el layout de `publica.html` se probaron dos sistemas tipográficos no-IA (se descartó Inter).
-Renders en [`capturas/publica/`](capturas/publica/):
+El inventario sale del MVP (`docs/producto/alcance-mvp.md`, `funcionalidades.md`, `flujos.md`), no se
+inventó ninguna pantalla.
+
+## Exploración (`exploracion/`) — descartado
+
+Las 5 direcciones visuales que se probaron sobre el menú para encontrar una identidad no-IA. **No se
+usan**; quedan como registro de por qué se llegó a Bricolage. Renders en `capturas/direcciones/`.
+
+| Archivo | Dirección | Tipografía |
+|---|---|---|
+| `mock1-bodegon.html` | Bodegón porteño | DM Serif Display + Bitter |
+| `mock2-pizarra.html` | Pizarra de parrilla | Caveat + Oswald |
+| `mock3-editorial.html` | Editorial oliva | Fraunces + Space Grotesk |
+| `mock4-brasa.html` | Brasa nocturna | Anton + Barlow |
+| `mock5-brutalista.html` | Brutalista | Archivo Black + Space Grotesk |
+
+## Cómo se eligió la tipografía (18/12/2026)
+
+Sobre el layout del menú se probaron dos sistemas no-IA (se descartó Inter). Renders en
+`capturas/publica/`:
 
 | Opción | Tipografía + acento | Resultado |
 |---|---|---|
 | A | Fraunces (serif) + Hanken Grotesk, acento terracota | Más cálida/artesanal. Descartada. |
-| **B ✓** | **Bricolage Grotesque + Space Grotesk, acento oliva** | **Elegida por Erik** — más moderna y limpia, mantiene el verde. Es la que quedó en `publica.html`. |
-
-## Capturas
-
-En [`capturas/`](capturas/): `referencias-grosos/` (el tour visual en vivo de Shake Shack, Ottolenghi
-y Dishoom, con el resumen **qué robo / qué no**) y `direcciones/` (los 5 mockups renderizados).
+| **B ✓** | **Bricolage Grotesque + Space Grotesk, acento oliva** | **Elegida por Erik.** Es la de todo el diseño final. |
 
 ## Importante
 
 - Son **maquetas estáticas**: no suman al carrito de verdad, no mandan WhatsApp, no guardan nada.
 - Los **precios y productos son de ejemplo**, no los reales del local.
-- Cuando se elija una dirección, se desarrolla completa (estados, fotos, bajada al admin) y recién
-  ahí se construye en la app real (Next.js + Tailwind con tokens centralizados).
+- Al construir en la app real (Next.js), la tipografía y el acento oliva van a **tokens
+  centralizados** (sin hex sueltos); de ahí sale todo.
