@@ -51,13 +51,14 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
 | **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | ⬜ |
-| **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, mínimo de pedido) + pantalla admin. | 2-3 h | VO-4 | — (diseñar con `/feature`) | ⬜ |
+| **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñar con `/feature`) | ⬜ |
 | **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñar con `/feature`) | ⬜ |
 | **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | ⬜ |
 | **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | ⬜ |
 | **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | ⬜ |
-| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | ⬜ |
-| **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados. | ~1 día | VO-12 | — (ajusta A10) | ⬜ |
+| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | ⬜ |
+| **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | ⬜ |
+| **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | ⬜ |
 
 ## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)
 
@@ -67,9 +68,9 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | ⬜ |
-| **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre → Entrada/Salida, **sin PIN**); guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ⬜ |
-| **VO-31** | Reporte de horas: por empleado, total del mes + detalle por día, exportable (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ⬜ |
+| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | ⬜ |
+| **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ⬜ |
+| **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ⬜ |
 
 ## Fase 2 — Cara pública (el diferencial)
 
@@ -128,5 +129,10 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   descuentos/recargos, usuario responsable + `en_camino` + timestamps, libreta de clientes, adicionales
   con precio y reportes ampliados. ~6-8 días extra. Decisiones de Erik en `docs/producto/modulos.md`.
 - **2026-12-21** — **Control horario / fichaje de empleados** (pedido de los dueños, estilo Humand):
-  Fase 1.c, VO-29…VO-31 (empleados, fichaje sin PIN, reporte de horas mensual para liquidación).
+  Fase 1.c, VO-29…VO-31 (empleados, fichaje, reporte de horas mensual para liquidación).
   Dominio nuevo (RRHH). ~2-3 días. Módulo 11 en `docs/producto/modulos.md`.
+- **2026-12-21** — **Revisión de benchmark por módulos**, decisiones D1…D9 de Erik (doc en
+  `docs/benchmark/2026-12-21-revision-por-modulos.md`): mínimo de pedido y "cerrado hoy" (VO-22),
+  permisos del `operador`, aviso sonoro (VO-32 nuevo), adicionales **lista global** (VO-27), horas
+  pico (VO-28), **PIN en el fichaje** (VO-29/30), liquidación por total mensual + export a **Excel**
+  (VO-31). Precisiones, no cambian el alcance ya aprobado.

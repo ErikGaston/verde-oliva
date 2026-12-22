@@ -138,9 +138,15 @@ Los referentes de control horario (PayFit, Holded, Factorial, Jibble, Skello) co
 
 ---
 
-## Decisiones pendientes para Erik (contestar al volver)
+## Decisiones D1–D9 — RESUELTAS por Erik (21/12/2026)
 
-Ninguna cambia lo ya decidido; son precisiones para cerrar los módulos. Mi recomendación va primero.
+> **Resueltas.** El volcado quedó en [modulos.md](../producto/modulos.md). Resumen: **D1** mínimo
+> global, solo envío, configurable · **D2** operador toma/gestiona pedidos + ficha, resto solo admin ·
+> **D3** aviso sonoro sí · **D4** adicionales **lista global** (sin asociar a rubro en el MVP) · **D5**
+> horas pico sí · **D6** "cerrado hoy" sí · **D7** fichaje **con PIN** de 4 dígitos (hasheado) · **D8**
+> liquidación por **total de horas mensual** (sin desglose) · **D9** export a **Excel `.xlsx`**.
+
+Texto original de cada una (la recomendación iba primero):
 
 - **D1 — Mínimo de pedido.** ¿Lo sumamos? Si sí, ¿aplica **solo a envío** (como Toast) o a todo? ¿Un
   mínimo **global** (en Configuración) o por zona? *(Rec.: sí, global, solo envío.)*

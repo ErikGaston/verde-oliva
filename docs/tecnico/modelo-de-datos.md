@@ -9,17 +9,20 @@ no copiado. El schema legacy está en [legacy/referencia.md](../legacy/referenci
 > documento lo refleja; **si difieren, manda el código**.
 
 > ⚠️ **Ampliación planificada (21/12/2026), aún NO en el schema.** La decisión del 21/12 agrega
-> entidades y columnas que todavía no están en `schema.ts`: nuevas entidades `configuracion`,
-> `rubros`, `clientes`, `adicionales`; en `productos` `rubro_id` + `posicion`; en `pedidos`
-> `usuario_id`, `forma_pago` (`efectivo`/`transferencia`/`tarjeta`), `paga_con_centavos`,
+> entidades y columnas que todavía no están en `schema.ts`: nuevas entidades `configuracion`
+> (incluye `minimo_pedido_centavos` —global, aplica solo a envío— y `cerrado_manual` boolean para el
+> "cerrado hoy"), `rubros`, `clientes`, `adicionales`; en `productos` `rubro_id` + `posicion`; en
+> `pedidos` `usuario_id`, `forma_pago` (`efectivo`/`transferencia`/`tarjeta`), `paga_con_centavos`,
 > `descuento_centavos`, `recargo_centavos`, `cancelado_por` y timestamps por estado; y el enum de
 > estado suma `en_camino`. Cada una se implementa en su ticket (VO-21…VO-28, ver
 > [`PRIORIDAD.md`](../../PRIORIDAD.md)) y se documenta acá al construirla. El detalle está en
 > [../producto/modulos.md](../producto/modulos.md) § "Ampliación de alcance".
 >
 > **Control horario / fichaje (RRHH, 21/12/2026, VO-29…VO-31):** entidades nuevas `empleado`
-> (nombre, activo, `usuario_id` opcional) y `fichaje` (empleado, tipo `entrada`/`salida`, momento
-> `timestamptz`). Las jornadas se derivan de los pares. Ver [../producto/modulos.md](../producto/modulos.md) § 11.
+> (`nombre`, `activo`, `pin_hash` —PIN de 4 dígitos hasheado, nunca en texto plano—, `usuario_id`
+> opcional) y `fichaje` (empleado, tipo `entrada`/`salida`, momento `timestamptz`). Las jornadas se
+> derivan de los pares; el reporte de horas mensual se **exporta a Excel `.xlsx`**. Ver
+> [../producto/modulos.md](../producto/modulos.md) § 11.
 
 ## Diagrama
 

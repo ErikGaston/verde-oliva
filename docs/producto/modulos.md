@@ -29,7 +29,9 @@ construcción: cada módulo se arma con `/feature`. El detalle de cada pantalla 
 **Pantallas:** A1 (+ A2 home) · **Entidad:** `usuarios`
 
 - **2.1 Login** (A1): Auth.js, sesión verificada en el servidor.
-- **2.2 Roles**: `admin` y `operador`.
+- **2.2 Roles**: `admin` y `operador`. **(D2, 21/12)** El **operador** toma y gestiona pedidos
+  (alta, edición, estado, **cancelar**) y **ficha**; **no** puede editar productos/precios, zonas,
+  usuarios, el aumento por rubro, ver reportes ni **eliminar** pedidos. **Todo eso es solo `admin`.**
 - **2.3 Contraseñas hasheadas**.
 - **2.4 Home / panel de inicio** (A2): accesos a los módulos del admin.
 - **2.5 ABM de staff**: usuarios con su rol. *(VO-13; el seed cubre el arranque.)*
@@ -49,6 +51,8 @@ construcción: cada módulo se arma con `/feature`. El detalle de cada pantalla 
 - **3.6 Cancelación** (A5): marca `cancelado`, no borra, queda en el histórico.
 - **3.7 Eliminación** (A5): borrado real, solo para un error de carga.
 - **3.8 Origen**: `whatsapp` / `mostrador` / `telefono`.
+- **3.9 Aviso sonoro** (A4) **(D3, 21/12)**: cuando entra un pedido nuevo a la cola suena un aviso —
+  el operador no mira la pantalla fija. Patrón estándar de KDS.
 
 ## 4. Tickets / Impresión
 *Lo que sale a la tickeadora del POS.*
@@ -104,6 +108,13 @@ y se reflejan en [modelo-de-datos](../tecnico/modelo-de-datos.md) cuando se cons
 ### 8. Configuración del local *(módulo + entidad nuevos)*
 Una **fila única** `configuracion`: nombre del local, **número de WhatsApp destino** (hoy quedaría
 hardcodeado), dirección, mínimo de pedido. Pantalla propia en el admin.
+- **Mínimo de pedido (D1, 21/12):** **valor configurable** (lo carga Gabi, no se hardcodea), **global**
+  y **aplica solo a envío** (retira no tiene mínimo). Criterio sugerido para fijarlo: ≈ el valor de un
+  producto principal, o que cubra que el viaje de reparto valga la pena. *(Falta el monto real: lo pone
+  Gabi según precios y costo de envío.)*
+- **Cierre manual / feriados (D6, 21/12):** además del horario semanal, un toggle **"cerrado hoy"**
+  para cerrar excepcionalmente (feriado, imprevisto) sin tocar el horario. Se comporta como "cerrado"
+  en la pública (avisa, no bloquea).
 
 ### 9. Horarios de atención *(dentro del módulo 8)*
 Horario de apertura por día. **Decisión:** cuando está cerrado, la cara pública **avisa** ("cerrado,
@@ -138,10 +149,15 @@ pedidos** (regla `03-seguridad`, Ley 25.326); nada de marketing sin consultar.
 sobre un ítem y suman al subtotal. Entidad `adicionales` (`nombre`, `precio_centavos`, `activo`) +
 su enganche a la línea de pedido (con snapshot de nombre y precio). **Variantes/tamaños y grupos de
 opciones quedan para una fase posterior.**
+- **Alcance (D4, 21/12):** **lista global** — el operador puede tildar cualquier adicional en cualquier
+  línea. **No** se asocian a rubro/producto en el MVP. Los referentes (Toast, Square) sí los asocian,
+  pero eso es para pedido self-service donde el sistema evita el error del cliente; acá los carga un
+  operador entrenado, así que no vale la UI extra. Asociar a rubro queda como mejora posterior.
 
 ### Reportes ampliados *(módulo 7)*
 Además del total por fecha: **top de productos**, ventas por **rubro / origen / zona**, **ticket
-promedio**, cantidad de pedidos y **% cancelados**.
+promedio**, cantidad de pedidos y **% cancelados** (= cancelados ÷ total del período).
+- **Horas pico (D5, 21/12):** sumar **pedidos por hora / día** (para ver la demanda y la dotación).
 
 ---
 
@@ -157,20 +173,32 @@ pedidos, pero comparte el POS y la gente del local.*
 - **11.2 Fichaje** *(entidad `fichaje`)*: pantalla en el POS donde el empleado marca **Entrada** o
   **Salida**; se guarda la **marca cruda** (empleado, tipo, momento `timestamptz`). Las jornadas
   (horas trabajadas) se **derivan** de los pares entrada→salida.
-  - **Decisión:** el empleado ficha **seleccionando su nombre, sin PIN**. ⚠️ Menos control (uno puede
-    fichar por otro); un PIN por empleado es un agregado fácil si hace falta.
+  - **Decisión (D7, 21/12):** el empleado ficha **seleccionando su nombre + PIN de 4 dígitos**. El
+    PIN evita que uno fiche por otro (lo que ensuciaría las horas que después se liquidan). `empleado`
+    guarda el PIN **hasheado** (misma regla que las contraseñas del admin, nunca en texto plano).
   - **MVP:** solo entrada/salida (sin pausas/descansos). El **admin corrige** marcas (olvidos).
 - **11.3 Reporte de horas** *(para la liquidación)*: por empleado, **total de horas del mes** +
-  detalle por día; exportable. **Decisión:** solo el total (sin desglose de extra/nocturnas/feriados
-  por ahora).
+  detalle por día. **Decisión (D8, 21/12):** Gabi **liquida por el total de horas del mes**, así que
+  alcanza el total (sin desglose de extra/nocturnas/feriados). **Exportable a Excel (D9, 21/12):**
+  `.xlsx` bien tabulado y detallado (empleado, día, entrada, salida, horas; y el total mensual) para
+  pasarle al contador.
 
 ---
 
-## Revisión de benchmark (21/12/2026) — decisiones pendientes
+## Revisión de benchmark (21/12/2026) — decisiones resueltas
 
 Una segunda pasada de benchmark módulo por módulo
-([docs/benchmark/revisión por módulos](../benchmark/2026-12-21-revision-por-modulos.md)) dejó **9
-precisiones (D1…D9)** para cerrar los módulos — ninguna cambia lo ya decidido. Pendientes de que Erik
-las conteste: mínimo de pedido, permisos del `operador`, aviso sonoro, alcance de adicionales, horas
-pico en reportes, feriados/cierres, **PIN en el fichaje**, desglose de horas para liquidar y formato
-de exportación. El detalle y la recomendación de cada una están en el doc de benchmark.
+([docs/benchmark/revisión por módulos](../benchmark/2026-12-21-revision-por-modulos.md)) dejó 9
+precisiones (D1…D9). **Erik las resolvió el 21/12** y ya están volcadas en los módulos de arriba:
+
+| # | Qué | Resolución |
+|---|---|---|
+| D1 | Mínimo de pedido | Sí, **global, solo envío, configurable** (módulo 8) |
+| D2 | Permisos del `operador` | Toma/gestiona pedidos + ficha; resto solo admin (módulo 2.2) |
+| D3 | Aviso sonoro de pedido nuevo | Sí (módulo 3.9) |
+| D4 | Alcance de adicionales | **Lista global**, sin asociar a rubro en el MVP |
+| D5 | Horas pico en reportes | Sí (módulo 7) |
+| D6 | Feriados / "cerrado hoy" | Sí, toggle (módulo 8) |
+| D7 | PIN en el fichaje | **Sí**, nombre + PIN de 4 dígitos hasheado (módulo 11.2) |
+| D8 | Desglose de horas | No: Gabi liquida por **total mensual** (módulo 11.3) |
+| D9 | Formato de exportación | **Excel `.xlsx`** tabulado y detallado (módulo 11.3) |
