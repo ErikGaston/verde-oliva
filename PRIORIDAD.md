@@ -27,9 +27,13 @@ avisá y corregilo, no improvises.
 - **Alcance:** cerrado. 11 módulos definidos; ampliación + fichaje + decisiones D1–D9 y descuentos
   (solo admin) resueltas el 21/12. **No quedan decisiones de producto abiertas.** Detalle en
   [`docs/producto/modulos.md`](docs/producto/modulos.md).
-- **En desarrollo:** nada todavía — ningún ticket está 🟡.
-- **Próximo paso (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el `.env`. Hasta eso la
-  app no corre y no se puede construir nada encima.
+- **En desarrollo (cara pública, adelantada mientras el admin espera VO-1):**
+  - **VO-14/15/16** — UI de menú + carrito + checkout (con datos del pedido) **hecha con datos de
+    muestra**, verificada, **sin enganchar a la DB todavía**. Sesión [6ecea9]. **No está terminado**:
+    falta el enganche a la base (necesita VO-1 + productos reales).
+  - **VO-17** — landing, 🟡 en curso por [8d8703].
+- **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
+  `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Único *cómo* técnico abierto:** impresión térmica (VO-11, riesgo N1). Se puede investigar sin la base.
 - **Datos reales que faltan (los trae Erik/Gabi):** carta con precios, nº de WhatsApp, zonas + costos,
   empleados, monto del mínimo de pedido.
@@ -103,10 +107,10 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-14** | Catálogo/menú público: lee productos reales, por rubro, mobile-first. | ~1 día | VO-5 | [P2 menú](docs/benchmark/mockups/diseno-final/publica.html) | ⬜ |
-| **VO-15** | Armado del pedido: carrito en el cliente, total, envío/retira + zona, datos, hora. | ~1.5 días | VO-14, VO-7 | [P3 carrito](docs/benchmark/mockups/diseno-final/publica-carrito.html) | ⬜ |
-| **VO-16** | Envío por WhatsApp: deep link `wa.me`, armado y **sanitizado** del mensaje. | ~0.5 día | VO-15 | [P4 checkout](docs/benchmark/mockups/diseno-final/publica-checkout.html) | ⬜ |
-| **VO-17** | Landing: presentación, contacto, cómo pedir. | ~0.5 día | — | [P1 landing](docs/benchmark/mockups/diseno-final/publica-landing.html) | ⬜ |
+| **VO-14** | Catálogo/menú público: lee productos reales, por rubro, mobile-first. | ~1 día | VO-5 | [P2 menú](docs/benchmark/mockups/diseno-final/publica.html) | 🟡 UI con muestra, falta DB [6ecea9] |
+| **VO-15** | Armado del pedido: carrito en el cliente, total, envío/retira + zona, datos, hora. | ~1.5 días | VO-14, VO-7 | [P3 carrito](docs/benchmark/mockups/diseno-final/publica-carrito.html) | 🟡 UI con muestra, falta DB [6ecea9] |
+| **VO-16** | Envío por WhatsApp: deep link `wa.me`, armado y **sanitizado** del mensaje. | ~0.5 día | VO-15 | [P4 checkout](docs/benchmark/mockups/diseno-final/publica-checkout.html) | 🟡 UI con muestra, falta DB [6ecea9] |
+| **VO-17** | Landing: presentación, contacto, cómo pedir. | ~0.5 día | — | [P1 landing](docs/benchmark/mockups/diseno-final/publica-landing.html) | 🟡 [8d8703] |
 
 ## Fase 3 — Puesta en marcha
 
@@ -163,3 +167,8 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   permisos del `operador`, aviso sonoro (VO-32 nuevo), adicionales **lista global** (VO-27), horas
   pico (VO-28), **PIN en el fichaje** (VO-29/30), liquidación por total mensual + export a **Excel**
   (VO-31). Precisiones, no cambian el alcance ya aprobado.
+- **2026-12-21** — **Coordinación entre sesiones**: se agrega el bloque "▶ Empezá por acá" + reglas
+  (marcar 🟡 al tomar un ticket, no dejar cambios huérfanos), reforzadas en la regla `04-prioridad.md`.
+  Reconciliado el estado real: la **cara pública (VO-14/15/16)** la adelantó la sesión [6ecea9] con
+  **datos de muestra, sin enganche a la DB** (Erik dio OK a commitearla a `development`); VO-17 en curso
+  por [8d8703]. Siguen **sin terminar** hasta engancharse a datos reales (post VO-1).
