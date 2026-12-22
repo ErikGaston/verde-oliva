@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { auth } from '@/auth';
 import { pedidoMuestraPorId } from '../_datos-muestra';
 import { DetallePedido } from '../_components/detalle-pedido';
 
@@ -19,5 +20,8 @@ export default async function DetallePedidoPage({
   const pedido = pedidoMuestraPorId(Number(id));
   if (!pedido) notFound();
 
-  return <DetallePedido pedido={pedido} />;
+  const session = await auth();
+  const esAdmin = session?.user?.rol === 'admin';
+
+  return <DetallePedido pedido={pedido} esAdmin={esAdmin} />;
 }
