@@ -1,11 +1,12 @@
+import { connection } from "next/server";
 import Landing from "@/components/publico/landing";
 import { LOCAL } from "@/lib/config-local";
 import { avisoCerrado, estadoDeAtencion, textoHorario } from "@/lib/horarios";
 
-// El estado "abierto/cerrado" depende de la hora actual → render dinámico.
-export const dynamic = "force-dynamic";
-
-export default function Home() {
+export default async function Home() {
+  // El estado "abierto/cerrado" depende de la hora actual → render en el momento
+  // del pedido (connection() es la forma compatible con Cache Components).
+  await connection();
   const estado = estadoDeAtencion(LOCAL.horarios, LOCAL.cerradoHoy, new Date());
   const local = {
     nombre: LOCAL.nombre,
