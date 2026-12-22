@@ -1,6 +1,6 @@
 # PRIORIDAD — Verde Oliva
 
-> **Última revisión:** 2026-12-21
+> **Última revisión:** 2026-12-22
 
 La **lista única** de qué se hace y en qué orden (regla `.claude/rules/04-prioridad.md`). No hay otra.
 Se lee al empezar una sesión de trabajo y se actualiza antes de terminar.
@@ -39,6 +39,10 @@ avisá y corregilo, no improvises.
     route group `(panel)/`) + placeholders de las rutas aún no construidas. Datos de muestra, `tsc`/
     `lint`/`build` ✓ y render verificado. Sesión [5b6865]. **No está terminado**: stats/pedidos reales
     necesitan VO-1 + VO-9. Reutiliza `src/lib/dinero.ts` y `fechas.ts`.
+  - **VO-5** — productos del admin: listado (búsqueda + filtro por rubro) + form de alta/edición/baja
+    (A6/A7). Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión [5b6865]. **No está terminado**: la
+    persistencia está en **stub** (valida pero no guarda) hasta VO-1; sin login real no se pudo
+    verificar en navegador. Reutiliza `src/lib/validaciones/producto.ts` y `dinero.ts`.
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Único *cómo* técnico abierto:** impresión térmica (VO-11, riesgo N1). Se puede investigar sin la base.
@@ -69,7 +73,7 @@ avisá y corregilo, no improvises.
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | ⬜ |
+| **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | 🟡 [5b6865] UI+build ✓; persistencia en stub pend. VO-1 · [feat](docs/features/003-productos-admin/00-plan.md) |
 | **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | ⬜ |
 | **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | ⬜ |
 | **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | ⬜ |
