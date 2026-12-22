@@ -48,6 +48,7 @@ Es una **herramienta interna de un solo local**: no es SaaS, no es multi-tenant.
 - [Requisitos no funcionales](tecnico/requisitos-no-funcionales.md) — rendimiento, disponibilidad, seguridad, privacidad, localización.
 - [Instalación y ejecución](tecnico/instalacion-y-ejecucion.md) — requisitos, env, migraciones, dev, deploy en Railway.
 - [Deuda técnica y riesgos](tecnico/deuda-tecnica-y-riesgos.md) — puntos abiertos del nuevo y lecciones del legacy.
+- [Impresión térmica](tecnico/impresion-termica.md) — decisión del *cómo* imprimir los tickets (spike VO-11): Chrome `--kiosk-printing` + fallback QZ Tray.
 
 ### Decisiones — por qué se hizo así
 - [Registro de decisiones](decisiones/README.md) — el porqué de cada decisión (stack, WhatsApp, zonas, tickets…) y qué falta decidir.
