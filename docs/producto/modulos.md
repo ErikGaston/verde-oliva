@@ -31,7 +31,8 @@ construcción: cada módulo se arma con `/feature`. El detalle de cada pantalla 
 - **2.1 Login** (A1): Auth.js, sesión verificada en el servidor.
 - **2.2 Roles**: `admin` y `operador`. **(D2, 21/12)** El **operador** toma y gestiona pedidos
   (alta, edición, estado, **cancelar**) y **ficha**; **no** puede editar productos/precios, zonas,
-  usuarios, el aumento por rubro, ver reportes ni **eliminar** pedidos. **Todo eso es solo `admin`.**
+  usuarios, el aumento por rubro, ver reportes, aplicar **descuentos/recargos** ni **eliminar**
+  pedidos. **Todo eso es solo `admin`.** *(Descuentos/recargos: decidido solo admin, 21/12.)*
 - **2.3 Contraseñas hasheadas**.
 - **2.4 Home / panel de inicio** (A2): accesos a los módulos del admin.
 - **2.5 ABM de staff**: usuarios con su rol. *(VO-13; el seed cubre el arranque.)*

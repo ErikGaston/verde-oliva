@@ -1,6 +1,6 @@
 # Visión general
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-21
 
 ## Qué es
 
@@ -43,13 +43,13 @@ Windows** (ver [arquitectura](../tecnico/arquitectura.md)).
 | Actor | Acceso | Qué hace |
 |---|---|---|
 | **Cliente** | Público, sin login | Ve el menú, arma el pedido y lo **envía por WhatsApp**; paga al recibir. Es un concepto para nombrarlo: **no es un usuario del sistema** (no se loguea ni se registra, por ahora). |
-| **Administrador** (`admin`) | Login (Auth.js) | Maneja todo el dashboard: productos y precios, zonas de envío, reportes y usuarios. Hace también todo lo del operador. |
-| **Operador** (`operador`) | Login (Auth.js) | **Toma y gestiona los pedidos** (alta, modificación, estado) e **imprime los tickets**. |
+| **Administrador** (`admin`) | Login (Auth.js) | Maneja todo el dashboard: productos y precios, zonas de envío, reportes, usuarios, aumento por rubro, **descuentos/recargos** y **borrado** de pedidos. Hace también todo lo del operador. |
+| **Operador** (`operador`) | Login (Auth.js) | **Toma y gestiona los pedidos** (alta, modificación, estado, **cancelar**), **imprime tickets** y **ficha**. No toca catálogo/precios/zonas/usuarios, reportes, descuentos ni borra pedidos. |
 
 > Decidido por Erik (17/12/2026) y reflejado en el código (`rol_usuario` enum `admin` \| `operador`).
 > El legacy tenía dos perfiles de staff (`Identificacion` 0/1); el nuevo los nombra `admin` y
-> `operador`. **A confirmar:** el reparto fino de permisos (qué ve/hace exactamente cada uno); los dos
-> roles en sí ya están decididos.
+> `operador`. El **reparto fino de permisos** quedó decidido el 21/12/2026 (D2): lo que toca plata o
+> configuración es solo admin. Detalle en [modulos.md § 2.2](modulos.md).
 
 ## Flujo del pedido (cliente web)
 
