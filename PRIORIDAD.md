@@ -31,7 +31,7 @@ avisá y corregilo, no improvises.
   - **VO-14/15/16** — UI de menú + carrito + checkout (con datos del pedido) **hecha con datos de
     muestra**, verificada, **sin enganchar a la DB todavía**. Sesión [6ecea9]. **No está terminado**:
     falta el enganche a la base (necesita VO-1 + productos reales).
-  - **VO-17** — landing, 🟡 en curso por [8d8703].
+  - **VO-17** — landing, ✅ hecha por [8d8703] (commit local, push a development pendiente).
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Único *cómo* técnico abierto:** impresión térmica (VO-11, riesgo N1). Se puede investigar sin la base.
@@ -110,7 +110,7 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 | **VO-14** | Catálogo/menú público: lee productos reales, por rubro, mobile-first. | ~1 día | VO-5 | [P2 menú](docs/benchmark/mockups/diseno-final/publica.html) | 🟡 UI con muestra, falta DB [6ecea9] |
 | **VO-15** | Armado del pedido: carrito en el cliente, total, envío/retira + zona, datos, hora. | ~1.5 días | VO-14, VO-7 | [P3 carrito](docs/benchmark/mockups/diseno-final/publica-carrito.html) | 🟡 UI con muestra, falta DB [6ecea9] |
 | **VO-16** | Envío por WhatsApp: deep link `wa.me`, armado y **sanitizado** del mensaje. | ~0.5 día | VO-15 | [P4 checkout](docs/benchmark/mockups/diseno-final/publica-checkout.html) | 🟡 UI con muestra, falta DB [6ecea9] |
-| **VO-17** | Landing: presentación, contacto, cómo pedir. | ~0.5 día | — | [P1 landing](docs/benchmark/mockups/diseno-final/publica-landing.html) | 🟡 [8d8703] |
+| **VO-17** | Landing: presentación, contacto, cómo pedir. | ~0.5 día | — | [P1 landing](docs/benchmark/mockups/diseno-final/publica-landing.html) | ✅ [8d8703] |
 
 ## Fase 3 — Puesta en marcha
 
