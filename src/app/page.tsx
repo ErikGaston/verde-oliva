@@ -1,13 +1,10 @@
-import { connection } from "next/server";
 import Landing from "@/components/publico/landing";
 import { LOCAL } from "@/lib/config-local";
-import { avisoCerrado, estadoDeAtencion, textoHorario } from "@/lib/horarios";
+import { textoHorario } from "@/lib/horarios";
 
-export default async function Home() {
-  // El estado "abierto/cerrado" depende de la hora actual → render en el momento
-  // del pedido (connection() es la forma compatible con Cache Components).
-  await connection();
-  const estado = estadoDeAtencion(LOCAL.horarios, LOCAL.cerradoHoy, new Date());
+export default function Home() {
+  // textoHorario es puro (no depende de la hora) → la página prerenderiza. El
+  // estado "abierto/cerrado" lo calcula un client component con la hora real.
   const local = {
     nombre: LOCAL.nombre,
     zona: LOCAL.zona,
@@ -18,7 +15,8 @@ export default async function Home() {
     horarioDetalle: LOCAL.horarioDetalle,
     whatsapp: LOCAL.whatsapp,
     telefonoDisplay: LOCAL.telefonoDisplay,
-    abierto: estado.abierto,
+    horarios: LOCAL.horarios,
+    cerradoHoy: LOCAL.cerradoHoy,
   };
-  return <Landing local={local} aviso={avisoCerrado(estado)} />;
+  return <Landing local={local} />;
 }

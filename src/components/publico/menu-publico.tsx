@@ -10,6 +10,8 @@ import {
 import { precioCorto } from "@/lib/dinero";
 import { construirLinkWhatsApp, type PedidoWhatsApp } from "@/lib/whatsapp";
 import type { ProductoMenu } from "@/lib/datos-muestra";
+import type { HorarioSemanal } from "@/lib/horarios";
+import { BannerCerrado, EstadoBadge } from "./estado-local";
 
 type TipoEntrega = "envio" | "retira";
 
@@ -18,17 +20,17 @@ interface LocalConfig {
   zona: string;
   whatsapp: string;
   costoEnvioCentavos: number;
-  abierto: boolean;
+  horarios: HorarioSemanal;
+  cerradoHoy: boolean;
 }
 
 interface Props {
   productos: ProductoMenu[];
   categorias: readonly string[];
   local: LocalConfig;
-  aviso?: string;
 }
 
-export default function MenuPublico({ productos, categorias, local, aviso }: Props) {
+export default function MenuPublico({ productos, categorias, local }: Props) {
   const [carrito, setCarrito] = useState<ItemCarrito[]>([]);
   const [entrega, setEntrega] = useState<TipoEntrega>("envio");
   const [busqueda, setBusqueda] = useState("");
@@ -136,15 +138,11 @@ export default function MenuPublico({ productos, categorias, local, aviso }: Pro
                 </div>
               </div>
             </div>
-            {local.abierto ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-olive-100 px-2.5 py-1 text-[12px] font-semibold text-olive-700">
-                <span className="h-2 w-2 rounded-full bg-olive-500" /> Abierto
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-line px-2.5 py-1 text-[12px] font-semibold text-muted">
-                <span className="h-2 w-2 rounded-full bg-muted" /> Cerrado
-              </span>
-            )}
+            <EstadoBadge
+              variant="menu"
+              horarios={local.horarios}
+              cerradoHoy={local.cerradoHoy}
+            />
           </div>
 
           <div className="px-4 pb-3">
@@ -204,12 +202,7 @@ export default function MenuPublico({ productos, categorias, local, aviso }: Pro
         </header>
 
         {/* Aviso de cerrado (no bloquea: se puede seguir pidiendo). */}
-        {aviso ? (
-          <div className="flex items-center gap-2 border-b border-line bg-amber/20 px-4 py-2.5 text-[13px] font-semibold text-ink">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-amber" />
-            {aviso}
-          </div>
-        ) : null}
+        <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
 
         <main className="px-4 pb-40 pt-2">
           {grupos.length === 0 ? (

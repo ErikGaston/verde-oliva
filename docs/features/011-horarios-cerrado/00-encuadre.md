@@ -39,9 +39,12 @@ Avisa pero **deja seguir** viendo el menú y armando el pedido (regla del ticket
   `textoHorario`). Reutiliza `ZONA_LOCAL` de `fechas.ts`.
 - `src/lib/config-local.ts`: `horarios` (estructura semanal de muestra) + `cerradoHoy` reemplazan a
   `horarioTexto`/`abierto`.
-- `src/components/publico/{landing,menu-publico}.tsx`: nueva prop opcional `aviso` + banner.
-- `src/app/page.tsx` y `src/app/menu/page.tsx`: calculan `estadoDeAtencion` y pasan `abierto` + `aviso`.
-  `export const dynamic = 'force-dynamic'` para que el estado refleje la hora actual.
+- `src/components/publico/estado-local.tsx` (**client**): `EstadoBadge` + `BannerCerrado` calculan el
+  estado con la hora real del visitante vía `useSyncExternalStore` (snapshot de servidor = null → la
+  página prerenderiza estática sin tocar la hora, y el cliente completa, sin mismatch de hidratación).
+- `src/components/publico/{landing,menu-publico}.tsx`: usan esos componentes para el badge y el banner.
+- `src/app/page.tsx` y `src/app/menu/page.tsx`: pasan `horarios` + `cerradoHoy` (datos estáticos); el
+  `horarioTexto` de la landing se deriva con `textoHorario` (puro). Las páginas quedan **estáticas**.
 - `src/app/admin/(panel)/configuracion/_datos-muestra.ts`: usa `LOCAL.cerradoHoy` (antes `!abierto`).
 
 **Decisión de almacenamiento (alineada con la sesión del doc de schema):** los horarios van como
@@ -54,8 +57,18 @@ rara vez. La estructura `HorarioSemanal` serializa 1:1. `cerrado_hoy` es boolean
 - `npm run lint`: limpio.
 - `npm test`: **80 pasan** (incluye los 7 nuevos de `horarios`).
 - `next build`: **Errors 0 | Warnings 0**.
-- **Pendiente:** QA visual del banner en Chrome (las páginas públicas no necesitan login, se puede
-  hacer sin VO-1) y datos reales con VO-1.
+- **Verificado en Chrome** (landing + menú): banner "Cerrado · Abrimos hoy 20:00", badge calculado,
+  menú usable (no bloquea), sin warnings de hidratación en consola.
+- **Pendiente:** datos reales con VO-1.
+
+## Lección: `next build` no reemplaza a Chrome (y viceversa)
+
+Primer intento: `export const dynamic = 'force-dynamic'` → rompía en runtime (incompatible con
+`cacheComponents`) y `next build` **no lo detectaba** (Chrome en dev sí). Segundo intento:
+`connection()` sin boundary de Suspense → ahí `next build` quedó **rojo** ("uncached runtime data
+during prerendering" en `/`), que Chrome en dev no muestra (dev no prerenderiza `/`). Solución final:
+cálculo **client-side** → build verde + prerender estático. **Antes de pushear: `next build`
+completo _y_ verificación visual en Chrome; ninguno reemplaza al otro.**
 
 ## Gate 2 — publicar
 

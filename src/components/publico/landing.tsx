@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ComponentProps } from "react";
+import type { HorarioSemanal } from "@/lib/horarios";
+import { BannerCerrado, EstadoBadge } from "./estado-local";
 
 interface LandingLocal {
   nombre: string;
@@ -11,7 +13,8 @@ interface LandingLocal {
   horarioDetalle: string;
   whatsapp: string;
   telefonoDisplay: string;
-  abierto: boolean;
+  horarios: HorarioSemanal;
+  cerradoHoy: boolean;
 }
 
 const PASOS = [
@@ -29,24 +32,13 @@ const PASOS = [
   },
 ] as const;
 
-export default function Landing({
-  local,
-  aviso,
-}: {
-  local: LandingLocal;
-  aviso?: string;
-}) {
+export default function Landing({ local }: { local: LandingLocal }) {
   const waLink = `https://wa.me/${local.whatsapp.replace(/\D/g, "")}`;
 
   return (
     <div className="mx-auto min-h-dvh max-w-md bg-cream">
       {/* Aviso de cerrado (no bloquea: se puede seguir viendo el menú y pedir). */}
-      {aviso ? (
-        <div className="flex items-center gap-2 bg-amber/20 px-5 py-2.5 text-[13px] font-semibold text-ink">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-amber" />
-          {aviso}
-        </div>
-      ) : null}
+      <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-olive-800 px-5 pb-8 pt-7 text-cream">
@@ -59,14 +51,11 @@ export default function Landing({
             <div className="grid h-10 w-10 place-items-center rounded-lg bg-cream">
               <span className="font-display font-extrabold text-olive-800">VO</span>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[12px] font-semibold text-cream">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  local.abierto ? "bg-olive-300" : "bg-cream/40"
-                }`}
-              />
-              {local.abierto ? "Abierto" : "Cerrado"}
-            </span>
+            <EstadoBadge
+              variant="landing"
+              horarios={local.horarios}
+              cerradoHoy={local.cerradoHoy}
+            />
           </div>
           <h1 className="font-display text-[40px] font-extrabold leading-[1.02] tracking-tight">
             {local.nombre}
