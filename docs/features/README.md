@@ -6,7 +6,13 @@ Acá vive la documentación de cada **funcionalidad** construida con el workflow
 `feature` del proyecto). **Una carpeta por feature**, nombrada `NNN-slug/` (número correlativo +
 slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin/`.
 
-Todavía **no hay features** documentadas: el repo recién arranca y la app no está scaffoldeada.
+## Índice
+
+| # | Feature | Ticket | Estado |
+|---|---|---|---|
+| [001](001-login-admin/00-plan.md) | Login del admin | VO-3 | 🛠️ desarrollado (tsc/lint/build OK) · QA funcional + Gate 2 pendientes |
+
+> Estados: 🔍 investigando/plan · ✅ aprobada (Gate 1) · 🛠️ en desarrollo · 🧪 lista para publicar · 🚀 publicada.
 
 ## Qué contiene la carpeta de una feature
 
