@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1366, initial-scale=1.0">
+<title>Verde Oliva — Admin · Editar usuario</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = { theme: { extend: {
+  colors: { olive:{50:'#f4f6ee',100:'#e7edda',200:'#cfdbb6',300:'#aec088',400:'#8ca45f',500:'#6f8a43',600:'#566d33',700:'#43552a',800:'#374525',900:'#2f3a22'},
+    cream:'#faf7f0', surface:'#ffffff', ink:'#26231d', muted:'#6f6a60', line:'#e6ded0', wa:'#25d366', terra:'#c2541f', amber:'#b45309' },
+  fontFamily:{ sans:['"Space Grotesk"','system-ui','sans-serif'], display:['"Bricolage Grotesque"','system-ui','sans-serif'] }
+}}}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{width:1366px;height:768px;overflow:hidden;font-family:"Space Grotesk",system-ui,sans-serif}
+  .font-display{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+  .no-sb::-webkit-scrollbar{width:0;display:none}.no-sb{scrollbar-width:none}
+</style>
+</head>
+<body class="bg-[#f1ece1] text-ink">
+<div class="flex h-full">
+
+  <aside class="w-[216px] shrink-0 bg-olive-800 text-cream/90 flex flex-col">
+    <div class="px-5 py-5 flex items-center gap-3 border-b border-white/10">
+      <div class="h-10 w-10 rounded-lg bg-cream grid place-items-center"><span class="text-olive-800 font-display font-extrabold">VO</span></div>
+      <div class="leading-tight"><div class="font-display font-extrabold text-cream">Verde Oliva</div><div class="text-[11px] text-cream/60">Admin</div></div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1 text-[15px] font-semibold">
+      <a href="admin-home.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7M6 10v9h12v-9"/></svg> Inicio</a>
+      <a href="admin.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 5v14M5 12h14"/></svg> Tomar pedido</a>
+      <a href="admin-pedidos.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg> Pedidos</a>
+      <a href="admin-productos.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16"/></svg> Productos</a>
+      <a href="admin-zonas.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg> Zonas de envío</a>
+      <a href="admin-reporte.html" class="flex items-center gap-3 px-4 h-12 rounded-xl hover:bg-white/5"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6"/></svg> Reportes</a>
+      <div class="pt-2 mt-2 border-t border-white/10"></div>
+      <a href="admin-usuarios.html" class="flex items-center gap-3 px-4 h-12 rounded-xl bg-cream text-olive-800"><svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 7.5a3 3 0 0 1 0 5.6M18 19a5 5 0 0 0-3-4.6"/></svg> Usuarios <span class="ml-auto text-[10px] font-bold uppercase tracking-wide text-olive-800/60">Admin</span></a>
+    </nav>
+    <div class="p-3 border-t border-white/10">
+      <div class="flex items-center gap-3 px-4 h-14 rounded-xl">
+        <div class="h-9 w-9 rounded-full bg-cream/20 grid place-items-center text-cream font-bold">G</div>
+        <div class="leading-tight text-[13px]"><div class="font-semibold text-cream">Gabi</div><div class="text-cream/50 text-[11px]">Administrador · Salir</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0 flex flex-col overflow-hidden">
+    <header class="px-7 pt-6 pb-4 flex items-center gap-3">
+      <a href="admin-usuarios.html" class="h-11 w-11 grid place-items-center rounded-xl bg-surface border border-line" aria-label="Volver"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+      <div><h1 class="text-[26px] font-display font-extrabold tracking-tight">Editar usuario</h1>
+        <p class="text-[13px] text-muted">Operador · Lucía Gómez</p></div>
+    </header>
+
+    <div class="px-7 pb-7 flex-1 overflow-y-auto no-sb">
+      <div class="max-w-[640px] bg-surface border border-line rounded-2xl p-7">
+        <div class="space-y-5">
+          <div>
+            <label class="text-[13px] font-semibold text-muted">Nombre</label>
+            <input value="Lucía Gómez" class="mt-1.5 w-full bg-cream border border-line rounded-xl px-4 h-[52px] text-[16px] outline-none focus:border-olive-400">
+          </div>
+
+          <div>
+            <label class="text-[13px] font-semibold text-muted">Email</label>
+            <input value="lucia@verdeoliva.com.ar" inputmode="email" class="mt-1.5 w-full bg-cream border border-line rounded-xl px-4 h-[52px] text-[16px] outline-none focus:border-olive-400">
+          </div>
+
+          <div class="grid grid-cols-2 gap-5">
+            <div>
+              <label class="text-[13px] font-semibold text-muted">Contraseña</label>
+              <input type="password" placeholder="••••••••" class="mt-1.5 w-full bg-cream border border-line rounded-xl px-4 h-[52px] text-[16px] outline-none focus:border-olive-400">
+              <p class="text-[12.5px] text-muted mt-2">Dejala en blanco para no cambiarla. Mínimo 8 caracteres.</p>
+            </div>
+            <div>
+              <label class="text-[13px] font-semibold text-muted">Rol</label>
+              <div class="mt-1.5 relative">
+                <select class="w-full appearance-none bg-cream border border-line rounded-xl px-4 h-[52px] text-[16px] outline-none focus:border-olive-400">
+                  <option>Operador</option><option>Administrador</option>
+                </select>
+                <svg class="h-5 w-5 text-muted absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+              </div>
+              <p class="text-[12.5px] text-muted mt-2">El administrador gestiona todo; el operador carga pedidos.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mt-7 pt-5 border-t border-line">
+          <button class="h-12 px-4 rounded-xl text-terra font-semibold text-[14px] flex items-center gap-2"><svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13"/></svg> Eliminar usuario</button>
+          <div class="flex items-center gap-2.5">
+            <a href="admin-usuarios.html" class="h-12 px-6 rounded-xl bg-surface border border-line font-semibold text-[15px] grid place-items-center">Cancelar</a>
+            <button class="h-12 px-7 rounded-xl bg-olive-600 text-cream font-display font-bold text-[15px]">Guardar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

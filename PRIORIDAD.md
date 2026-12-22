@@ -50,6 +50,11 @@ avisá y corregilo, no improvises.
     `zona.ts`. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0). Sesión [8d8703]. **No está terminado**:
     persistencia y baja en **stub** hasta VO-1; sin login real no se verificó en navegador. Reutiliza
     `src/lib/validaciones/zona.ts` y `dinero.ts`.
+  - **VO-13** — usuarios/staff del admin: lista + form de alta/edición/baja, ítem "Usuarios" en el
+    rail **solo para rol admin**. **Primer ticket sin mockup**: se diseñaron 2 mockups (aprobados por
+    Erik) + feedback "ocupar 100% de la pantalla". Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión
+    [5b6865]. **No está terminado**: persistencia en **stub** hasta VO-1 (auth + rol admin + bcrypt).
+    Reutiliza `src/lib/validaciones/usuario.ts`.
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Único *cómo* técnico abierto:** impresión térmica (VO-11, riesgo N1). Se puede investigar sin la base.
@@ -88,7 +93,7 @@ avisá y corregilo, no improvises.
 | **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
 | **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | ⬜ |
 | **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | ⬜ |
-| **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | — (sin mockup; diseñar con `/feature`) | ⬜ |
+| **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | [A11 lista](docs/benchmark/mockups/diseno-final/admin-usuarios.html) · [A12 form](docs/benchmark/mockups/diseno-final/admin-usuario-form.html) | 🟡 [5b6865] UI+build ✓; stub pend. VO-1 · [feat](docs/features/006-usuarios-admin/00-plan.md) |
 
 ## Fase 1.b — Ampliación de alcance (decidida 21/12/2026)
 

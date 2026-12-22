@@ -68,10 +68,22 @@ const items: Item[] = [
   },
 ];
 
+// Solo el administrador gestiona usuarios (VO-13); va aparte, abajo del rail.
+const itemUsuarios: Item = {
+  href: '/admin/usuarios',
+  label: 'Usuarios',
+  icon: (
+    <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 7.5a3 3 0 0 1 0 5.6M18 19a5 5 0 0 0-3-4.6" />
+    </svg>
+  ),
+};
+
 // Resalta el item cuyo href es el prefijo más largo de la ruta actual, así
 // /admin/pedidos/nuevo marca "Tomar pedido" y no "Pedidos".
-function hrefActivo(pathname: string): string | undefined {
-  return items
+function hrefActivo(pathname: string, lista: Item[]): string | undefined {
+  return lista
     .filter((it) =>
       it.href === '/admin'
         ? pathname === '/admin'
@@ -93,7 +105,9 @@ export function RailAdmin({
   rol?: string | null;
 }) {
   const pathname = usePathname();
-  const activo = hrefActivo(pathname);
+  const esAdmin = rol === 'admin';
+  const visibles = esAdmin ? [...items, itemUsuarios] : items;
+  const activo = hrefActivo(pathname, visibles);
   const inicial = (nombre ?? 'A').trim().charAt(0).toUpperCase();
 
   return (
@@ -125,6 +139,23 @@ export function RailAdmin({
             </Link>
           );
         })}
+
+        {esAdmin && (
+          <>
+            <div className="my-2 border-t border-white/10" />
+            <Link
+              href={itemUsuarios.href}
+              aria-current={itemUsuarios.href === activo ? 'page' : undefined}
+              className={`flex h-12 items-center gap-3 rounded-xl px-4 ${
+                itemUsuarios.href === activo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
+              }`}
+            >
+              {itemUsuarios.icon}
+              <span className="flex-1">{itemUsuarios.label}</span>
+              <span className="text-[10px] font-bold uppercase tracking-wide opacity-60">Admin</span>
+            </Link>
+          </>
+        )}
       </nav>
 
       <div className="border-t border-white/10 p-3">
