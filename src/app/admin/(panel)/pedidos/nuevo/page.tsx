@@ -1,13 +1,22 @@
 import type { Metadata } from 'next';
+import { auth } from '@/auth';
 import { TomarPedido } from './_components/tomar-pedido';
 import { PRODUCTOS_MUESTRA, RUBROS_MUESTRA } from '../../productos/_datos-muestra';
 import { ZONAS_MUESTRA } from '../_datos-muestra';
 
 export const metadata: Metadata = { title: 'Tomar pedido · Verde Oliva' };
 
-export default function NuevoPedidoPage() {
+export default async function NuevoPedidoPage() {
+  // El ajuste manual (descuento/recargo) es solo admin (VO-24).
+  const session = await auth();
+  const esAdmin = session?.user?.rol === 'admin';
   // ⚠️ Datos de muestra — productos y zonas reales llegan con VO-1.
   return (
-    <TomarPedido productos={PRODUCTOS_MUESTRA} rubros={RUBROS_MUESTRA} zonas={ZONAS_MUESTRA} />
+    <TomarPedido
+      productos={PRODUCTOS_MUESTRA}
+      rubros={RUBROS_MUESTRA}
+      zonas={ZONAS_MUESTRA}
+      esAdmin={esAdmin}
+    />
   );
 }

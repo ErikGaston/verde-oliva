@@ -3,6 +3,8 @@
 import { useActionState, useMemo, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
 import { totalPedido } from '@/lib/pedidos/calculo';
+import { calcularVuelto, pagoSuficiente } from '@/lib/pedidos/vuelto';
+import type { FormaPago } from '@/lib/validaciones/pedido';
 import { cerrarPedido, editarPedido, type ResultadoPedido } from '../acciones';
 import type { ProductoMuestra } from '../../../productos/_datos-muestra';
 import type { ZonaMuestra } from '../../_datos-muestra';
@@ -10,6 +12,19 @@ import type { ZonaMuestra } from '../../_datos-muestra';
 const INICIAL: ResultadoPedido = { estado: 'inicial' };
 const TODOS = 'Todos';
 type Origen = 'mostrador' | 'telefono' | 'whatsapp';
+type AjusteTipo = 'descuento' | 'recargo';
+
+const FORMAS_PAGO: { valor: FormaPago; label: string }[] = [
+  { valor: 'efectivo', label: 'Efectivo' },
+  { valor: 'transferencia', label: 'Transferencia' },
+  { valor: 'tarjeta', label: 'Tarjeta' },
+];
+
+// El operador escribe el monto en pesos; lo guardamos en centavos.
+function pesosACentavos(texto: string): number {
+  const soloDigitos = texto.replace(/\D/g, '');
+  return soloDigitos === '' ? 0 : Number(soloDigitos) * 100;
+}
 
 export type ItemCarrito = { id: number; nombre: string; precioCentavos: number; cantidad: number };
 
@@ -23,6 +38,11 @@ export type PedidoInicial = {
   clienteTelefono: string;
   direccion: string;
   notas: string;
+  // Pago (VO-24). pagaCon y ajusteMonto van en pesos (texto), como los escribe el operador.
+  formaPago: FormaPago;
+  pagaCon: string;
+  ajusteTipo: AjusteTipo;
+  ajusteMonto: string;
 };
 
 const ORIGENES: { valor: Origen; label: string }[] = [
@@ -38,6 +58,7 @@ export function TomarPedido({
   modo = 'nuevo',
   pedidoId,
   inicial,
+  esAdmin = false,
 }: {
   productos: ProductoMuestra[];
   rubros: readonly string[];
@@ -45,6 +66,7 @@ export function TomarPedido({
   modo?: 'nuevo' | 'editar';
   pedidoId?: number;
   inicial?: PedidoInicial;
+  esAdmin?: boolean;
 }) {
   const esEditar = modo === 'editar';
   const [busqueda, setBusqueda] = useState('');
@@ -53,6 +75,10 @@ export function TomarPedido({
   const [origen, setOrigen] = useState<Origen>(inicial?.origen ?? 'mostrador');
   const [entregaDomicilio, setEntregaDomicilio] = useState(inicial?.entregaDomicilio ?? false);
   const [zonaId, setZonaId] = useState<number | ''>(inicial?.zonaId ?? '');
+  const [formaPago, setFormaPago] = useState<FormaPago>(inicial?.formaPago ?? 'efectivo');
+  const [pagaCon, setPagaCon] = useState(inicial?.pagaCon ?? '');
+  const [ajusteTipo, setAjusteTipo] = useState<AjusteTipo>(inicial?.ajusteTipo ?? 'descuento');
+  const [ajusteMonto, setAjusteMonto] = useState(inicial?.ajusteMonto ?? '');
   const [cerrado, accion, cerrando] = useActionState(esEditar ? editarPedido : cerrarPedido, INICIAL);
 
   const disponibles = useMemo(() => productos.filter((p) => p.disponible), [productos]);
@@ -69,7 +95,18 @@ export function TomarPedido({
   const costoEnvio = entregaDomicilio && zona ? zona.costoEnvioCentavos : 0;
   const lineasCalc = items.map((i) => ({ cantidad: i.cantidad, precioUnitarioCentavos: i.precioCentavos }));
   const subtotal = totalPedido(lineasCalc, 0);
-  const total = subtotal + costoEnvio;
+
+  // Ajuste (VO-24): solo el admin lo aplica; para el operador queda en cero.
+  const ajusteCentavos = esAdmin ? pesosACentavos(ajusteMonto) : 0;
+  const descuentoCentavos = ajusteTipo === 'descuento' ? ajusteCentavos : 0;
+  const recargoCentavos = ajusteTipo === 'recargo' ? ajusteCentavos : 0;
+  const total = totalPedido(lineasCalc, costoEnvio, { descuentoCentavos, recargoCentavos });
+
+  // Vuelto (VO-24): solo en efectivo y cuando el operador cargó "paga con".
+  const pagaConCentavos = pesosACentavos(pagaCon);
+  const pagaConCargado = formaPago === 'efectivo' && pagaCon.trim() !== '';
+  const alcanza = pagoSuficiente(total, pagaConCentavos);
+  const vuelto = calcularVuelto(total, pagaConCentavos);
 
   const cantidadDe = (id: number) => items.find((i) => i.id === id)?.cantidad ?? 0;
 
@@ -267,9 +304,85 @@ export function TomarPedido({
             <input name="notas" defaultValue={inicial?.notas} placeholder="Nota (opcional) — ej. sin aceitunas" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
           </div>
 
+          {/* PAGO (VO-24): forma de pago + vuelto (efectivo) + ajuste (solo admin) */}
+          <div className="space-y-2 rounded-xl border border-line bg-cream p-3">
+            <span className="text-[11px] font-bold uppercase tracking-wide text-muted">Pago</span>
+            <div className="grid grid-cols-3 gap-1 rounded-xl border border-line bg-surface p-1 text-[12.5px] font-semibold">
+              {FORMAS_PAGO.map((f) => (
+                <button
+                  key={f.valor}
+                  type="button"
+                  onClick={() => setFormaPago(f.valor)}
+                  className={`rounded-lg py-1.5 ${formaPago === f.valor ? 'bg-olive-700 text-cream' : 'text-muted'}`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            {formaPago === 'efectivo' && (
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="shrink-0 text-[13px] text-muted">Paga con</span>
+                  <input
+                    value={pagaCon}
+                    onChange={(e) => setPagaCon(e.target.value)}
+                    inputMode="numeric"
+                    placeholder="$"
+                    className={`h-9 flex-1 rounded-lg border bg-surface px-3 text-[14px] outline-none focus:border-olive-400 ${
+                      pagaConCargado && !alcanza ? 'border-terra' : 'border-line'
+                    }`}
+                  />
+                </div>
+                {pagaConCargado && alcanza && (
+                  <div className="flex justify-between px-1 text-[14px]">
+                    <span className="text-muted">Vuelto</span>
+                    <span className="font-bold text-olive-700">{precioCorto(vuelto)}</span>
+                  </div>
+                )}
+                {pagaConCargado && !alcanza && (
+                  <p role="alert" className="px-1 text-[12.5px] text-terra">
+                    No alcanza para cubrir {precioCorto(total)}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {esAdmin && (
+              <div className="space-y-1.5 border-t border-dashed border-line pt-2">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-muted">Ajuste manual</span>
+                <div className="flex items-center gap-2">
+                  <div className="relative">
+                    <select
+                      value={ajusteTipo}
+                      onChange={(e) => setAjusteTipo(e.target.value as AjusteTipo)}
+                      className="h-9 appearance-none rounded-lg border border-line bg-surface pl-3 pr-7 text-[13px] outline-none focus:border-olive-400"
+                    >
+                      <option value="descuento">Descuento</option>
+                      <option value="recargo">Recargo</option>
+                    </select>
+                    <svg className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </div>
+                  <input
+                    value={ajusteMonto}
+                    onChange={(e) => setAjusteMonto(e.target.value)}
+                    inputMode="numeric"
+                    placeholder="$"
+                    className="h-9 w-24 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none focus:border-olive-400"
+                  />
+                  <span className="text-[12.5px] text-muted">al total</span>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="space-y-1 pt-1 text-[14px]">
             <div className="flex justify-between text-muted"><span>Subtotal</span><span>{precioCorto(subtotal)}</span></div>
             {entregaDomicilio && <div className="flex justify-between text-muted"><span>Envío</span><span>{precioCorto(costoEnvio)}</span></div>}
+            {descuentoCentavos > 0 && <div className="flex justify-between text-terra"><span>Descuento</span><span>− {precioCorto(descuentoCentavos)}</span></div>}
+            {recargoCentavos > 0 && <div className="flex justify-between text-muted"><span>Recargo</span><span>+ {precioCorto(recargoCentavos)}</span></div>}
             <div className="flex justify-between pt-1 text-[20px] font-extrabold text-ink"><span>Total</span><span>{precioCorto(total)}</span></div>
           </div>
 
@@ -290,10 +403,14 @@ export function TomarPedido({
           <input type="hidden" name="entregaDomicilio" value={entregaDomicilio ? '1' : ''} readOnly />
           <input type="hidden" name="zonaEnvioId" value={zonaId === '' ? '' : String(zonaId)} readOnly />
           <input type="hidden" name="costoEnvioCentavos" value={String(costoEnvio)} readOnly />
+          <input type="hidden" name="formaPago" value={formaPago} readOnly />
+          <input type="hidden" name="pagaConCentavos" value={pagaConCargado ? String(pagaConCentavos) : ''} readOnly />
+          <input type="hidden" name="descuentoCentavos" value={String(descuentoCentavos)} readOnly />
+          <input type="hidden" name="recargoCentavos" value={String(recargoCentavos)} readOnly />
 
           <button
             type="submit"
-            disabled={cerrando || items.length === 0}
+            disabled={cerrando || items.length === 0 || (pagaConCargado && !alcanza)}
             className="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-olive-600 text-[16px] font-bold text-cream active:scale-[.99] disabled:opacity-50"
           >
             {esEditar ? (

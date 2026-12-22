@@ -2,13 +2,14 @@ import Link from 'next/link';
 import { precioCorto } from '@/lib/dinero';
 import { formatearFechaHoraCordoba } from '@/lib/fechas';
 import { type EstadoPedido, puedeEditar } from '@/lib/pedidos/estado';
+import { calcularVuelto } from '@/lib/pedidos/vuelto';
 import {
   envioPedido,
   type PedidoMuestra,
   subtotalPedido,
   zonaMuestraPorId,
 } from '../_datos-muestra';
-import { ESTADO_BADGE, ESTADO_LABEL_LARGO, ORIGEN_LABEL } from '../_presentacion';
+import { ESTADO_BADGE, ESTADO_LABEL_LARGO, FORMA_PAGO_LABEL, ORIGEN_LABEL } from '../_presentacion';
 import { AccionesPedido } from './acciones-pedido';
 
 const PASOS: { estado: EstadoPedido; label: string }[] = [
@@ -22,6 +23,10 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
   const envio = envioPedido(pedido);
   const zona = zonaMuestraPorId(pedido.zonaEnvioId);
   const pasoActual = PASOS.findIndex((p) => p.estado === pedido.estado);
+  const vuelto =
+    pedido.formaPago === 'efectivo' && pedido.pagaConCentavos
+      ? calcularVuelto(pedido.totalCentavos, pedido.pagaConCentavos)
+      : 0;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -101,10 +106,42 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
                 <span>{precioCorto(envio)}</span>
               </div>
             ) : null}
+            {pedido.descuentoCentavos > 0 ? (
+              <div className="flex justify-between text-terra">
+                <span>Descuento</span>
+                <span>− {precioCorto(pedido.descuentoCentavos)}</span>
+              </div>
+            ) : null}
+            {pedido.recargoCentavos > 0 ? (
+              <div className="flex justify-between text-muted">
+                <span>Recargo</span>
+                <span>+ {precioCorto(pedido.recargoCentavos)}</span>
+              </div>
+            ) : null}
             <div className="flex items-center justify-between border-t border-line pt-2">
               <span className="font-display text-[16px] font-bold">Total</span>
               <span className="font-display text-[22px] font-extrabold">{precioCorto(pedido.totalCentavos)}</span>
             </div>
+          </div>
+
+          {/* Pago (VO-24): forma de pago y, si es efectivo con "paga con", el vuelto. */}
+          <div className="mt-3 space-y-1 border-t border-line pt-3 text-[13.5px] text-muted">
+            <div className="flex justify-between">
+              <span>Forma de pago</span>
+              <span className="font-semibold text-ink">{FORMA_PAGO_LABEL[pedido.formaPago]}</span>
+            </div>
+            {pedido.formaPago === 'efectivo' && pedido.pagaConCentavos ? (
+              <>
+                <div className="flex justify-between">
+                  <span>Paga con</span>
+                  <span>{precioCorto(pedido.pagaConCentavos)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Vuelto</span>
+                  <span className="font-semibold text-olive-700">{precioCorto(vuelto)}</span>
+                </div>
+              </>
+            ) : null}
           </div>
         </section>
 

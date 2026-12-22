@@ -31,3 +31,11 @@ export const ORIGEN_LABEL: Record<OrigenPedido, string> = {
   telefono: 'Teléfono',
   whatsapp: 'WhatsApp',
 };
+
+type FormaPagoPedido = typeof pedidos.$inferSelect['formaPago'];
+
+export const FORMA_PAGO_LABEL: Record<FormaPagoPedido, string> = {
+  efectivo: 'Efectivo',
+  transferencia: 'Transferencia',
+  tarjeta: 'Tarjeta',
+};

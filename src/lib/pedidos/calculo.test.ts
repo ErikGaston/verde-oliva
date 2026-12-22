@@ -26,3 +26,39 @@ test('totalPedido suma el costo de envío', () => {
 test('totalPedido de un pedido vacío es cero', () => {
   assert.equal(totalPedido([]), 0);
 });
+
+test('totalPedido resta el descuento', () => {
+  assert.equal(
+    totalPedido([{ cantidad: 1, precioUnitarioCentavos: 10000 }], 0, {
+      descuentoCentavos: 2000,
+    }),
+    8000,
+  );
+});
+
+test('totalPedido suma el recargo', () => {
+  assert.equal(
+    totalPedido([{ cantidad: 1, precioUnitarioCentavos: 10000 }], 0, {
+      recargoCentavos: 1500,
+    }),
+    11500,
+  );
+});
+
+test('totalPedido aplica envío y descuento juntos', () => {
+  assert.equal(
+    totalPedido([{ cantidad: 1, precioUnitarioCentavos: 10000 }], 1200, {
+      descuentoCentavos: 2000,
+    }),
+    9200,
+  );
+});
+
+test('totalPedido nunca es negativo (descuento mayor que todo)', () => {
+  assert.equal(
+    totalPedido([{ cantidad: 1, precioUnitarioCentavos: 1000 }], 0, {
+      descuentoCentavos: 5000,
+    }),
+    0,
+  );
+});

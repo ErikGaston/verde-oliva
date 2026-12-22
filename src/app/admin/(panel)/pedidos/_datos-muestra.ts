@@ -35,6 +35,10 @@ export type PedidoMuestra = Pick<
   | 'entregaDomicilio'
   | 'direccion'
   | 'zonaEnvioId'
+  | 'formaPago'
+  | 'pagaConCentavos'
+  | 'descuentoCentavos'
+  | 'recargoCentavos'
   | 'totalCentavos'
   | 'notas'
   | 'creadoEn'
@@ -59,6 +63,10 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     zonaEnvioId: 2,
     totalCentavos: 2_470_000,
     notas: 'Una pizza sin aceitunas.',
+    formaPago: 'efectivo',
+    pagaConCentavos: 3_000_000,
+    descuentoCentavos: 0,
+    recargoCentavos: 0,
     creadoEn: hoyA('21:04'),
     detalles: [
       { nombreProducto: 'Lomo a caballo', cantidad: 2, precioUnitarioCentavos: 730_000, subtotalCentavos: 1_460_000 },
@@ -76,6 +84,10 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     zonaEnvioId: null,
     totalCentavos: 980_000,
     notas: null,
+    formaPago: 'efectivo',
+    pagaConCentavos: 1_000_000,
+    descuentoCentavos: 0,
+    recargoCentavos: 0,
     creadoEn: hoyA('20:58'),
     detalles: [
       { nombreProducto: 'Hamburguesa doble', cantidad: 1, precioUnitarioCentavos: 690_000, subtotalCentavos: 690_000 },
@@ -91,8 +103,12 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     entregaDomicilio: true,
     direccion: 'Bv. Los Granados 1180',
     zonaEnvioId: 1,
-    totalCentavos: 1_560_000,
+    totalCentavos: 1_460_000,
     notas: null,
+    formaPago: 'transferencia',
+    pagaConCentavos: null,
+    descuentoCentavos: 100_000,
+    recargoCentavos: 0,
     creadoEn: hoyA('20:49'),
     detalles: [
       { nombreProducto: 'Pizza napolitana', cantidad: 1, precioUnitarioCentavos: 800_000, subtotalCentavos: 800_000 },
@@ -110,6 +126,10 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     zonaEnvioId: null,
     totalCentavos: 620_000,
     notas: null,
+    formaPago: 'tarjeta',
+    pagaConCentavos: null,
+    descuentoCentavos: 0,
+    recargoCentavos: 0,
     creadoEn: hoyA('20:40'),
     detalles: [
       { nombreProducto: 'Empanada de carne', cantidad: 4, precioUnitarioCentavos: 155_000, subtotalCentavos: 620_000 },
@@ -126,6 +146,10 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     zonaEnvioId: 2,
     totalCentavos: 1_700_000,
     notas: null,
+    formaPago: 'transferencia',
+    pagaConCentavos: null,
+    descuentoCentavos: 0,
+    recargoCentavos: 0,
     creadoEn: hoyA('20:31'),
     detalles: [
       { nombreProducto: 'Muzzarella grande', cantidad: 1, precioUnitarioCentavos: 890_000, subtotalCentavos: 890_000 },
@@ -143,6 +167,10 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     zonaEnvioId: null,
     totalCentavos: 1_110_000,
     notas: null,
+    formaPago: 'efectivo',
+    pagaConCentavos: null,
+    descuentoCentavos: 0,
+    recargoCentavos: 0,
     creadoEn: hoyA('20:22'),
     detalles: [
       { nombreProducto: 'Muzzarella grande', cantidad: 1, precioUnitarioCentavos: 890_000, subtotalCentavos: 890_000 },
@@ -160,9 +188,12 @@ export function subtotalPedido(p: PedidoMuestra): number {
   return p.detalles.reduce((acc, d) => acc + d.subtotalCentavos, 0);
 }
 
-/** Costo de envío = total − subtotal (lo que la zona sumó al pedido). */
+/**
+ * Costo de envío del pedido. El total ya incluye el ajuste (VO-24), así que se
+ * despeja: envío = total − subtotal + descuento − recargo.
+ */
 export function envioPedido(p: PedidoMuestra): number {
-  return p.totalCentavos - subtotalPedido(p);
+  return p.totalCentavos - subtotalPedido(p) + p.descuentoCentavos - p.recargoCentavos;
 }
 
 /** Solo la hora "HH:mm" en zona Córdoba, reutilizando el formateador central. */

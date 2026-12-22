@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VO-24 · Pago + vuelto + ajuste — prototipo</title>
+<style>
+  :root{
+    --olive-50:#f4f6ee;--olive-100:#e7edda;--olive-200:#cfdbb6;--olive-300:#aec088;
+    --olive-500:#6f8a43;--olive-600:#566d33;--olive-700:#43552a;--olive-900:#2f3a22;
+    --cream:#faf7f0;--surface:#fff;--ink:#26231d;--muted:#6f6a60;--line:#eae3d6;
+    --terra:#c2541f;--amber:#b45309;--canvas:#f1ece1;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--canvas);color:var(--ink);
+    font-family:'Space Grotesk',system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:28px}
+  h1{font-size:19px;margin:0 0 4px}
+  .sub{color:var(--muted);font-size:13px;margin:0 0 22px;max-width:760px;line-height:1.5}
+  .row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .col{flex:1;min-width:360px}
+  .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+    color:var(--olive-700);background:var(--olive-100);padding:3px 9px;border-radius:99px;margin-bottom:10px}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;
+    box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .phead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+  .phead b{font-size:16px}
+  .num{color:var(--muted);font-size:13px}
+  .lineitem{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .lineitem .q{color:var(--muted);font-size:12px}
+  /* bloque pago */
+  .pago{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--cream)}
+  .pago .lbl{font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .seg{display:flex;gap:6px;margin-bottom:12px}
+  .seg button{flex:1;padding:11px 6px;border-radius:9px;border:1px solid var(--line);background:var(--surface);
+    font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer}
+  .seg button.on{background:var(--olive-700);border-color:var(--olive-700);color:#fff}
+  .field{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .field label{font-size:13px;color:var(--muted);min-width:78px}
+  .field input{flex:1;padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;background:var(--surface)}
+  .vuelto{display:flex;justify-content:space-between;font-size:14px;padding:6px 2px}
+  .vuelto b{color:var(--olive-700)}
+  .warn{color:var(--terra);font-size:12.5px;padding:2px;display:flex;gap:6px;align-items:center}
+  .adminbox{margin-top:4px;padding-top:10px;border-top:1px dashed var(--line)}
+  .adminbox .lbl span{color:var(--amber);font-weight:700;font-size:10px;background:#fbeee0;padding:2px 6px;border-radius:99px;margin-left:6px}
+  .adj{display:flex;gap:6px;align-items:center}
+  .adj select,.adj input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px;background:var(--surface)}
+  .adj input{width:92px}
+  .totales{margin-top:14px;font-size:14px}
+  .totales .t{display:flex;justify-content:space-between;padding:3px 0;color:var(--muted)}
+  .totales .t.desc{color:var(--terra)}
+  .totales .grand{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;padding-top:8px;border-top:1px solid var(--line)}
+  .totales .grand b{font-size:22px;color:var(--ink)}
+  .cta{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:var(--olive-700);color:#fff;
+    font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+  .cta[disabled]{background:#c9ccc0;cursor:not-allowed}
+  .note{font-size:12.5px;color:var(--muted);margin-top:10px;line-height:1.5}
+  .pill{display:inline-block;background:var(--olive-100);color:var(--olive-700);font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px}
+</style>
+</head>
+<body>
+  <h1>VO-24 — Forma de pago + vuelto + ajuste manual</h1>
+  <p class="sub">Prototipo del <b>panel derecho</b> de tomar/editar pedido (A3). El bloque nuevo es
+  <b>"Pago"</b>, arriba de los totales. A la izquierda la vista del <b>operador</b> (efectivo, con
+  vuelto); a la derecha la del <b>admin</b> (que además puede aplicar un ajuste). El total refleja el
+  ajuste. No es la pantalla completa: la grilla de productos de la izquierda no cambia.</p>
+
+  <div class="row">
+    <!-- OPERADOR -->
+    <div class="col">
+      <span class="tag">Vista operador · efectivo</span>
+      <div class="panel">
+        <div class="phead"><b>Pedido actual</b><span class="num">#1042</span></div>
+        <div class="lineitem"><span>2× Lomo a caballo <span class="q">$7.300 c/u</span></span><span>$14.600</span></div>
+        <div class="lineitem"><span>1× Muzzarella grande <span class="q">$8.900 c/u</span></span><span>$8.900</span></div>
+
+        <div class="pago">
+          <div class="lbl">Pago</div>
+          <div class="seg">
+            <button class="on">Efectivo</button>
+            <button>Transferencia</button>
+            <button>Tarjeta</button>
+          </div>
+          <div class="field"><label>Paga con</label><input value="$30.000"></div>
+          <div class="vuelto"><span>Vuelto</span><b>$5.300</b></div>
+        </div>
+
+        <div class="totales">
+          <div class="t"><span>Subtotal</span><span>$23.500</span></div>
+          <div class="t"><span>Envío · Mi Valle Golf</span><span>$1.200</span></div>
+          <div class="grand"><span>Total</span><b>$24.700</b></div>
+        </div>
+        <button class="cta">✓ Guardar cambios</button>
+        <p class="note">El operador elige forma de pago y, si es efectivo, carga "paga con" → ve el
+        vuelto en vivo. <b>No</b> ve el ajuste de descuento/recargo.</p>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div class="col">
+      <span class="tag">Vista admin · con ajuste</span>
+      <div class="panel">
+        <div class="phead"><b>Pedido actual</b><span class="num">#1042</span></div>
+        <div class="lineitem"><span>2× Lomo a caballo <span class="q">$7.300 c/u</span></span><span>$14.600</span></div>
+        <div class="lineitem"><span>1× Muzzarella grande <span class="q">$8.900 c/u</span></span><span>$8.900</span></div>
+
+        <div class="pago">
+          <div class="lbl">Pago</div>
+          <div class="seg">
+            <button>Efectivo</button>
+            <button class="on">Transferencia</button>
+            <button>Tarjeta</button>
+          </div>
+          <div class="adminbox">
+            <div class="lbl">Ajuste manual <span>solo admin</span></div>
+            <div class="adj">
+              <select><option>Descuento</option><option>Recargo</option></select>
+              <input value="$2.000">
+              <span style="font-size:12.5px;color:var(--muted)">al total</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="totales">
+          <div class="t"><span>Subtotal</span><span>$23.500</span></div>
+          <div class="t"><span>Envío · Mi Valle Golf</span><span>$1.200</span></div>
+          <div class="t desc"><span>Descuento</span><span>− $2.000</span></div>
+          <div class="grand"><span>Total</span><b>$22.700</b></div>
+        </div>
+        <button class="cta">✓ Guardar cambios</button>
+        <p class="note">El admin ve lo mismo + el bloque <span class="pill">Ajuste manual</span>:
+        descuento o recargo en monto, que modifica el total. Transferencia/Tarjeta ocultan "paga con".</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:26px">
+    <div class="col" style="min-width:420px">
+      <span class="tag">Estado de borde · pago insuficiente</span>
+      <div class="panel" style="max-width:360px">
+        <div class="pago">
+          <div class="lbl">Pago</div>
+          <div class="seg"><button class="on">Efectivo</button><button>Transferencia</button><button>Tarjeta</button></div>
+          <div class="field"><label>Paga con</label><input value="$20.000" style="border-color:var(--terra)"></div>
+          <div class="warn">⚠ No alcanza para cubrir $24.700</div>
+        </div>
+        <button class="cta" disabled>✓ Guardar cambios</button>
+        <p class="note">Si "paga con" es menor al total, se avisa y se bloquea el guardado (regla
+        <code>pagoSuficiente</code>, ya implementada en <code>vuelto.ts</code>).</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

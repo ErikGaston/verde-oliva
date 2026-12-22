@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { auth } from '@/auth';
 import { puedeEditar } from '@/lib/pedidos/estado';
 import { PRODUCTOS_MUESTRA, RUBROS_MUESTRA } from '../../../productos/_datos-muestra';
 import { pedidoMuestraPorId, ZONAS_MUESTRA } from '../../_datos-muestra';
@@ -22,6 +23,8 @@ export default async function EditarPedidoPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const session = await auth();
+  const esAdmin = session?.user?.rol === 'admin';
   const pedido = pedidoMuestraPorId(Number(id));
   if (!pedido) notFound();
 
@@ -62,6 +65,16 @@ export default async function EditarPedidoPage({
     clienteTelefono: pedido.clienteTelefono ?? '',
     direccion: pedido.direccion ?? '',
     notas: pedido.notas ?? '',
+    // Pago (VO-24): los montos guardados en centavos vuelven a pesos (texto).
+    formaPago: pedido.formaPago,
+    pagaCon: pedido.pagaConCentavos ? String(pedido.pagaConCentavos / 100) : '',
+    ajusteTipo: pedido.recargoCentavos > 0 ? 'recargo' : 'descuento',
+    ajusteMonto:
+      pedido.descuentoCentavos > 0
+        ? String(pedido.descuentoCentavos / 100)
+        : pedido.recargoCentavos > 0
+          ? String(pedido.recargoCentavos / 100)
+          : '',
   };
 
   return (
@@ -72,6 +85,7 @@ export default async function EditarPedidoPage({
       modo="editar"
       pedidoId={pedido.id}
       inicial={inicial}
+      esAdmin={esAdmin}
     />
   );
 }

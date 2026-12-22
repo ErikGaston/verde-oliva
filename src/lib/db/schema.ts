@@ -29,6 +29,14 @@ export const origenPedido = pgEnum('origen_pedido', [
   'telefono',
 ]);
 
+// Forma de pago del pedido (VO-24). `transferencia`/`tarjeta` se cobran al
+// recibir o en el mostrador; `efectivo` admite "paga con" para el vuelto.
+export const formaPagoPedido = pgEnum('forma_pago_pedido', [
+  'efectivo',
+  'transferencia',
+  'tarjeta',
+]);
+
 export const rolUsuario = pgEnum('rol_usuario', ['admin', 'operador']);
 
 export const productos = pgTable('productos', {
@@ -59,6 +67,12 @@ export const pedidos = pgTable('pedidos', {
   entregaDomicilio: boolean('entrega_domicilio').notNull().default(false),
   direccion: text('direccion'),
   zonaEnvioId: integer('zona_envio_id').references(() => zonasEnvio.id),
+  // Pago (VO-24). `paga_con` solo se carga en efectivo (para el vuelto); el
+  // ajuste (descuento/recargo) lo aplica solo el admin. Montos en centavos.
+  formaPago: formaPagoPedido('forma_pago').notNull().default('efectivo'),
+  pagaConCentavos: integer('paga_con_centavos'),
+  descuentoCentavos: integer('descuento_centavos').notNull().default(0),
+  recargoCentavos: integer('recargo_centavos').notNull().default(0),
   totalCentavos: integer('total_centavos').notNull().default(0),
   notas: text('notas'),
   creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),

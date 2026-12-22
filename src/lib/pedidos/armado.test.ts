@@ -31,3 +31,18 @@ test('conserva el nombre como snapshot de cada línea', () => {
     ['Lomo completo', 'Coca 500'],
   );
 });
+
+test('aplica el descuento al total y lo refleja en el armado', () => {
+  const p = armarPedido(lineas, 120000, { descuentoCentavos: 100000 });
+  assert.equal(p.subtotalCentavos, 1510000);
+  assert.equal(p.costoEnvioCentavos, 120000);
+  assert.equal(p.descuentoCentavos, 100000);
+  assert.equal(p.recargoCentavos, 0);
+  assert.equal(p.totalCentavos, 1530000);
+});
+
+test('sin ajuste, descuento y recargo quedan en cero', () => {
+  const p = armarPedido(lineas);
+  assert.equal(p.descuentoCentavos, 0);
+  assert.equal(p.recargoCentavos, 0);
+});

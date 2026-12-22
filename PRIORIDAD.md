@@ -82,6 +82,12 @@ avisá y corregilo, no improvises.
     Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0) y **verificado en Chrome**. Sesión [5b6865]. **No
     está terminado**: persistir e imprimir (VO-1 + VO-11). Reutiliza `src/lib/pedidos/estado.ts` y
     la pantalla `TomarPedido` (VO-8).
+  - **VO-24** — pago en el pedido: forma de pago (efectivo/transferencia/tarjeta), **vuelto** en
+    efectivo y **ajuste manual (descuento/recargo) solo admin** (oculto al operador y forzado a 0 en
+    el servidor). Dominio aditivo (`calculo`/`armado`/`validaciones` + tests), enum + 4 columnas en el
+    schema con **migración borrador** (`drizzle/0001`, no aplicada). `tsc`/`lint`/`build` ✓ (0/0, 21
+    tests) y **verificado en Chrome**. Sesión [5b6865]. **No está terminado**: persistir e imprimir el
+    pago (VO-1 + VO-11). Primer ticket de la ampliación Fase 1.b; pasó por `/feature` con Gate 1.
   - **VO-22** — configuración del local: pantalla admin `/admin/configuracion` (form de fila única:
     nombre, WhatsApp destino, dirección, mínimo de pedido solo-envío, toggle "cerrado hoy"). Sin
     mockup, diseñada con los patrones admin. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 73 tests.
@@ -140,7 +146,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | ⬜ |
 | **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñado sin mockup) | 🟡 [8d8703] UI+build ✓ (0/0), 73 tests; stub pend. VO-1, link del rail pend. [5b6865] · [feat](docs/features/010-configuracion-local/00-encuadre.md) |
 | **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | 🟡 [8d8703] dominio+banner, build ✓ (0/0), 80 tests, **verificado en Chrome**; edición admin de 7 días = follow-up · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
-| **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | ⬜ |
+| **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 21 tests), verificado en Chrome; migración borrador; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/013-pedido-pago/00-encuadre.md) |
 | **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | ⬜ |
 | **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | ⬜ |
 | **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | ⬜ |
