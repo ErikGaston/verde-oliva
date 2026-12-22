@@ -18,8 +18,10 @@ slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin
 | [006](006-usuarios-admin/00-plan.md) | Usuarios / staff del admin | VO-13 | 🛠️ desarrollado (tsc/lint/build OK) · diseño por mockup aprobado · persistencia en stub pend. VO-1 |
 | [007](007-reportes/00-encuadre.md) | Reportes de ventas | VO-12 | 🛠️ desarrollado (tsc/lint/build OK 0/0) · datos reales pend. VO-1/VO-9 |
 | [008](008-tomar-pedido/00-plan.md) | Tomar pedido (admin) | VO-8 | 🛠️ desarrollado (tsc/lint/build OK) · **verificado en Chrome** · persistencia+impresión pend. VO-1/VO-11 |
-| [009](009-pedidos-lista/00-plan.md) | Pedidos: lista + detalle | VO-9 | 🛠️ desarrollado (tsc/lint/build OK) · **verificado en Chrome** · cambiar estado/editar/imprimir pend. VO-10/VO-11 · datos reales pend. VO-1 |
+| [009](009-pedidos-lista/00-plan.md) | Pedidos: lista + detalle | VO-9 | 🛠️ desarrollado (tsc/lint/build OK) · **verificado en Chrome** · imprimir pend. VO-11 · datos reales pend. VO-1 |
 | [010](010-configuracion-local/00-encuadre.md) | Configuración del local | VO-22 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 73 tests) · sin mockup · stub pend. VO-1 · link del rail pend. |
+| [011](011-horarios-cerrado/00-encuadre.md) | Horarios + aviso "cerrado" público | VO-23 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 80 tests) · **verificado en Chrome** · sin mockup · edición admin 7 días = follow-up |
+| [012](012-pedidos-estado-edicion/00-plan.md) | Pedidos: cambiar estado + editar | VO-10 | 🛠️ desarrollado (tsc/lint/build OK 0/0) · **verificado en Chrome** · persistir+imprimir pend. VO-1/VO-11 |
 
 > Estados: 🔍 investigando/plan · ✅ aprobada (Gate 1) · 🛠️ en desarrollo · 🧪 lista para publicar · 🚀 publicada.
 

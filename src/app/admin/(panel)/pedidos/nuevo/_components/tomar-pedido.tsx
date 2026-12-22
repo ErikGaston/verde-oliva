@@ -3,7 +3,7 @@
 import { useActionState, useMemo, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
 import { totalPedido } from '@/lib/pedidos/calculo';
-import { cerrarPedido, type ResultadoPedido } from '../acciones';
+import { cerrarPedido, editarPedido, type ResultadoPedido } from '../acciones';
 import type { ProductoMuestra } from '../../../productos/_datos-muestra';
 import type { ZonaMuestra } from '../../_datos-muestra';
 
@@ -11,7 +11,19 @@ const INICIAL: ResultadoPedido = { estado: 'inicial' };
 const TODOS = 'Todos';
 type Origen = 'mostrador' | 'telefono' | 'whatsapp';
 
-type ItemCarrito = { id: number; nombre: string; precioCentavos: number; cantidad: number };
+export type ItemCarrito = { id: number; nombre: string; precioCentavos: number; cantidad: number };
+
+// Estado con el que se precarga la pantalla al EDITAR un pedido existente (VO-10).
+export type PedidoInicial = {
+  items: ItemCarrito[];
+  origen: Origen;
+  entregaDomicilio: boolean;
+  zonaId: number | '';
+  clienteNombre: string;
+  clienteTelefono: string;
+  direccion: string;
+  notas: string;
+};
 
 const ORIGENES: { valor: Origen; label: string }[] = [
   { valor: 'mostrador', label: 'Mostrador' },
@@ -23,18 +35,25 @@ export function TomarPedido({
   productos,
   rubros,
   zonas,
+  modo = 'nuevo',
+  pedidoId,
+  inicial,
 }: {
   productos: ProductoMuestra[];
   rubros: readonly string[];
   zonas: ZonaMuestra[];
+  modo?: 'nuevo' | 'editar';
+  pedidoId?: number;
+  inicial?: PedidoInicial;
 }) {
+  const esEditar = modo === 'editar';
   const [busqueda, setBusqueda] = useState('');
   const [rubroActivo, setRubroActivo] = useState<string>(TODOS);
-  const [items, setItems] = useState<ItemCarrito[]>([]);
-  const [origen, setOrigen] = useState<Origen>('mostrador');
-  const [entregaDomicilio, setEntregaDomicilio] = useState(false);
-  const [zonaId, setZonaId] = useState<number | ''>('');
-  const [cerrado, accion, cerrando] = useActionState(cerrarPedido, INICIAL);
+  const [items, setItems] = useState<ItemCarrito[]>(inicial?.items ?? []);
+  const [origen, setOrigen] = useState<Origen>(inicial?.origen ?? 'mostrador');
+  const [entregaDomicilio, setEntregaDomicilio] = useState(inicial?.entregaDomicilio ?? false);
+  const [zonaId, setZonaId] = useState<number | ''>(inicial?.zonaId ?? '');
+  const [cerrado, accion, cerrando] = useActionState(esEditar ? editarPedido : cerrarPedido, INICIAL);
 
   const disponibles = useMemo(() => productos.filter((p) => p.disponible), [productos]);
   const grilla = useMemo(() => {
@@ -85,7 +104,9 @@ export function TomarPedido({
       <section className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <header className="flex items-center justify-between px-6 pb-3 pt-5">
           <div>
-            <h1 className="font-display text-[24px] font-extrabold tracking-tight">Tomar pedido</h1>
+            <h1 className="font-display text-[24px] font-extrabold tracking-tight">
+              {esEditar ? 'Editar pedido' : 'Tomar pedido'}
+            </h1>
             <p className="text-[13px] text-muted">Tocá un rubro y después el producto.</p>
           </div>
           <div className="flex h-11 w-[300px] items-center gap-2 rounded-xl border border-line bg-surface px-3">
@@ -152,7 +173,7 @@ export function TomarPedido({
       <form action={accion} className="flex w-[360px] shrink-0 flex-col border-l border-line bg-surface">
         <div className="flex items-center justify-between border-b border-line px-5 pb-3 pt-5">
           <h2 className="font-display text-[18px] font-extrabold tracking-tight">Pedido actual</h2>
-          <span className="text-[12px] font-semibold text-muted">Nuevo</span>
+          <span className="text-[12px] font-semibold text-muted">{esEditar ? `#${pedidoId}` : 'Nuevo'}</span>
         </div>
 
         {/* origen */}
@@ -234,16 +255,16 @@ export function TomarPedido({
 
           <div className="space-y-2">
             <div className="grid grid-cols-2 gap-2">
-              <input name="clienteNombre" placeholder="Nombre" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
-              <input name="clienteTelefono" placeholder="Teléfono" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+              <input name="clienteNombre" defaultValue={inicial?.clienteNombre} placeholder="Nombre" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+              <input name="clienteTelefono" defaultValue={inicial?.clienteTelefono} placeholder="Teléfono" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
             </div>
             {entregaDomicilio && (
               <>
-                <input name="direccion" placeholder="Dirección (para el envío)" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+                <input name="direccion" defaultValue={inicial?.direccion} placeholder="Dirección (para el envío)" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
                 {errores.direccion && <p role="alert" className="text-[12.5px] text-terra">{errores.direccion}</p>}
               </>
             )}
-            <input name="notas" placeholder="Nota (opcional) — ej. sin aceitunas" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+            <input name="notas" defaultValue={inicial?.notas} placeholder="Nota (opcional) — ej. sin aceitunas" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
           </div>
 
           <div className="space-y-1 pt-1 text-[14px]">
@@ -263,6 +284,7 @@ export function TomarPedido({
           )}
 
           {/* datos que no son campos de texto van en hidden, sincronizados con el estado */}
+          {esEditar && <input type="hidden" name="pedidoId" value={pedidoId} readOnly />}
           <input type="hidden" name="lineas" value={lineasJson} readOnly />
           <input type="hidden" name="origen" value={origen} readOnly />
           <input type="hidden" name="entregaDomicilio" value={entregaDomicilio ? '1' : ''} readOnly />
@@ -274,11 +296,23 @@ export function TomarPedido({
             disabled={cerrando || items.length === 0}
             className="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-olive-600 text-[16px] font-bold text-cream active:scale-[.99] disabled:opacity-50"
           >
-            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <rect x="6" y="9" width="12" height="7" rx="1" />
-              <path d="M6 9V4h12v5M8 16v4h8v-4" />
-            </svg>
-            {cerrando ? 'Cerrando…' : 'Cerrar e imprimir'}
+            {esEditar ? (
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                <path d="M5 12l4 4L19 7" />
+              </svg>
+            ) : (
+              <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="6" y="9" width="12" height="7" rx="1" />
+                <path d="M6 9V4h12v5M8 16v4h8v-4" />
+              </svg>
+            )}
+            {esEditar
+              ? cerrando
+                ? 'Guardando…'
+                : 'Guardar cambios'
+              : cerrando
+                ? 'Cerrando…'
+                : 'Cerrar e imprimir'}
           </button>
         </div>
       </form>

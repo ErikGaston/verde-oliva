@@ -9,5 +9,5 @@ export const CONFIG_MUESTRA: ConfigLocalInput = {
   direccion: `${LOCAL.zona}, ${LOCAL.ciudad}`,
   whatsapp: LOCAL.whatsapp,
   minimoPedidoCentavos: 0,
-  cerradoHoy: !LOCAL.abierto,
+  cerradoHoy: LOCAL.cerradoHoy,
 };

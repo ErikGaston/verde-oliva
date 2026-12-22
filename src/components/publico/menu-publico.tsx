@@ -10,6 +10,8 @@ import {
 import { precioCorto } from "@/lib/dinero";
 import { construirLinkWhatsApp, type PedidoWhatsApp } from "@/lib/whatsapp";
 import type { ProductoMenu } from "@/lib/datos-muestra";
+import type { HorarioSemanal } from "@/lib/horarios";
+import { BannerCerrado, EstadoBadge } from "./estado-local";
 
 type TipoEntrega = "envio" | "retira";
 
@@ -18,7 +20,8 @@ interface LocalConfig {
   zona: string;
   whatsapp: string;
   costoEnvioCentavos: number;
-  abierto: boolean;
+  horarios: HorarioSemanal;
+  cerradoHoy: boolean;
 }
 
 interface Props {
@@ -135,15 +138,11 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
                 </div>
               </div>
             </div>
-            {local.abierto ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-olive-100 px-2.5 py-1 text-[12px] font-semibold text-olive-700">
-                <span className="h-2 w-2 rounded-full bg-olive-500" /> Abierto
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-line px-2.5 py-1 text-[12px] font-semibold text-muted">
-                <span className="h-2 w-2 rounded-full bg-muted" /> Cerrado
-              </span>
-            )}
+            <EstadoBadge
+              variant="menu"
+              horarios={local.horarios}
+              cerradoHoy={local.cerradoHoy}
+            />
           </div>
 
           <div className="px-4 pb-3">
@@ -201,6 +200,9 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
             ))}
           </nav>
         </header>
+
+        {/* Aviso de cerrado (no bloquea: se puede seguir pidiendo). */}
+        <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
 
         <main className="px-4 pb-40 pt-2">
           {grupos.length === 0 ? (

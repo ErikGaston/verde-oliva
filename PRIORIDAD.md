@@ -60,6 +60,12 @@ avisá y corregilo, no improvises.
     Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 67 tests. Sesión [8d8703]. **No está terminado**:
     datos reales pend. VO-1/VO-9; export en stub. Reutiliza `src/lib/reportes/ventas.ts` y `fechas.ts`
     (con `diaCordoba` nuevo).
+  - **VO-23** — horarios + aviso "cerrado" en la cara pública: dominio `src/lib/horarios.ts`
+    (`estadoDeAtencion` en zona Córdoba, maneja tramos que cruzan medianoche) + banner **no bloqueante**
+    en landing/menú + badge "Abierto/Cerrado" **calculado** (antes booleano fijo). Horarios como dato
+    estructurado en `config-local.ts`. `tsc`/`lint`/`build` ✓ (0/0), 80 tests. Sesión [8d8703]. **No
+    está terminado**: edición admin de los 7 días (follow-up), datos reales pend. VO-1. Banner + badge
+    **verificados en Chrome** (landing y menú, no bloquea). Reutiliza `fechas.ts`.
   - **VO-8** — tomar pedido (A3): grilla de productos + carrito con `-/+`, origen, envío/retira +
     zona, datos del cliente, totales en vivo; `cerrarPedido` **recalcula el total en el servidor**.
     Datos de muestra, `tsc`/`lint`/`build` ✓ y **verificado en Chrome** (ruta de prueba descartable).
@@ -68,9 +74,14 @@ avisá y corregilo, no improvises.
   - **VO-9** — pedidos: lista + detalle (A4/A5), **read-only**: tabla con búsqueda + filtros
     (estado, entrega, origen) y detalle con líneas, totales y stepper de estado. Datos de muestra,
     `tsc`/`lint`/`build` ✓ y **verificado en Chrome** (lista, filtros, detalle y rama cancelado).
-    Sesión [5b6865]. **No está terminado**: cambiar estado/editar/cancelar (VO-10), imprimir (VO-11)
-    y datos reales (VO-1) — en el detalle esos controles van deshabilitados. Reutiliza
+    Sesión [5b6865]. **No está terminado**: imprimir (VO-11) y datos reales (VO-1). Reutiliza
     `src/lib/pedidos/estado.ts`, `dinero.ts` y `fechas.ts`.
+  - **VO-10** — pedidos: ciclo de vida en el detalle (A5): avanzar estado (marcar listo/entregado,
+    valida la transición), cancelar (confirmación inline), eliminar (solo admin + pedidos finales) y
+    **editar** (ruta `/admin/pedidos/[id]/editar` que reusa la pantalla de tomar pedido precargada).
+    Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0) y **verificado en Chrome**. Sesión [5b6865]. **No
+    está terminado**: persistir e imprimir (VO-1 + VO-11). Reutiliza `src/lib/pedidos/estado.ts` y
+    la pantalla `TomarPedido` (VO-8).
   - **VO-22** — configuración del local: pantalla admin `/admin/configuracion` (form de fila única:
     nombre, WhatsApp destino, dirección, mínimo de pedido solo-envío, toggle "cerrado hoy"). Sin
     mockup, diseñada con los patrones admin. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 73 tests.
@@ -112,7 +123,7 @@ avisá y corregilo, no improvises.
 | **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | 🟡 [8d8703] UI+build ✓; persistencia/baja en stub pend. VO-1 · [feat](docs/features/005-zonas-envio/00-encuadre.md) |
 | **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/008-tomar-pedido/00-plan.md) |
 | **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome (read-only); estado/editar/imprimir pend. VO-10/VO-11 · [feat](docs/features/009-pedidos-lista/00-plan.md) |
-| **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
+| **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | 🟡 [5b6865] UI+build ✓ (0/0), verificado en Chrome; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/012-pedidos-estado-edicion/00-plan.md) |
 | **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | 🟡 [8d8703] *cómo* técnico resuelto (spike): Chrome `--kiosk-printing` + fallback QZ Tray · [doc](docs/tecnico/impresion-termica.md). Implementación pend. VO-1/VO-8 |
 | **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | 🟡 [8d8703] UI+build ✓; datos reales pend. VO-1/VO-9 · [feat](docs/features/007-reportes/00-encuadre.md) |
 | **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | [A11 lista](docs/benchmark/mockups/diseno-final/admin-usuarios.html) · [A12 form](docs/benchmark/mockups/diseno-final/admin-usuario-form.html) | 🟡 [5b6865] UI+build ✓; stub pend. VO-1 · [feat](docs/features/006-usuarios-admin/00-plan.md) |
@@ -128,7 +139,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 |---|---|---|---|---|---|
 | **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | ⬜ |
 | **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñado sin mockup) | 🟡 [8d8703] UI+build ✓ (0/0), 73 tests; stub pend. VO-1, link del rail pend. [5b6865] · [feat](docs/features/010-configuracion-local/00-encuadre.md) |
-| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñar con `/feature`) | ⬜ |
+| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | 🟡 [8d8703] dominio+banner, build ✓ (0/0), 80 tests, **verificado en Chrome**; edición admin de 7 días = follow-up · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
 | **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | ⬜ |
 | **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | ⬜ |
 | **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | ⬜ |

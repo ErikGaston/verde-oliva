@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { precioCorto } from '@/lib/dinero';
 import { formatearFechaHoraCordoba } from '@/lib/fechas';
-import type { EstadoPedido } from '@/lib/pedidos/estado';
-import { puedeAvanzar, puedeCancelar, siguienteEstado } from '@/lib/pedidos/estado';
+import { type EstadoPedido, puedeEditar } from '@/lib/pedidos/estado';
 import {
   envioPedido,
   type PedidoMuestra,
@@ -10,6 +9,7 @@ import {
   zonaMuestraPorId,
 } from '../_datos-muestra';
 import { ESTADO_BADGE, ESTADO_LABEL_LARGO, ORIGEN_LABEL } from '../_presentacion';
+import { AccionesPedido } from './acciones-pedido';
 
 const PASOS: { estado: EstadoPedido; label: string }[] = [
   { estado: 'en_preparacion', label: 'En preparación' },
@@ -17,14 +17,7 @@ const PASOS: { estado: EstadoPedido; label: string }[] = [
   { estado: 'entregado', label: 'Entregado' },
 ];
 
-const ACCION_SIGUIENTE: Record<EstadoPedido, string> = {
-  en_preparacion: 'Marcar listo',
-  listo: 'Marcar entregado',
-  entregado: '',
-  cancelado: '',
-};
-
-export function DetallePedido({ pedido }: { pedido: PedidoMuestra }) {
+export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAdmin: boolean }) {
   const subtotal = subtotalPedido(pedido);
   const envio = envioPedido(pedido);
   const zona = zonaMuestraPorId(pedido.zonaEnvioId);
@@ -57,6 +50,17 @@ export function DetallePedido({ pedido }: { pedido: PedidoMuestra }) {
             </p>
           </div>
         </div>
+        {puedeEditar(pedido.estado) ? (
+          <Link
+            href={`/admin/pedidos/${pedido.id}/editar`}
+            className="flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold"
+          >
+            <svg className="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z" />
+            </svg>
+            Editar
+          </Link>
+        ) : null}
       </header>
 
       <div className="grid flex-1 grid-cols-[1fr_360px] gap-5 overflow-y-auto px-7 pb-7">
@@ -159,28 +163,8 @@ export function DetallePedido({ pedido }: { pedido: PedidoMuestra }) {
               </div>
             )}
 
-            {/* Acciones: cambiar estado y cancelar son VO-10; reimprimir es VO-11 */}
-            {puedeAvanzar(pedido.estado) && siguienteEstado(pedido.estado) ? (
-              <button
-                type="button"
-                disabled
-                className="flex h-16 w-full cursor-not-allowed items-center justify-center gap-2.5 rounded-2xl bg-olive-600/40 font-display text-[18px] font-bold text-cream"
-              >
-                {ACCION_SIGUIENTE[pedido.estado]}
-              </button>
-            ) : null}
-            {puedeCancelar(pedido.estado) ? (
-              <button
-                type="button"
-                disabled
-                className="mt-3 flex h-12 w-full cursor-not-allowed items-center justify-center rounded-xl border border-line bg-surface text-[14.5px] font-semibold text-terra/60"
-              >
-                Cancelar pedido
-              </button>
-            ) : null}
-            <p className="mt-3 text-center text-[12px] text-muted">
-              Cambiar estado y cancelar llegan en VO-10 · reimprimir en VO-11.
-            </p>
+            {/* Acciones del ciclo de vida (VO-10): avanzar estado, cancelar, eliminar (admin) */}
+            <AccionesPedido pedidoId={pedido.id} estado={pedido.estado} esAdmin={esAdmin} />
           </section>
         </div>
       </div>
