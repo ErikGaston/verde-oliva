@@ -22,6 +22,8 @@
   --color-wa: #25d366;
   --color-waink: #128c7e;
   --color-accent: #c98a1a;
+  --color-amber: #b45309;
+  --color-canvas: #f1ece1;
 
   --font-sans: var(--font-space-grotesk), system-ui, sans-serif;
   --font-display: var(--font-bricolage), system-ui, sans-serif;

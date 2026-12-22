@@ -1,0 +1,155 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { cerrarSesion } from '../actions';
+
+type Item = { href: string; label: string; icon: ReactNode };
+
+const ICON = 'h-6 w-6';
+
+const items: Item[] = [
+  {
+    href: '/admin',
+    label: 'Inicio',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M4 11l8-7 8 7M6 10v9h12v-9" />
+      </svg>
+    ),
+  },
+  {
+    href: '/admin/pedidos/nuevo',
+    label: 'Tomar pedido',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden>
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    ),
+  },
+  {
+    href: '/admin/pedidos',
+    label: 'Pedidos',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M4 6h16M4 12h16M4 18h10" />
+      </svg>
+    ),
+  },
+  {
+    href: '/admin/productos',
+    label: 'Productos',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <rect x="4" y="4" width="16" height="16" rx="2" />
+        <path d="M4 10h16" />
+      </svg>
+    ),
+  },
+  {
+    href: '/admin/zonas',
+    label: 'Zonas de envío',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </svg>
+    ),
+  },
+  {
+    href: '/admin/reportes',
+    label: 'Reportes',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M4 19V5M4 19h16M8 15l3-4 3 2 4-6" />
+      </svg>
+    ),
+  },
+];
+
+// Resalta el item cuyo href es el prefijo más largo de la ruta actual, así
+// /admin/pedidos/nuevo marca "Tomar pedido" y no "Pedidos".
+function hrefActivo(pathname: string): string | undefined {
+  return items
+    .filter((it) =>
+      it.href === '/admin'
+        ? pathname === '/admin'
+        : pathname === it.href || pathname.startsWith(`${it.href}/`),
+    )
+    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+}
+
+const ROL_LABEL: Record<string, string> = {
+  admin: 'Administrador',
+  operador: 'Operador',
+};
+
+export function RailAdmin({
+  nombre,
+  rol,
+}: {
+  nombre?: string | null;
+  rol?: string | null;
+}) {
+  const pathname = usePathname();
+  const activo = hrefActivo(pathname);
+  const inicial = (nombre ?? 'A').trim().charAt(0).toUpperCase();
+
+  return (
+    <aside className="flex w-[216px] shrink-0 flex-col bg-olive-800 text-cream/90">
+      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+        <div className="grid h-10 w-10 place-items-center rounded-lg bg-cream">
+          <span className="font-display font-extrabold text-olive-800">VO</span>
+        </div>
+        <div className="leading-tight">
+          <div className="font-display font-extrabold text-cream">Verde Oliva</div>
+          <div className="text-[11px] text-cream/60">Admin</div>
+        </div>
+      </div>
+
+      <nav className="flex-1 space-y-1 p-3 text-[15px] font-semibold">
+        {items.map((it) => {
+          const esActivo = it.href === activo;
+          return (
+            <Link
+              key={it.href}
+              href={it.href}
+              aria-current={esActivo ? 'page' : undefined}
+              className={`flex h-12 items-center gap-3 rounded-xl px-4 ${
+                esActivo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
+              }`}
+            >
+              {it.icon}
+              {it.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-white/10 p-3">
+        <div className="flex items-center gap-3 px-2 py-2">
+          <div className="grid h-9 w-9 place-items-center rounded-full bg-cream/20 font-bold text-cream">
+            {inicial}
+          </div>
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="truncate text-[13px] font-semibold text-cream">
+              {nombre ?? 'Usuario'}
+            </div>
+            <div className="truncate text-[11px] text-cream/50">
+              {rol ? (ROL_LABEL[rol] ?? rol) : 'Admin'}
+            </div>
+          </div>
+          <form action={cerrarSesion}>
+            <button
+              type="submit"
+              className="rounded-lg px-2 py-1 text-[12px] font-semibold text-cream/70 hover:bg-white/5 hover:text-cream"
+            >
+              Salir
+            </button>
+          </form>
+        </div>
+      </div>
+    </aside>
+  );
+}
