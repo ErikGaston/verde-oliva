@@ -18,8 +18,13 @@ export interface PedidoWhatsApp {
   items: ItemPedidoWhatsApp[];
   totalCentavos: number;
   entrega?: TipoEntrega;
+  /** Costo del envío ya incluido en totalCentavos; se muestra desglosado. */
+  costoEnvioCentavos?: number;
   direccion?: string;
   nombreCliente?: string;
+  telefono?: string;
+  /** Hora/momento de entrega deseado (texto libre, opcional). */
+  horario?: string;
   notas?: string;
 }
 
@@ -34,15 +39,30 @@ export function construirMensajePedido(pedido: PedidoWhatsApp): string {
     lineas.push(`• ${item.cantidad}x ${item.nombre} — ${precioCorto(sub)}`);
   }
 
-  lineas.push('', `Total: ${precioCorto(pedido.totalCentavos)}`);
-
+  // Entrega + datos de contacto que carga el cliente.
+  const datos: string[] = [];
   if (pedido.entrega === 'envio') {
-    lineas.push(pedido.direccion ? `Envío a: ${pedido.direccion}` : 'Con envío');
+    datos.push('Entrega: Envío a domicilio');
+    if (pedido.direccion) datos.push(`Dirección: ${pedido.direccion}`);
   } else if (pedido.entrega === 'retira') {
-    lineas.push('Retiro en el local');
+    datos.push('Entrega: Retiro en el local');
   }
-  if (pedido.nombreCliente) lineas.push(`Nombre: ${pedido.nombreCliente}`);
-  if (pedido.notas) lineas.push(`Notas: ${pedido.notas}`);
+  if (pedido.nombreCliente) datos.push(`Nombre: ${pedido.nombreCliente}`);
+  if (pedido.telefono) datos.push(`Teléfono: ${pedido.telefono}`);
+  if (pedido.horario) datos.push(`Hora: ${pedido.horario}`);
+  if (pedido.notas) datos.push(`Aclaraciones: ${pedido.notas}`);
+  if (datos.length > 0) lineas.push('', ...datos);
+
+  // Totales. Si hay envío, se muestra el desglose para que la cuenta cierre.
+  const envio = pedido.entrega === 'envio' ? pedido.costoEnvioCentavos ?? 0 : 0;
+  lineas.push('');
+  if (envio > 0) {
+    lineas.push(`Subtotal: ${precioCorto(pedido.totalCentavos - envio)}`);
+    lineas.push(`Envío: ${precioCorto(envio)}`);
+  }
+  lineas.push(`Total: ${precioCorto(pedido.totalCentavos)}`);
+
+  lineas.push('', 'Pago: al recibir');
 
   return lineas.join('\n');
 }
