@@ -35,6 +35,10 @@ avisá y corregilo, no improvises.
   - **VO-3** — login del admin: UI real (mockup A1) + layout protegido, `tsc`/`lint`/`build` ✓ y
     render verificado en navegador. Sesión [5b6865]. **No está terminado**: el QA funcional (entrar con
     un usuario) necesita VO-1 + seed. (La protección de `/admin` ya existía en `src/proxy.ts`.)
+  - **VO-4** — shell del admin (rail de navegación táctil + home con stats/accesos/últimos pedidos,
+    route group `(panel)/`) + placeholders de las rutas aún no construidas. Datos de muestra, `tsc`/
+    `lint`/`build` ✓ y render verificado. Sesión [5b6865]. **No está terminado**: stats/pedidos reales
+    necesitan VO-1 + VO-9. Reutiliza `src/lib/dinero.ts` y `fechas.ts`.
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Único *cómo* técnico abierto:** impresión térmica (VO-11, riesgo N1). Se puede investigar sin la base.
@@ -59,7 +63,7 @@ avisá y corregilo, no improvises.
 | **VO-1** | Entorno ejecutable: `.env` (`DATABASE_URL`, `AUTH_SECRET`), Postgres de dev (Neon/Railway), aplicar migración. *(El `.env` lo crea Erik; no se abre.)* | 1-2 h | scaffold ✅ | — (sin pantalla) | ⬜ |
 | **VO-2** | Seed: usuario admin (hash) + catálogo mínimo de prueba. | 1 h | VO-1 | — (sin pantalla) | ⬜ |
 | **VO-3** | Login del admin (pantalla + flujo Auth.js) y layout protegido de `/admin`. | 3-4 h | VO-2 | [A1 login](docs/benchmark/mockups/diseno-final/admin-login.html) | 🟡 [5b6865] UI+build ✓; QA login pend. VO-1 · [feat](docs/features/001-login-admin/00-plan.md) |
-| **VO-4** | Shell del admin: navegación táctil 1366×768, layout base, tokens de UI (skill `ui-ux`). | ~0.5 día | VO-3 | [A2 inicio](docs/benchmark/mockups/diseno-final/admin-home.html) | ⬜ |
+| **VO-4** | Shell del admin: navegación táctil 1366×768, layout base, tokens de UI (skill `ui-ux`). | ~0.5 día | VO-3 | [A2 inicio](docs/benchmark/mockups/diseno-final/admin-home.html) | 🟡 [5b6865] UI+build ✓; datos reales pend. VO-1 · [feat](docs/features/002-shell-admin/00-plan.md) |
 
 ## Fase 1 — Admin núcleo (reemplaza el sistema viejo → métrica 1)
 

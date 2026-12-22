@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { formatearFechaCordoba, formatearFechaHoraCordoba } from './fechas';
+
+// Córdoba es UTC-3. Un instante UTC se presenta en hora local, no en UTC.
+
+test('formatea fecha y hora en zona Córdoba', () => {
+  // 23:30 UTC → 20:30 en Córdoba, mismo día
+  const d = new Date('2026-12-22T23:30:00Z');
+  assert.equal(formatearFechaHoraCordoba(d), '22/12/2026 20:30');
+  assert.equal(formatearFechaCordoba(d), '22/12/2026');
+});
+
+test('respeta la zona en el cruce de medianoche (no usa UTC)', () => {
+  // 02:00 UTC del 22 → 23:00 del 21 en Córdoba
+  const d = new Date('2026-12-22T02:00:00Z');
+  assert.equal(formatearFechaCordoba(d), '21/12/2026');
+  assert.equal(formatearFechaHoraCordoba(d), '21/12/2026 23:00');
+});
