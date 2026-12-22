@@ -1,6 +1,6 @@
 # Registro de decisiones
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-21
 
 El **porqué** de las decisiones de diseño del proyecto, para no rediscutirlas de memoria. Formato
 liviano (una decisión por entrada: contexto, qué se decidió, por qué, alternativas descartadas). Si
@@ -63,8 +63,8 @@ pedidos que llegan.
 - **Por qué:** simple, sin fricción de pago, y el local ya opera por WhatsApp. Evita la complejidad y
   el costo de una pasarela y de la API de WhatsApp Business.
 - **Consecuencias:** la web pública no guarda datos personales (los manda el cliente por WhatsApp); de
-  ahí el campo `origen` del pedido. **A definir:** si el operador transcribe el pedido de WhatsApp al
-  sistema (ver [alcance-mvp](../producto/alcance-mvp.md)).
+  ahí el campo `origen` del pedido. El operador **transcribe** el pedido de WhatsApp al sistema
+  (decidido 18/12/2026; ver [alcance-mvp](../producto/alcance-mvp.md)).
 
 ## D5 — Zonas de envío como entidad cargable por el admin
 **17/12/2026 · Decidido**
@@ -115,12 +115,16 @@ conectado).
 Tres roles. **Cliente:** quien pide por la web pública; **no se loguea ni es usuario del sistema** (por
 ahora), el término es solo para nombrarlo. Con login, dos roles en la tabla `usuarios` (columna `rol`,
 enum `admin` | `operador`, **ya en el código** `src/lib/db/schema.ts`):
-- **`admin` (administrador):** maneja todo el dashboard — productos, precios, zonas, reportes, usuarios.
-- **`operador`:** toma y gestiona los pedidos e imprime los tickets. Rol por defecto de un usuario nuevo.
+- **`admin` (administrador):** maneja todo el dashboard — productos, precios, zonas, reportes, usuarios,
+  el aumento por rubro, los **descuentos/recargos** y el **borrado** de pedidos.
+- **`operador`:** toma y gestiona los pedidos (alta, edición, estado, **cancelar**), imprime tickets y
+  **ficha**. Rol por defecto de un usuario nuevo. **No** edita catálogo/precios/zonas/usuarios, no ve
+  reportes, no aplica descuentos/recargos y no elimina pedidos.
 
 - **Por qué:** separa a quien configura el sistema (precios, catálogo) de quien solo opera el mostrador,
   como el legacy separaba dos perfiles (`Identificacion` 0/1).
-- **A confirmar:** el reparto fino de permisos; los dos roles en sí están decididos.
+- **Reparto fino de permisos: decidido (D2, 21/12/2026).** El detalle está en
+  [modulos.md § 2.2](../producto/modulos.md). Regla: lo que toca plata o configuración es solo admin.
 
 ## D10 — El operador carga en el sistema el pedido que llega por WhatsApp
 **18/12/2026 · Decidido**

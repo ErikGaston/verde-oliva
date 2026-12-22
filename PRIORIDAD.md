@@ -18,6 +18,33 @@ para navegarlos). Los tickets sin pantalla (entorno, seed, impresión, deploy) n
 
 ---
 
+## ▶ Empezá por acá — estado al 2026-12-21
+
+**Si abrís una sesión de Verde Oliva, leé este bloque primero.** Es la única fuente de "qué sigue":
+no deduzcas el próximo paso del código ni de otro doc. Si algo acá quedó viejo, es un bug de proceso —
+avisá y corregilo, no improvises.
+
+- **Alcance:** cerrado. 11 módulos definidos; ampliación + fichaje + decisiones D1–D9 y descuentos
+  (solo admin) resueltas el 21/12. **No quedan decisiones de producto abiertas.** Detalle en
+  [`docs/producto/modulos.md`](docs/producto/modulos.md).
+- **En desarrollo:** nada todavía — ningún ticket está 🟡.
+- **Próximo paso (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el `.env`. Hasta eso la
+  app no corre y no se puede construir nada encima.
+- **Único *cómo* técnico abierto:** impresión térmica (VO-11, riesgo N1). Se puede investigar sin la base.
+- **Datos reales que faltan (los trae Erik/Gabi):** carta con precios, nº de WhatsApp, zonas + costos,
+  empleados, monto del mínimo de pedido.
+
+### Reglas para no pisarnos (varias sesiones a la vez)
+1. **Antes de tomar un ticket:** marcalo 🟡 acá con tu sesión (ej. `🟡 [5b6865]`) y guardá el archivo.
+   Si ya está 🟡 de otra sesión, tomá otro.
+2. **Antes de cerrar la sesión:** `commit` + `push` de lo que tocaste. **No dejes cambios sin
+   commitear** — la próxima sesión se los encuentra huérfanos y no sabe de quién son ni si pisarlos.
+3. **Al terminar un ticket:** pasalo a ✅ con fecha y **actualizá este bloque** (estado + próximo paso).
+4. **Docs:** las decisiones van a `docs/` (producto/tecnico/decisiones); los tickets y el orden, acá.
+   Una sesión que decide algo y no lo escribe, lo perdió.
+
+---
+
 ## Fase 0 — Base (destraba todo lo demás)
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
