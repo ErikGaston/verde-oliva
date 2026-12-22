@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { precioCorto } from '@/lib/dinero';
 import { formatearFechaHoraCordoba } from '@/lib/fechas';
-import type { EstadoPedido } from '@/lib/pedidos/estado';
+import { type EstadoPedido, puedeEditar } from '@/lib/pedidos/estado';
 import {
   envioPedido,
   type PedidoMuestra,
@@ -50,6 +50,17 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
             </p>
           </div>
         </div>
+        {puedeEditar(pedido.estado) ? (
+          <Link
+            href={`/admin/pedidos/${pedido.id}/editar`}
+            className="flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold"
+          >
+            <svg className="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+              <path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z" />
+            </svg>
+            Editar
+          </Link>
+        ) : null}
       </header>
 
       <div className="grid flex-1 grid-cols-[1fr_360px] gap-5 overflow-y-auto px-7 pb-7">
