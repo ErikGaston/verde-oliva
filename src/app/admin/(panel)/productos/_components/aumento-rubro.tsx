@@ -1,0 +1,170 @@
+'use client';
+
+import { useActionState, useMemo, useState } from 'react';
+import { pesosACentavos, precioCorto } from '@/lib/dinero';
+import { aplicarAumento, type Aumento } from '@/lib/precios/aumento';
+import { aplicarAumentoARubro, type ResultadoProducto } from '../acciones';
+import type { ProductoMuestra } from '../_datos-muestra';
+
+const INICIAL: ResultadoProducto = { estado: 'inicial' };
+type Tipo = 'porcentaje' | 'monto';
+
+/** Devuelve el Aumento parseado, o null si el valor no es válido (> 0). */
+function parsearAumento(tipo: Tipo, valor: string): Aumento | null {
+  if (tipo === 'porcentaje') {
+    const n = Number(valor.replace(',', '.'));
+    return Number.isFinite(n) && n > 0 ? { tipo: 'porcentaje', porcentaje: n } : null;
+  }
+  try {
+    const c = pesosACentavos(valor);
+    return c > 0 ? { tipo: 'monto', montoCentavos: c } : null;
+  } catch {
+    return null;
+  }
+}
+
+export function AumentoRubro({
+  productos,
+  rubros,
+}: {
+  productos: ProductoMuestra[];
+  rubros: readonly string[];
+}) {
+  const rubrosConConteo = useMemo(
+    () =>
+      rubros
+        .map((r) => ({ rubro: r, cantidad: productos.filter((p) => p.categoria === r).length }))
+        .filter((r) => r.cantidad > 0),
+    [rubros, productos],
+  );
+
+  const [rubro, setRubro] = useState(rubrosConConteo[0]?.rubro ?? '');
+  const [tipo, setTipo] = useState<Tipo>('porcentaje');
+  const [valor, setValor] = useState('');
+  const [resultado, accion, aplicando] = useActionState(aplicarAumentoARubro, INICIAL);
+
+  const productosDelRubro = useMemo(
+    () => productos.filter((p) => p.categoria === rubro),
+    [productos, rubro],
+  );
+  const aumento = parsearAumento(tipo, valor);
+  const detalle = tipo === 'porcentaje' ? `+${valor || '0'}%` : `+$${valor || '0'}`;
+  const errores = resultado.estado === 'error' ? resultado.errores : {};
+
+  return (
+    <div className="grid grid-cols-[420px_1fr] gap-5">
+      {/* Panel de configuración */}
+      <form action={accion} className="h-fit rounded-2xl border border-line bg-surface p-6">
+        <input type="hidden" name="tipo" value={tipo} readOnly />
+        <div className="space-y-5">
+          <div>
+            <label htmlFor="rubro" className="text-[13px] font-semibold text-muted">Rubro</label>
+            <div className="relative mt-1.5">
+              <select
+                id="rubro"
+                name="rubro"
+                value={rubro}
+                onChange={(e) => setRubro(e.target.value)}
+                className="h-[52px] w-full appearance-none rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
+              >
+                {rubrosConConteo.map(({ rubro: r, cantidad }) => (
+                  <option key={r} value={r}>
+                    {r} ({cantidad} {cantidad === 1 ? 'producto' : 'productos'})
+                  </option>
+                ))}
+              </select>
+              <svg className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+            {errores.rubro && <p role="alert" className="mt-1 text-[13px] text-terra">{errores.rubro}</p>}
+          </div>
+
+          <div>
+            <span className="text-[13px] font-semibold text-muted">Tipo de aumento</span>
+            <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl border border-line bg-cream p-1 text-[14px] font-semibold">
+              {(['porcentaje', 'monto'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setTipo(t)}
+                  className={`rounded-lg py-2.5 ${tipo === t ? 'bg-olive-700 text-cream' : 'text-muted'}`}
+                >
+                  {t === 'porcentaje' ? 'Porcentaje' : 'Monto fijo'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="valor" className="text-[13px] font-semibold text-muted">Valor</label>
+            <div className="mt-1.5 flex h-[52px] items-center rounded-xl border border-line bg-cream px-4 focus-within:border-olive-400">
+              {tipo === 'monto' && <span className="mr-1 text-[18px] font-semibold text-muted">$</span>}
+              <input
+                id="valor"
+                name="valor"
+                inputMode="numeric"
+                value={valor}
+                onChange={(e) => setValor(e.target.value)}
+                className="flex-1 bg-transparent font-display text-[20px] font-bold outline-none"
+              />
+              {tipo === 'porcentaje' && <span className="text-[18px] font-semibold text-muted">%</span>}
+            </div>
+            <p className="mt-2 text-[12.5px] text-muted">Se aplica sobre el precio actual de cada producto del rubro.</p>
+            {errores.valor && <p role="alert" className="mt-1 text-[13px] text-terra">{errores.valor}</p>}
+          </div>
+
+          <button
+            type="submit"
+            disabled={aplicando || productosDelRubro.length === 0}
+            className="h-13 w-full rounded-xl bg-olive-600 py-3.5 font-display text-[16px] font-bold text-cream disabled:opacity-50"
+          >
+            {aplicando ? 'Aplicando…' : `Aplicar a los ${productosDelRubro.length} productos`}
+          </button>
+
+          {resultado.estado === 'pendiente' && (
+            <p role="status" className="rounded-xl border border-olive-200 bg-olive-50 px-4 py-3 text-[14px] text-olive-700">
+              {resultado.mensaje}
+            </p>
+          )}
+        </div>
+      </form>
+
+      {/* Vista previa */}
+      <section className="h-fit overflow-hidden rounded-2xl border border-line bg-surface">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+          <h2 className="font-display text-[15px] font-bold tracking-tight">
+            Vista previa · {rubro} {detalle}
+          </h2>
+          <span className="text-[12.5px] text-muted">Todavía no se aplicó</span>
+        </div>
+        <div className="grid grid-cols-[1fr_120px_40px_120px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted">
+          <span>Producto</span>
+          <span className="text-right">Ahora</span>
+          <span />
+          <span className="text-right">Queda</span>
+        </div>
+        {productosDelRubro.length === 0 ? (
+          <p className="px-5 py-8 text-center text-[14px] text-muted">Este rubro no tiene productos.</p>
+        ) : (
+          productosDelRubro.map((p, i) => {
+            const queda = aumento ? aplicarAumento(p.precioCentavos, aumento) : p.precioCentavos;
+            return (
+              <div
+                key={p.id}
+                className={`grid grid-cols-[1fr_120px_40px_120px] items-center gap-2 px-5 py-2.5 text-[14px] ${
+                  i < productosDelRubro.length - 1 ? 'border-b border-line' : ''
+                }`}
+              >
+                <span className="font-semibold">{p.nombre}</span>
+                <span className="text-right text-muted line-through">{precioCorto(p.precioCentavos)}</span>
+                <span className="text-center text-olive-500">→</span>
+                <span className="text-right font-display font-bold text-olive-700">{precioCorto(queda)}</span>
+              </div>
+            );
+          })
+        )}
+      </section>
+    </div>
+  );
+}

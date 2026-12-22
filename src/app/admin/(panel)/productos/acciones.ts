@@ -72,3 +72,40 @@ export async function eliminarProducto(
     mensaje: `El producto #${id} se eliminará cuando se conecte la base (VO-1).`,
   };
 }
+
+/**
+ * Aumento de precio a todos los productos de un rubro (VO-6). Valida el input;
+ * el cálculo por producto es `aplicarAumento` (src/lib/precios). Stub hasta VO-1:
+ * no persiste. TODO (VO-1): `auth()` + update masivo del rubro.
+ */
+export async function aplicarAumentoARubro(
+  _prev: ResultadoProducto,
+  formData: FormData,
+): Promise<ResultadoProducto> {
+  const rubro = String(formData.get('rubro') ?? '').trim();
+  const tipo = String(formData.get('tipo') ?? '');
+  const valorRaw = String(formData.get('valor') ?? '').trim();
+
+  if (!rubro) {
+    return { estado: 'error', errores: { rubro: 'Elegí un rubro.' } };
+  }
+  if (tipo !== 'porcentaje' && tipo !== 'monto') {
+    return { estado: 'error', errores: { tipo: 'Tipo de aumento inválido.' } };
+  }
+
+  let valorNumero: number;
+  try {
+    valorNumero = tipo === 'monto' ? pesosACentavos(valorRaw) : Number(valorRaw.replace(',', '.'));
+  } catch {
+    return { estado: 'error', errores: { valor: 'Ingresá un valor válido.' } };
+  }
+  if (!Number.isFinite(valorNumero) || valorNumero <= 0) {
+    return { estado: 'error', errores: { valor: 'El valor debe ser mayor a cero.' } };
+  }
+
+  const detalle = tipo === 'porcentaje' ? `+${valorRaw}%` : `+$${valorRaw}`;
+  return {
+    estado: 'pendiente',
+    mensaje: `Se aplicaría ${detalle} a los productos de ${rubro}. Se guardará cuando se conecte la base (VO-1).`,
+  };
+}

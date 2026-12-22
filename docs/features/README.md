@@ -13,6 +13,7 @@ slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin
 | [001](001-login-admin/00-plan.md) | Login del admin | VO-3 | 🛠️ desarrollado (tsc/lint/build OK, pusheado) · QA funcional pend. VO-1 |
 | [002](002-shell-admin/00-plan.md) | Shell del admin + Inicio | VO-4 | 🛠️ desarrollado (tsc/lint/build OK) · datos reales pend. VO-1/VO-9 |
 | [003](003-productos-admin/00-plan.md) | Productos (ABM) del admin | VO-5 | 🛠️ desarrollado (tsc/lint/build OK) · persistencia en stub pend. VO-1 |
+| [004](004-aumento-rubro/00-plan.md) | Aumento de precio por rubro | VO-6 | 🛠️ desarrollado (tsc/lint/build OK) · aplicar en stub pend. VO-1 |
 
 > Estados: 🔍 investigando/plan · ✅ aprobada (Gate 1) · 🛠️ en desarrollo · 🧪 lista para publicar · 🚀 publicada.
 
