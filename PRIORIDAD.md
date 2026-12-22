@@ -55,6 +55,11 @@ avisá y corregilo, no improvises.
     Erik) + feedback "ocupar 100% de la pantalla". Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión
     [5b6865]. **No está terminado**: persistencia en **stub** hasta VO-1 (auth + rol admin + bcrypt).
     Reutiliza `src/lib/validaciones/usuario.ts`.
+  - **VO-12** — reportes de ventas del admin (A10): rango de fechas + atajos (Hoy/Este mes/Mes
+    pasado), totales (total vendido, pedidos, ticket promedio), barras por día y tabla del período.
+    Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 67 tests. Sesión [8d8703]. **No está terminado**:
+    datos reales pend. VO-1/VO-9; export en stub. Reutiliza `src/lib/reportes/ventas.ts` y `fechas.ts`
+    (con `diaCordoba` nuevo).
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Único *cómo* técnico abierto:** impresión térmica (VO-11, riesgo N1). Se puede investigar sin la base.
@@ -92,7 +97,7 @@ avisá y corregilo, no improvises.
 | **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
 | **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ⬜ |
 | **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | ⬜ |
-| **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | ⬜ |
+| **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | 🟡 [8d8703] UI+build ✓; datos reales pend. VO-1/VO-9 · [feat](docs/features/007-reportes/00-encuadre.md) |
 | **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | [A11 lista](docs/benchmark/mockups/diseno-final/admin-usuarios.html) · [A12 form](docs/benchmark/mockups/diseno-final/admin-usuario-form.html) | 🟡 [5b6865] UI+build ✓; stub pend. VO-1 · [feat](docs/features/006-usuarios-admin/00-plan.md) |
 
 ## Fase 1.b — Ampliación de alcance (decidida 21/12/2026)

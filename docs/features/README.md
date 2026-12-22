@@ -16,6 +16,7 @@ slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin
 | [004](004-aumento-rubro/00-plan.md) | Aumento de precio por rubro | VO-6 | 🛠️ desarrollado (tsc/lint/build OK) · aplicar en stub pend. VO-1 |
 | [005](005-zonas-envio/00-encuadre.md) | Zonas de envío (ABM) | VO-7 | 🛠️ desarrollado (tsc/lint/build OK 0/0) · persistencia en stub pend. VO-1 |
 | [006](006-usuarios-admin/00-plan.md) | Usuarios / staff del admin | VO-13 | 🛠️ desarrollado (tsc/lint/build OK) · diseño por mockup aprobado · persistencia en stub pend. VO-1 |
+| [007](007-reportes/00-encuadre.md) | Reportes de ventas | VO-12 | 🛠️ desarrollado (tsc/lint/build OK 0/0) · datos reales pend. VO-1/VO-9 |
 
 > Estados: 🔍 investigando/plan · ✅ aprobada (Gate 1) · 🛠️ en desarrollo · 🧪 lista para publicar · 🚀 publicada.
 

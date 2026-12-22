@@ -33,3 +33,9 @@ export function formatearFechaHoraCordoba(d: Date): string {
   const p = partesCordoba(d);
   return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`;
 }
+
+/** Día local en Córdoba como "yyyy-mm-dd", para filtrar o agrupar por día. */
+export function diaCordoba(d: Date): string {
+  const p = partesCordoba(d);
+  return `${p.year}-${p.month}-${p.day}`;
+}
