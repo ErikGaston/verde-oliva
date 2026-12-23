@@ -3,9 +3,14 @@ import bcrypt from 'bcryptjs';
 import { db } from '../src/lib/db';
 import { adicionales, productos, rubros, usuarios } from '../src/lib/db/schema';
 
-// Carga el .env sin dependencias (Node 20.12+). Si no existe, seguimos con lo
-// que ya esté en el entorno.
-process.loadEnvFile?.('.env');
+// Carga el .env en desarrollo local (Node 20.12+). En Railway/CI las variables
+// vienen del entorno, no de un archivo: `loadEnvFile` LANZA si el .env no existe,
+// por eso va envuelto en try/catch (si no, el seed revienta en el deploy).
+try {
+  process.loadEnvFile?.('.env');
+} catch {
+  // Sin archivo .env: seguimos con lo que ya esté en process.env.
+}
 
 // Los precios de la carta están en pesos enteros (sin centavos). La base guarda
 // centavos (ver schema): pesos * 100. La carta real está en docs/producto/carta.md.
