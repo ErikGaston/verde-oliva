@@ -173,6 +173,21 @@ export const empleados = pgTable('empleados', {
   actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const tipoMarca = pgEnum('tipo_marca', ['entrada', 'salida']);
+
+// Marcas crudas de fichaje (VO-30, RRHH): una fila por Entrada o Salida, con el
+// instante exacto (timestamptz). Las jornadas (horas trabajadas) se DERIVAN de
+// los pares entrada→salida en el dominio (src/lib/rrhh/fichaje.ts), no se guardan
+// calculadas. El admin corrige marcas (olvidos).
+export const fichajes = pgTable('fichajes', {
+  id: serial('id').primaryKey(),
+  empleadoId: integer('empleado_id')
+    .notNull()
+    .references(() => empleados.id),
+  tipo: tipoMarca('tipo').notNull(),
+  momento: timestamp('momento', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const pedidosRelations = relations(pedidos, ({ one, many }) => ({
   zonaEnvio: one(zonasEnvio, {
     fields: [pedidos.zonaEnvioId],
@@ -210,10 +225,18 @@ export const detalleAdicionalesRelations = relations(
   }),
 );
 
-export const empleadosRelations = relations(empleados, ({ one }) => ({
+export const empleadosRelations = relations(empleados, ({ one, many }) => ({
   usuario: one(usuarios, {
     fields: [empleados.usuarioId],
     references: [usuarios.id],
+  }),
+  fichajes: many(fichajes),
+}));
+
+export const fichajesRelations = relations(fichajes, ({ one }) => ({
+  empleado: one(empleados, {
+    fields: [fichajes.empleadoId],
+    references: [empleados.id],
   }),
 }));
 
