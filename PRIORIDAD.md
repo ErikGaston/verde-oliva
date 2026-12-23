@@ -31,7 +31,11 @@ avisá y corregilo, no improvises.
   - **VO-14/15/16** — UI de menú + carrito + checkout (con datos del pedido) **hecha con datos de
     muestra**, verificada, **sin enganchar a la DB todavía**. Sesión [6ecea9]. **No está terminado**:
     falta el enganche a la base (necesita VO-1 + productos reales).
-  - **VO-17** — landing, ✅ hecha por [8d8703] (pusheada a development).
+  - **VO-17** — landing, ✅ hecha por [8d8703]. **Refinada por [ce3654] (23/12, en development):**
+    fotos reales del local (recortadas del Instagram @verde.oliva1), logo de la marca en el header,
+    2º teléfono de pedidos (351 240-8897), tagline "Casa de comidas…", mapa a la ubicación real y
+    logo original de WhatsApp. Pendiente de este frente: **agrandar el `/menu` en desktop** igual que
+    la landing (mobile ya está perfecto) — lo pidió Erik, no empezado.
   - **VO-3** — login del admin: UI real (mockup A1) + layout protegido, `tsc`/`lint`/`build` ✓ y
     render verificado en navegador. Sesión [5b6865]. **No está terminado**: el QA funcional (entrar con
     un usuario) necesita VO-1 + seed. (La protección de `/admin` ya existía en `src/proxy.ts`.)
@@ -130,8 +134,11 @@ avisá y corregilo, no improvises.
     Sesión [ce3654]. **No está terminado**: verificar el PIN (bcrypt), persistir, generar el `.xlsx` y
     rate-limit del fichaje = pend. VO-1. Carpetas `019`/`021`/`022`. El link "Horas" en el rail ya está
     (lo agregó [a18b1f]).
-- **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
-  `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
+- **Próximo paso del camino crítico:** **VO-18 desplegado el 23/12** — app + Postgres en Railway,
+  landing **en vivo** en `https://somosverdeoliva.com.ar` (HTTPS). Para que ande el **admin** falta,
+  sobre el Railway ya armado: setear **`AUTH_SECRET`**, aplicar **migraciones** (`npm run db:migrate`)
+  y **seed** (`npm run db:seed`). VO-1 (entorno ejecutable) queda cubierto por el Postgres de Railway en
+  producción; el `.env` local y migraciones+seed siguen pendientes. Detalle en la nota de infra (Fase 3).
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). Implementación real pend. VO-1/VO-8.
 - **Datos reales que faltan (los trae Erik/Gabi):** carta con precios, nº de WhatsApp, zonas + costos,
   empleados, monto del mínimo de pedido.
@@ -187,7 +194,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 111 tests), verificado en Chrome; libreta derivada (sin schema); datos reales pend. VO-1 · [feat](docs/features/018-libreta-clientes/00-encuadre.md) |
 | **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] dominio + ABM `/adicionales` + schema/migración 0003 + UI cableada en admin (tomar/editar/detalle, selector por línea) ✓ (111 tests); falta menú público (pisa carrito [6ecea9]) + persistir VO-1 |
 | **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 106 tests), verificado en Chrome; sin migración; export pend. VO-1 · [feat](docs/features/016-reportes-ampliados/00-encuadre.md) |
-| **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | ⬜ |
+| **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | 🟡 [a18b1f] toggle + bip Web Audio (persistido por POS) en el header de la cola + dominio `hayPedidoNuevo`, build ✓ (0/0, 155 tests), **verificado en Chrome**; disparo real pend. VO-1 · [feat](docs/features/023-aviso-sonoro/00-encuadre.md) |
 
 ## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)
 
@@ -214,9 +221,9 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 
 | Ticket | Qué | Esf. | Dep. | Estado |
 |---|---|---|---|---|
-| **VO-18** | Deploy en Railway (app + Postgres, usage limit, migraciones en release). *(Producción: solo con pedido explícito de Erik.)* | ~0.5 día | Fase 1 mín. | ⬜ |
+| **VO-18** | Deploy en Railway (app + Postgres, usage limit, migraciones en release). *(Producción: solo con pedido explícito de Erik.)* | ~0.5 día | Fase 1 mín. | 🟡 [dd6dfa] App + Postgres desplegados, landing **en vivo** en `https://somosverdeoliva.com.ar` (23/12). Falta: `AUTH_SECRET`, migraciones y seed para el admin; definir usage limit. Ver nota de infra. |
 | **VO-19** | Instalar la tickeadora en el POS + smoke test de impresión real. *(Hardware; con Gabi.)* | — | VO-11, VO-18 | ⬜ |
-| **VO-20** | Carga del catálogo real + **corte del sistema viejo** (métrica 1). | — | todo lo anterior | ⬜ |
+| **VO-20** | Carga del catálogo real + **corte del sistema viejo** (métrica 1). | — | todo lo anterior | 🟡 [d16145] Seed con la carta real (94 productos, 10 rubros, 4 adicionales) + menú público enganchado a la DB; commiteado en `development` (a2e8d03), build verde. Precios del Canva **tal cual** (Erik, 23/12). Falta deploy: env vars + pre-deploy migrate/seed + merge a production. Carta en [docs/producto/carta.md](docs/producto/carta.md). |
 
 > **Infra — dominio, DNS y email (23/12/2026, hecho con Erik; para VO-18).**
 > - **Dominio:** `somosverdeoliva.com.ar`, registrado en **nic.ar** (alta 23/12/2026, vence 23/12/2027).
@@ -226,9 +233,14 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 > - **Email:** `info@somosverdeoliva.com.ar` **creado y activo** vía **Cloudflare Email Routing**
 >   (gratis; **reenvía** a `erikgastonmartinez@gmail.com`, solo recibe, no manda — alcanza para crear
 >   las cuentas del local). Es la identidad para registrar Railway, Mercado Pago, etc.
-> - **Al conectar Railway:** el dominio apunta a Railway con el registro que da su panel (en el apex,
->   Cloudflare lo **aplana** con CNAME flattening); SSL de Cloudflare en **Full (strict)**, nunca
->   Flexible (si no, loop de redirecciones); empezar **DNS-only** y recién después proxy.
+> - **Railway (hecho 23/12/2026):** proyecto **`wonderful-gratitude`** (cuenta Railway bajo GitHub
+>   **`ErikGaston`**, dueño del repo; plan Trial). Servicios: **verde-oliva** (Next, rama `production`,
+>   **auto-deploy on push**) + **Postgres**. `DATABASE_URL` conectada por referencia `${{Postgres.DATABASE_URL}}`.
+>   Dominio custom `somosverdeoliva.com.ar`: CNAME `@` → `q2kgopdw.up.railway.app` + TXT `_railway-verify`,
+>   ambos en Cloudflare en **Solo DNS** (grey) para que Railway emitiera el cert (ya emitido). **Landing
+>   en vivo con HTTPS.** Pendiente para el admin: `AUTH_SECRET`, migraciones (`npm run db:migrate`) y seed
+>   (`npm run db:seed`); definir **usage limit (~USD 15-20)**. Si más adelante se quiere proxy/CDN de
+>   Cloudflare: pasar a naranja + SSL **Full (strict)** (nunca Flexible → loop).
 
 ---
 

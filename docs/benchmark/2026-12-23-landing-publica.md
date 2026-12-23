@@ -1,6 +1,7 @@
 # Benchmark — Landing pública (versión desktop + más info)
 
 > **Última revisión:** 2026-12-23 · **Relevado por:** sesión de Claude Code, con Erik.
+> Actualizado 23/12: email de contacto `info@somosverdeoliva.com.ar` + Instagram `@verde.oliva1` (§4).
 
 Erik pidió (23/12/2026): la landing hoy es **mobile-first** y en web se ve como una **columna angosta
 centrada con bordes blancos**. **La mobile queda como está** (aprobada); se suma una **versión desktop
@@ -71,6 +72,13 @@ Breakpoint: desde ~`lg` (1024px) se activa el layout ancho; abajo queda la colum
 - **Dirección:** Barrio Mi Valle Golf, Av. Olivares, X5101 Villa Parque Santa Ana, Córdoba
 - **Teléfono:** 03513881552
 - **Mapa:** https://maps.app.goo.gl/zoMjYFum9aFrifQ37
+- **Instagram:** `@verde.oliva1` → https://www.instagram.com/verde.oliva1/ (cuenta del local, pasada por
+  Erik 23/12/2026). Va en el **footer**; además es **posible fuente de fotos reales** para el hero.
+- **Email de contacto/quejas:** `info@somosverdeoliva.com.ar` (creado 23/12/2026, reenvía al Gmail de
+  Erik). Va en la landing como canal **por escrito**. ⚠️ **Solo recibe, no manda**: una respuesta
+  saldría del Gmail personal, no de `info@`. Para quejas que haya que contestar, el canal principal es
+  **WhatsApp** (`wa.me/5493513881552`); `info@` queda como alternativa de entrada. (Si más adelante se
+  quiere responder *como* info@, hay que pasar a Zoho Mail, que sí envía.)
 
 > Estos datos reemplazan los **de muestra** que hoy muestra la landing. También alimentan **VO-22
 > (Configuración del local)**: cuando esa pantalla persista, el nombre/dirección/teléfono/WhatsApp
@@ -81,9 +89,12 @@ Breakpoint: desde ~`lg` (1024px) se activa el layout ancho; abajo queda la colum
 - **Número de WhatsApp (resuelto 23/12):** Erik confirma que `03513881552` **es el celular** de
   pedidos. Para el deep link `wa.me` se usa el formato internacional **`5493513881552`**
   (54 + 9 + 351 + 3881552). *(Dato de VO-22; lo usa también VO-16, el flujo público de WhatsApp.)*
-- **Fotos reales de la comida:** el hero desktop vive de la foto. Hoy no hay. **¿Gabi tiene fotos**
-  (lomos, pizzas) o sacamos con el celu? Sin fotos, el hero queda con un fondo liso (menos impacto).
-- **Redes sociales:** ¿Instagram/Facebook del local? Si hay, van en el footer.
+- **Fotos reales de la comida:** el hero desktop vive de la foto. Hoy es un placeholder. Fuente
+  natural: el **Instagram `@verde.oliva1`** (fotos propias del local → sin IA, coherente con la
+  identidad). Falta elegir 1-2 buenas y conseguirlas en buena resolución (que Gabi las mande, o sacar
+  nuevas con el celu). Sin foto, el hero queda con fondo liso (menos impacto).
+- **Redes sociales (resuelto 23/12):** Instagram `@verde.oliva1`
+  (https://www.instagram.com/verde.oliva1/) → va en el **footer**. ¿Facebook? falta el dato.
 - **Mapa embebido:** el link corto `maps.app.goo.gl/...` sirve para el "Cómo llegar"; para el **iframe**
   embebido se saca el código desde Google Maps (Compartir → Insertar). Se resuelve en el build.
 

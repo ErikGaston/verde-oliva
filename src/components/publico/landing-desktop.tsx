@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 import type { HorarioSemanal } from "@/lib/horarios";
@@ -15,12 +16,14 @@ export interface LandingDesktopLocal {
   ciudad: string;
   direccion: string;
   mapaUrl: string;
+  mapaCoords: string;
   repartoTexto: string;
   tagline: string;
   horarioTexto: string;
   horarioDetalle: string;
   whatsapp: string;
   telefonoDisplay: string;
+  telefono2Display: string;
   horarios: HorarioSemanal;
   cerradoHoy: boolean;
 }
@@ -31,17 +34,25 @@ const PASOS = [
   { titulo: "Lo enviás por WhatsApp", detalle: "Nos llega tu pedido listo. Pagás al recibir." },
 ] as const;
 
-// Rubros reales (de la propuesta del local); la foto de cada uno va cuando esté.
-const RUBROS = ["Lomos", "Pizzas", "Empanadas", "Papas"] as const;
+// Rubros reales del local. Las fotos son de PRUEBA (TheMealDB, libres) hasta que
+// Gabi mande las reales del local.
+const RUBROS = [
+  { nombre: "Lomos", img: "/img/lomos.jpg" },
+  { nombre: "Pizzas", img: "/img/pizzas.jpg" },
+  { nombre: "Empanadas", img: "/img/empanadas.jpg" },
+  { nombre: "Papas", img: "/img/papas.jpg" },
+] as const;
 
 const PAGOS = ["Efectivo", "Transferencia", "Tarjeta"] as const;
 
 export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
   const waLink = `https://wa.me/${local.whatsapp.replace(/\D/g, "")}`;
   const direccionCompleta = `${local.direccion}, ${local.ciudad}`;
+  // Embed por coordenadas exactas (no por texto): el pin cae en el local, no a
+  // nivel barrio. z=17 para ver la cuadra.
   const mapaEmbed = `https://maps.google.com/maps?q=${encodeURIComponent(
-    direccionCompleta,
-  )}&z=15&output=embed`;
+    local.mapaCoords,
+  )}&z=17&output=embed`;
 
   return (
     <div className="min-h-dvh bg-cream text-ink">
@@ -49,9 +60,13 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
       <header className="sticky top-0 z-20 border-b border-line bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-8">
           <div className="flex items-center gap-2.5">
-            <div className="grid h-9 w-9 place-items-center rounded-lg bg-olive-800">
-              <span className="font-display text-[15px] font-extrabold text-cream">VO</span>
-            </div>
+            <Image
+              src="/img/logo.png"
+              alt="Verde Oliva"
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-full object-cover"
+            />
             <span className="font-display text-[18px] font-extrabold tracking-tight">
               {local.nombre}
             </span>
@@ -115,7 +130,16 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
           </div>
           <p className="mt-6 text-[13px] text-cream/60">Pagás al recibir, sin pago online.</p>
         </div>
-        <PlaceholderFoto className="min-h-[420px] rounded-3xl" etiqueta="Foto de la comida" />
+        <div className="relative min-h-[420px] overflow-hidden rounded-3xl">
+          <Image
+            src="/img/hero.jpg"
+            alt="Comida de Verde Oliva"
+            fill
+            sizes="(min-width: 1024px) 50vw, 100vw"
+            className="object-cover"
+            priority
+          />
+        </div>
       </section>
 
       {/* Cómo pedir */}
@@ -150,10 +174,18 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
         </div>
         <div className="mt-6 grid grid-cols-4 gap-5">
           {RUBROS.map((rubro) => (
-            <div key={rubro} className="overflow-hidden rounded-2xl border border-line bg-surface">
-              <PlaceholderFoto className="aspect-[4/3]" />
+            <div key={rubro.nombre} className="overflow-hidden rounded-2xl border border-line bg-surface">
+              <div className="relative aspect-[4/3]">
+                <Image
+                  src={rubro.img}
+                  alt={rubro.nombre}
+                  fill
+                  sizes="(min-width: 1024px) 25vw, 50vw"
+                  className="object-cover"
+                />
+              </div>
               <div className="p-4">
-                <span className="font-display text-[16px] font-bold">{rubro}</span>
+                <span className="font-display text-[16px] font-bold">{rubro.nombre}</span>
               </div>
             </div>
           ))}
@@ -194,7 +226,9 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
             >
               <IconWhatsApp className="h-6 w-6 shrink-0 text-olive-600" />
               <div>
-                <div className="text-[16px] font-bold">{local.telefonoDisplay}</div>
+                <div className="text-[16px] font-bold">
+                  {local.telefonoDisplay} · {local.telefono2Display}
+                </div>
                 <div className="text-[13px] text-muted">Pedidos por WhatsApp</div>
               </div>
             </a>
@@ -221,9 +255,13 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
         <div className="mx-auto grid max-w-6xl grid-cols-[1.4fr_1fr_1fr] gap-8 px-8 py-12">
           <div>
             <div className="flex items-center gap-2.5">
-              <div className="grid h-9 w-9 place-items-center rounded-lg bg-cream">
-                <span className="font-display text-[15px] font-extrabold text-olive-800">VO</span>
-              </div>
+              <Image
+                src="/img/logo.png"
+                alt="Verde Oliva"
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full object-cover"
+              />
               <span className="font-display text-[18px] font-extrabold">{local.nombre}</span>
             </div>
             <p className="mt-4 max-w-xs text-[14px] leading-snug text-cream/70">{local.tagline}</p>
@@ -240,6 +278,7 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
             <a href={waLink} target="_blank" rel="noopener noreferrer" className="mt-3 block text-[14.5px] font-semibold text-cream">
               {local.telefonoDisplay} · WhatsApp
             </a>
+            <span className="mt-1 block text-[14px] text-cream/80">{local.telefono2Display}</span>
             <p className="mt-2 text-[14px] text-cream/70">{local.horarioTexto}</p>
             <Link href="/menu" className="mt-3 inline-block text-[14px] font-semibold text-cream underline-offset-4 hover:underline">
               Ver el menú
@@ -279,44 +318,12 @@ function InfoLocal({
   );
 }
 
-// Hueco donde va una foto real (todavía no hay): recuadro gris con la seña de que
-// ahí va una imagen. Explícito, para no simular con foto AI/stock.
-function PlaceholderFoto({
-  className = "",
-  etiqueta = "Foto",
-}: {
-  className?: string;
-  etiqueta?: string;
-}) {
-  return (
-    <div
-      className={`grid place-items-center border border-dashed border-ink/15 bg-ink/5 ${className}`}
-      role="img"
-      aria-label={`${etiqueta} (pendiente)`}
-    >
-      <div className="flex flex-col items-center gap-2 text-ink/35">
-        <IconCamara className="h-9 w-9" />
-        <span className="text-[13px] font-semibold">{etiqueta}</span>
-      </div>
-    </div>
-  );
-}
-
 type IconProps = ComponentProps<"svg">;
 
 function IconFlecha(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} aria-hidden="true" {...props}>
       <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
-
-function IconCamara(props: IconProps) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden="true" {...props}>
-      <path d="M3 8h3l1.5-2h9L18 8h3v11H3z" />
-      <circle cx="12" cy="13" r="3.5" />
     </svg>
   );
 }
@@ -342,7 +349,7 @@ function IconReloj(props: IconProps) {
 function IconWhatsApp(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M12 2a10 10 0 0 0-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1 0 12 2Z" />
+      <path d="M19.05 4.91A9.816 9.816 0 0 0 12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21h.004c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01zM12.04 20.15h-.004a8.23 8.23 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.188 8.188 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.83 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.24-8.25 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.12-.17.25-.64.81-.78.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43-.14-.01-.31-.01-.48-.01-.17 0-.43.06-.66.31-.23.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.11-.22-.17-.47-.29z" />
     </svg>
   );
 }
