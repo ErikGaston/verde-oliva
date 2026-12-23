@@ -1,16 +1,56 @@
 import MenuPublico from "@/components/publico/menu-publico";
 import { LOCAL } from "@/lib/config-local";
-import { CATEGORIAS, PRODUCTOS_MUESTRA } from "@/lib/datos-muestra";
+import type { ProductoMenu } from "@/lib/datos-muestra";
+import { db } from "@/lib/db";
+import { productos as productosTable, rubros } from "@/lib/db/schema";
+import { asc, eq } from "drizzle-orm";
 
 export const metadata = {
   title: "Menú — Verde Oliva",
   description: "Elegí del menú y pedí por WhatsApp. Pagás al recibir.",
 };
 
-export default function MenuPage() {
-  // TODO: cuando esté la DB, traer los productos disponibles desde la capa de
-  // datos (Server Component) en lugar de los datos de muestra.
-  // El estado "abierto/cerrado" lo calcula un client component con la hora real.
+// El menú se arma con los productos reales de la base en cada request: no se
+// prerenderiza en build (donde no hay DATABASE_URL). El estado abierto/cerrado
+// lo calcula un client component con la hora real.
+export const dynamic = "force-dynamic";
+
+export default async function MenuPage() {
+  const rubrosActivos = await db
+    .select({ id: rubros.id, nombre: rubros.nombre })
+    .from(rubros)
+    .where(eq(rubros.activo, true))
+    .orderBy(asc(rubros.posicion), asc(rubros.nombre));
+
+  const items = await db
+    .select({
+      id: productosTable.id,
+      nombre: productosTable.nombre,
+      descripcion: productosTable.descripcion,
+      precioCentavos: productosTable.precioCentavos,
+      rubroId: productosTable.rubroId,
+    })
+    .from(productosTable)
+    .where(eq(productosTable.disponible, true))
+    .orderBy(asc(productosTable.posicion), asc(productosTable.id));
+
+  const nombreDeRubro = new Map(rubrosActivos.map((r) => [r.id, r.nombre]));
+  const categorias = rubrosActivos.map((r) => r.nombre);
+
+  const productosMenu: ProductoMenu[] = items.flatMap((p) => {
+    const categoria = p.rubroId === null ? undefined : nombreDeRubro.get(p.rubroId);
+    if (!categoria) return [];
+    return [
+      {
+        id: p.id,
+        nombre: p.nombre,
+        descripcion: p.descripcion ?? "",
+        categoria,
+        precioCentavos: p.precioCentavos,
+      },
+    ];
+  });
+
   const local = {
     nombre: LOCAL.nombre,
     zona: LOCAL.zona,
@@ -19,11 +59,8 @@ export default function MenuPage() {
     horarios: LOCAL.horarios,
     cerradoHoy: LOCAL.cerradoHoy,
   };
+
   return (
-    <MenuPublico
-      productos={PRODUCTOS_MUESTRA}
-      categorias={CATEGORIAS}
-      local={local}
-    />
+    <MenuPublico productos={productosMenu} categorias={categorias} local={local} />
   );
 }
