@@ -20,10 +20,15 @@ export const LOCAL = {
   ciudad: 'Villa Parque Santa Ana, Córdoba',
   // Dirección y mapa reales (para la landing desktop).
   direccion: 'Av. Olivares, Barrio Mi Valle Golf',
-  mapaUrl: 'https://maps.app.goo.gl/zoMjYFum9aFrifQ37',
+  mapaUrl: 'https://maps.app.goo.gl/roUbpo5AyVc3mBS86',
+  // Coordenadas exactas del local (del place "Verde Oliva" en Maps, 23/12/2026).
+  // El embed usa esto, no el texto de la dirección: así el pin cae en el local y
+  // no a nivel barrio.
+  mapaCoords: '-31.5780993,-64.3468595',
   repartoTexto: 'Reparto a zonas cercanas', // EJEMPLO
-  // Frase de presentación (copy del diseño aprobado 18/12/2026).
-  tagline: 'Rotisería de barrio. Lomos, pizzas, empanadas y papas, recién hechos.',
+  // Frase de presentación (reescrita 23/12/2026: la marca se autodefine "Casa de
+  // comidas" en la caja; "rotisería de barrio" quedaba pobretón).
+  tagline: 'Casa de comidas. Lomos, pizzas, empanadas y papas, recién hechos cada noche.',
   // Detalle extra del horario (no derivable del schedule). EJEMPLO.
   horarioDetalle: 'Cocina hasta las 00:15', // EJEMPLO
   // Horario estructurado (ver arriba). El "¿abierto ahora?" se calcula con
@@ -36,5 +41,7 @@ export const LOCAL = {
   whatsapp: '5493513881552',
   // Mismo número, formateado para mostrar.
   telefonoDisplay: '351 388-1552',
+  // Segundo número de pedidos (de la caja, confirmado por Erik 23/12/2026).
+  telefono2Display: '351 240-8897',
   costoEnvioCentavos: 120000, // $1.200
 } as const;
