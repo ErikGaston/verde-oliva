@@ -1,9 +1,9 @@
 import type { HorarioSemanal } from './horarios';
 
-// Datos del local. PLACEHOLDER hasta tener la configuración real (irán a la
-// base o a variables de entorno). Los valores marcados EJEMPLO los trae Gabi:
-// NO son datos reales todavía y no se deben mostrar como definitivos al cliente.
-// El número de WhatsApp es de ejemplo (NO es un número personal real).
+// Datos del local. Irán a la base/config real (VO-1/VO-22). Dirección, teléfono,
+// WhatsApp de pedidos y mapa son REALES (confirmados por Erik 23/12/2026). Lo
+// marcado EJEMPLO lo trae Gabi y NO se muestra como definitivo (horario, detalle
+// de horario, texto de reparto, costo de envío).
 
 // Horario de atención (EJEMPLO): todos los días de 20:00 a 00:30 (cruza
 // medianoche). Estructura HorarioSemanal: por día 0=domingo..6=sábado, tramos
@@ -15,9 +15,12 @@ const horarios: HorarioSemanal = {
 
 export const LOCAL = {
   nombre: 'Verde Oliva',
-  // Texto de ubicación para la landing.
-  zona: 'Mi Valle Golf',
-  ciudad: 'Córdoba',
+  // Ubicación REAL (confirmada 23/12/2026).
+  zona: 'Barrio Mi Valle Golf',
+  ciudad: 'Villa Parque Santa Ana, Córdoba',
+  // Dirección y mapa reales (para la landing desktop).
+  direccion: 'Av. Olivares, Barrio Mi Valle Golf',
+  mapaUrl: 'https://maps.app.goo.gl/zoMjYFum9aFrifQ37',
   repartoTexto: 'Reparto a zonas cercanas', // EJEMPLO
   // Frase de presentación (copy del diseño aprobado 18/12/2026).
   tagline: 'Rotisería de barrio. Lomos, pizzas, empanadas y papas, recién hechos.',
@@ -28,10 +31,10 @@ export const LOCAL = {
   horarios,
   // Override manual del operador: fuerza "cerrado" aunque el horario diga abierto.
   cerradoHoy: false,
-  // WhatsApp destino del pedido. Formato internacional, solo dígitos
-  // (54 + 9 + área + número). EJEMPLO — cambiar por el real del local.
-  whatsapp: '5493515550100',
-  // Mismo número, formateado para mostrar. EJEMPLO.
-  telefonoDisplay: '351 555 0100',
+  // WhatsApp destino del pedido (REAL, confirmado 23/12/2026). Formato
+  // internacional, solo dígitos (54 + 9 + área + número).
+  whatsapp: '5493513881552',
+  // Mismo número, formateado para mostrar.
+  telefonoDisplay: '351 388-1552',
   costoEnvioCentavos: 120000, // $1.200
 } as const;

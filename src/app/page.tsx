@@ -9,6 +9,8 @@ export default function Home() {
     nombre: LOCAL.nombre,
     zona: LOCAL.zona,
     ciudad: LOCAL.ciudad,
+    direccion: LOCAL.direccion,
+    mapaUrl: LOCAL.mapaUrl,
     repartoTexto: LOCAL.repartoTexto,
     tagline: LOCAL.tagline,
     horarioTexto: textoHorario(LOCAL.horarios),

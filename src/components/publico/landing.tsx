@@ -2,11 +2,14 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import type { HorarioSemanal } from "@/lib/horarios";
 import { BannerCerrado, EstadoBadge } from "./estado-local";
+import { LandingDesktop } from "./landing-desktop";
 
 interface LandingLocal {
   nombre: string;
   zona: string;
   ciudad: string;
+  direccion: string;
+  mapaUrl: string;
   repartoTexto: string;
   tagline: string;
   horarioTexto: string;
@@ -36,7 +39,9 @@ export default function Landing({ local }: { local: LandingLocal }) {
   const waLink = `https://wa.me/${local.whatsapp.replace(/\D/g, "")}`;
 
   return (
-    <div className="mx-auto min-h-dvh max-w-md bg-cream">
+    <>
+      {/* MÓVIL — diseño aprobado, no cambia (se oculta desde lg). */}
+      <div className="mx-auto min-h-dvh max-w-md bg-cream lg:hidden">
       {/* Aviso de cerrado (no bloquea: se puede seguir viendo el menú y pedir). */}
       <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
 
@@ -135,7 +140,13 @@ export default function Landing({ local }: { local: LandingLocal }) {
           {local.nombre} · Pagás al recibir, sin pago online
         </p>
       </section>
-    </div>
+      </div>
+
+      {/* DESKTOP — progressive enhancement desde lg (la móvil de arriba no cambia). */}
+      <div className="hidden lg:block">
+        <LandingDesktop local={local} />
+      </div>
+    </>
   );
 }
 
