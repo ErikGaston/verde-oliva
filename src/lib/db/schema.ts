@@ -141,6 +141,21 @@ export const usuarios = pgTable('usuarios', {
   creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Empleados del local (VO-29, RRHH). Fichan TODOS, usen o no el sistema de
+// pedidos, así que es una entidad propia, opcionalmente ligada a un `usuario`.
+// El PIN de 4 dígitos va hasheado (bcrypt), nunca en texto plano: evita que uno
+// fiche por otro (D7). No es único entre empleados; en el fichaje el nombre
+// desambigua.
+export const empleados = pgTable('empleados', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 120 }).notNull(),
+  pinHash: text('pin_hash').notNull(),
+  activo: boolean('activo').notNull().default(true),
+  usuarioId: integer('usuario_id').references(() => usuarios.id),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const pedidosRelations = relations(pedidos, ({ one, many }) => ({
   zonaEnvio: one(zonasEnvio, {
     fields: [pedidos.zonaEnvioId],
@@ -177,3 +192,10 @@ export const detalleAdicionalesRelations = relations(
     }),
   }),
 );
+
+export const empleadosRelations = relations(empleados, ({ one }) => ({
+  usuario: one(usuarios, {
+    fields: [empleados.usuarioId],
+    references: [usuarios.id],
+  }),
+}));
