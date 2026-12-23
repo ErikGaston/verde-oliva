@@ -219,7 +219,7 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 |---|---|---|---|---|
 | **VO-18** | Deploy en Railway (app + Postgres, usage limit, migraciones en release). *(Producción: solo con pedido explícito de Erik.)* | ~0.5 día | Fase 1 mín. | 🟡 [dd6dfa] App + Postgres desplegados, landing **en vivo** en `https://somosverdeoliva.com.ar` (23/12). Falta: `AUTH_SECRET`, migraciones y seed para el admin; definir usage limit. Ver nota de infra. |
 | **VO-19** | Instalar la tickeadora en el POS + smoke test de impresión real. *(Hardware; con Gabi.)* | — | VO-11, VO-18 | ⬜ |
-| **VO-20** | Carga del catálogo real + **corte del sistema viejo** (métrica 1). | — | todo lo anterior | ⬜ Carta transcrita en [docs/producto/carta.md](docs/producto/carta.md) (23/12). Falta: Gabi confirma precios + sembrar. |
+| **VO-20** | Carga del catálogo real + **corte del sistema viejo** (métrica 1). | — | todo lo anterior | 🟡 [d16145] Seed con la carta real (94 productos, 10 rubros, 4 adicionales) + menú público enganchado a la DB; commiteado en `development` (a2e8d03), build verde. Precios del Canva **tal cual** (Erik, 23/12). Falta deploy: env vars + pre-deploy migrate/seed + merge a production. Carta en [docs/producto/carta.md](docs/producto/carta.md). |
 
 > **Infra — dominio, DNS y email (23/12/2026, hecho con Erik; para VO-18).**
 > - **Dominio:** `somosverdeoliva.com.ar`, registrado en **nic.ar** (alta 23/12/2026, vence 23/12/2027).
