@@ -1,13 +1,30 @@
 // Cálculo del total de un pedido. Lógica pura (sin DB) para poder testearla.
 // Todos los montos en centavos enteros.
 
+// Adicional tildado sobre una línea (VO-27): suma su precio a CADA unidad del
+// ítem (2 lomos con cheddar = 2× cheddar). Para el total solo importa el precio;
+// el nombre viaja como snapshot en el detalle (ver armado.ts).
+export interface AdicionalLinea {
+  precioCentavos: number;
+}
+
 export interface LineaPedido {
   cantidad: number;
   precioUnitarioCentavos: number;
+  adicionales?: AdicionalLinea[];
+}
+
+// Precio de una unidad del ítem con los adicionales tildados incluidos.
+export function precioUnitarioConAdicionales(linea: LineaPedido): number {
+  const extra = (linea.adicionales ?? []).reduce(
+    (acc, a) => acc + a.precioCentavos,
+    0,
+  );
+  return linea.precioUnitarioCentavos + extra;
 }
 
 export function subtotalLinea(linea: LineaPedido): number {
-  return linea.cantidad * linea.precioUnitarioCentavos;
+  return linea.cantidad * precioUnitarioConAdicionales(linea);
 }
 
 // Ajuste manual al total (VO-24), que solo aplica el admin: un descuento resta y

@@ -5,11 +5,20 @@ import { subtotalLinea, totalPedido, type AjustePedido } from './calculo';
 // total EN EL SERVIDOR. Nunca se confía en un total que venga del cliente. Los
 // detalles son snapshot (nombre y precio al momento de la venta).
 
+// Snapshot de un adicional tildado en la línea (VO-27): nombre y precio al
+// momento de la venta, para que el histórico no cambie si después se edita.
+export interface AdicionalDetalle {
+  adicionalId?: number;
+  nombre: string;
+  precioCentavos: number;
+}
+
 export interface DetallePedido {
   nombreProducto: string;
   cantidad: number;
   precioUnitarioCentavos: number;
   subtotalCentavos: number;
+  adicionales: AdicionalDetalle[];
 }
 
 export interface PedidoArmado {
@@ -31,6 +40,11 @@ export function armarPedido(
     cantidad: l.cantidad,
     precioUnitarioCentavos: l.precioUnitarioCentavos,
     subtotalCentavos: subtotalLinea(l),
+    adicionales: (l.adicionales ?? []).map((a) => ({
+      adicionalId: a.adicionalId,
+      nombre: a.nombre,
+      precioCentavos: a.precioCentavos,
+    })),
   }));
   const subtotalCentavos = detalles.reduce((a, d) => a + d.subtotalCentavos, 0);
   const descuentoCentavos = ajuste.descuentoCentavos ?? 0;
