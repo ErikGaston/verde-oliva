@@ -210,9 +210,14 @@ la persiste. **Una sola fila** (patrón: PK fija `id = 1` con `CHECK`). Campos a
 > de horario, texto de reparto) quedan por ahora en código; si se quieren editables, se suman como
 > columnas acá. El **costo de envío real** ya vive por zona en `zonas_envio`, no acá.
 
-### `clientes` (VO-26) — libreta para tomar pedidos
+### `clientes` — libreta editable (VO-26 MVP deriva de pedidos)
 Autocaptura por teléfono para autocompletar el alta del pedido. **Dato personal** (Ley 25.326): solo
 para preparar/entregar, no se expone al público. Clave natural = el teléfono.
+
+> **Implementación (23/12):** el MVP de VO-26 **no crea esta tabla**: deriva la libreta de los
+> `pedidos` pasados (agrupa por teléfono, toma nombre/dirección del más reciente) para autocompletar.
+> Esta tabla es el camino para una **libreta editable** (corregir un cliente sin cargar un pedido
+> nuevo) y entra en un **ticket aparte**. El diseño de abajo sigue válido para ese caso.
 
 | Columna | Tipo | Notas |
 |---|---|---|
