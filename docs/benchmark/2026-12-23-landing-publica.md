@@ -78,10 +78,9 @@ Breakpoint: desde ~`lg` (1024px) se activa el layout ancho; abajo queda la colum
 
 ## 5. A confirmar / falta el dato (antes de construir)
 
-- **Número de WhatsApp:** `03513881552` parece un **fijo** (0351 388-1552). El deep link de WhatsApp
-  (`wa.me`) necesita un **celular** en formato internacional (`+54 9 351 …`). **¿El WhatsApp de pedidos
-  es ese fijo, o hay un celular aparte?** Sin eso, el botón "Lo enviás por WhatsApp" no funciona de
-  verdad. *(Dato de VO-22.)*
+- **Número de WhatsApp (resuelto 23/12):** Erik confirma que `03513881552` **es el celular** de
+  pedidos. Para el deep link `wa.me` se usa el formato internacional **`5493513881552`**
+  (54 + 9 + 351 + 3881552). *(Dato de VO-22; lo usa también VO-16, el flujo público de WhatsApp.)*
 - **Fotos reales de la comida:** el hero desktop vive de la foto. Hoy no hay. **¿Gabi tiene fotos**
   (lomos, pizzas) o sacamos con el celu? Sin fotos, el hero queda con un fondo liso (menos impacto).
 - **Redes sociales:** ¿Instagram/Facebook del local? Si hay, van en el footer.
