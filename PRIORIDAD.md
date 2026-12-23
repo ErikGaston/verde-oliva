@@ -93,6 +93,13 @@ avisá y corregilo, no improvises.
     (para medir tiempos). `estado.ts` con bifurcación envío/retira (retrocompat), enum + 6 columnas en
     el schema con **migración borrador** (`drizzle/0002`). `tsc`/`lint`/`build` ✓ (0/0), suite 98 tests,
     **verificado en Chrome**. Sesión [5b6865]. **No está terminado**: persistir (VO-1). `/feature` + Gate 1.
+  - **VO-28** — reportes ampliados: sobre la pantalla de reportes (VO-12) suma **% cancelados** (4ª
+    tarjeta), **horas pico** (pedidos por hora del día), **top de productos** (por cantidad) y un
+    desglose con selector **Rubro / Origen / Zona** (zona = solo envíos). Lógica pura nueva en
+    `reportes/ventas.ts` + `horaCordoba` en `fechas.ts`, **no toca el schema** (lee datos que ya
+    existen). `tsc`/`lint`/`build` ✓ (0/0), suite 106 tests, **verificado en Chrome**. De paso se
+    arregló un bug pre-existente de VO-12 (las barras de "Ventas por día" no renderizaban). Sesión
+    [5b6865]. **No está terminado**: export real (VO-1). `/feature` + Gate 1.
   - **VO-22** — configuración del local: pantalla admin `/admin/configuracion` (form de fila única:
     nombre, WhatsApp destino, dirección, mínimo de pedido solo-envío, toggle "cerrado hoy"). Sin
     mockup, diseñada con los patrones admin. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 73 tests.
@@ -155,7 +162,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | 🟡 [5b6865] dominio+UI+build ✓ (0/0, 98 tests), verificado en Chrome; migración borrador; persistir pend. VO-1 · [feat](docs/features/014-pedido-en-camino/00-encuadre.md) |
 | **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | ⬜ |
 | **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] dominio (total c/adicionales, 29 tests) + ABM `/adicionales` + schema/migración 0003 ✓ (98 tests); falta cablear UI (tomar-pedido/detalle/menú público) |
-| **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | ⬜ |
+| **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 106 tests), verificado en Chrome; sin migración; export pend. VO-1 · [feat](docs/features/016-reportes-ampliados/00-encuadre.md) |
 | **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | ⬜ |
 
 ## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)

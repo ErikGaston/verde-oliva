@@ -39,3 +39,11 @@ export function diaCordoba(d: Date): string {
   const p = partesCordoba(d);
   return `${p.year}-${p.month}-${p.day}`;
 }
+
+/**
+ * Hora local (0-23) en Córdoba, para agrupar por hora del día (horas pico).
+ * El `% 24` cubre que algunos motores devuelven "24" para la medianoche.
+ */
+export function horaCordoba(d: Date): number {
+  return Number(partesCordoba(d).hour) % 24;
+}

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VO-28 · Reportes ampliados — prototipo</title>
+<style>
+  :root{
+    --olive-50:#f4f6ee;--olive-100:#e7edda;--olive-200:#cfdbb6;--olive-300:#aec088;
+    --olive-400:#90a85f;--olive-500:#6f8a43;--olive-600:#566d33;--olive-700:#43552a;
+    --olive-800:#374525;--olive-900:#2f3a22;--cream:#faf7f0;--surface:#fff;--ink:#26231d;
+    --muted:#6f6a60;--line:#eae3d6;--terra:#c2541f;--amber:#b45309;--canvas:#f1ece1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--canvas);color:var(--ink);padding:18px}
+  .frame{max-width:1180px;margin:0 auto;background:var(--cream);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .disp{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+  .head{display:flex;align-items:center;justify-content:space-between;padding:18px 28px 6px}
+  .head h1{font-family:'Bricolage Grotesque',sans-serif;font-size:26px;letter-spacing:-.02em}
+  .head .sub{color:var(--muted);font-size:13px;margin-top:2px}
+  /* toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 28px 16px}
+  .pill{display:flex;align-items:center;gap:8px;height:46px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 14px;font-size:14px}
+  .pill .lbl{color:var(--muted)}
+  .pill .val{font-weight:700}
+  .presets{display:flex;gap:4px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:4px;margin-left:4px}
+  .presets button{height:36px;border:0;background:transparent;border-radius:9px;padding:0 14px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit}
+  .presets button.on{background:var(--olive-700);color:var(--cream)}
+  .exp{margin-left:auto;display:flex;align-items:center;gap:8px;height:46px;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:0 16px;font-weight:600;font-size:14px;color:var(--muted)}
+  .body{padding:0 28px 28px}
+  /* tiles */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .tile{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:18px}
+  .tile.strong{background:var(--olive-700);color:var(--cream);border-color:var(--olive-700)}
+  .tile .k{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .tile.strong .k{color:rgba(250,247,240,.7)}
+  .tile .v{font-family:'Bricolage Grotesque',sans-serif;font-size:34px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+  .tile .f{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .tile.strong .f{color:rgba(250,247,240,.6)}
+  /* cards */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .card{border:1px solid var(--line);background:var(--surface);border-radius:18px;padding:18px}
+  .card h2{font-family:'Bricolage Grotesque',sans-serif;font-size:15px;letter-spacing:-.01em}
+  .card .ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .card .ch .note{font-size:12.5px;color:var(--muted)}
+  /* vertical bars */
+  .vbars{display:flex;align-items:flex-end;gap:8px;height:128px}
+  .vbars .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
+  .vbars .bar{width:100%;border-radius:5px 5px 0 0;background:var(--olive-400)}
+  .vbars .bar.peak{background:var(--olive-700)}
+  .vbars .cap{font-size:10px;color:var(--muted)}
+  /* ranked list (top productos) */
+  .rank{display:flex;flex-direction:column;gap:11px}
+  .rank .it{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px}
+  .rank .n{font-weight:800;color:var(--olive-600);font-size:14px}
+  .rank .meta{min-width:0}
+  .rank .nm{font-weight:600;font-size:14px}
+  .rank .track{height:8px;border-radius:5px;background:var(--olive-100);margin-top:5px;overflow:hidden}
+  .rank .fill{height:100%;border-radius:5px;background:var(--olive-500)}
+  .rank .qty{text-align:right;font-size:13px}
+  .rank .qty b{font-family:'Bricolage Grotesque',sans-serif;font-size:16px}
+  .rank .qty span{display:block;color:var(--muted);font-size:12px}
+  /* desglose segmented + hbars */
+  .seg{display:flex;gap:4px;border:1px solid var(--line);background:var(--canvas);border-radius:11px;padding:3px}
+  .seg button{height:32px;border:0;background:transparent;border-radius:8px;padding:0 14px;font-weight:600;color:var(--muted);cursor:pointer;font-family:inherit;font-size:13px}
+  .seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
+  .hbars{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+  .hbars .hb{display:grid;grid-template-columns:120px 1fr 96px;align-items:center;gap:12px}
+  .hbars .hb .lab{font-size:14px;font-weight:600}
+  .hbars .hb .track{height:16px;border-radius:8px;background:var(--olive-100);overflow:hidden}
+  .hbars .hb .fill{height:100%;border-radius:8px;background:var(--olive-500)}
+  .hbars .hb .amt{text-align:right;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15px}
+  .hbars .hb .amt small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;font-family:'Space Grotesk',sans-serif}
+  .tag{font-size:12px;color:var(--muted)}
+  .dimnote{display:none}
+</style>
+</head>
+<body>
+  <div class="frame">
+    <div class="head">
+      <div>
+        <h1>Reportes</h1>
+        <div class="sub">Lo que vende el local, por período</div>
+      </div>
+      <div class="tag">1 dic — 18 dic · 11 pedidos</div>
+    </div>
+
+    <!-- Toolbar (igual que VO-12) -->
+    <div class="toolbar">
+      <div class="pill"><span class="lbl">Desde</span><span class="val">01/12</span></div>
+      <span style="color:var(--muted)">—</span>
+      <div class="pill"><span class="lbl">Hasta</span><span class="val">18/12</span></div>
+      <div class="presets">
+        <button>Hoy</button><button class="on">Este mes</button><button>Mes pasado</button>
+      </div>
+      <div class="exp">↓ Exportar</div>
+    </div>
+
+    <div class="body">
+      <!-- Tiles: 4º nuevo = % cancelados -->
+      <div class="tiles">
+        <div class="tile strong"><div class="k">Total vendido</div><div class="v">$152.300</div><div class="f">1/12 al 18/12</div></div>
+        <div class="tile"><div class="k">Pedidos</div><div class="v">10</div><div class="f">7 envío · 3 retiran</div></div>
+        <div class="tile"><div class="k">Ticket promedio</div><div class="v">$15.230</div><div class="f">Por pedido</div></div>
+        <div class="tile"><div class="k">Cancelados</div><div class="v">9%</div><div class="f">1 de 11 pedidos</div></div>
+      </div>
+
+      <!-- Charts: Ventas por día (existente) + Horas pico (nuevo) -->
+      <div class="row2">
+        <div class="card">
+          <div class="ch"><h2>Ventas por día</h2><span class="note">por fecha</span></div>
+          <div class="vbars">
+            <div class="col"><div class="bar" style="height:38%"></div><div class="cap">1</div></div>
+            <div class="col"><div class="bar" style="height:58%"></div><div class="cap">4</div></div>
+            <div class="col"><div class="bar" style="height:70%"></div><div class="cap">7</div></div>
+            <div class="col"><div class="bar" style="height:34%"></div><div class="cap">11</div></div>
+            <div class="col"><div class="bar" style="height:92%"></div><div class="cap">14</div></div>
+            <div class="col"><div class="bar" style="height:64%"></div><div class="cap">15</div></div>
+            <div class="col"><div class="bar" style="height:78%"></div><div class="cap">17</div></div>
+            <div class="col"><div class="bar" style="height:100%"></div><div class="cap">18</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><h2>Horas pico</h2><span class="note">pedidos por hora</span></div>
+          <div class="vbars">
+            <div class="col"><div class="bar" style="height:20%"></div><div class="cap">19</div></div>
+            <div class="col"><div class="bar peak" style="height:100%"></div><div class="cap">20</div></div>
+            <div class="col"><div class="bar peak" style="height:80%"></div><div class="cap">21</div></div>
+            <div class="col"><div class="bar" style="height:40%"></div><div class="cap">22</div></div>
+            <div class="col"><div class="bar" style="height:20%"></div><div class="cap">23</div></div>
+          </div>
+          <p class="note" style="margin-top:10px">Pico entre las <b>20 y 21 h</b> — 6 de 10 pedidos.</p>
+        </div>
+      </div>
+
+      <!-- Top productos (nuevo) -->
+      <div class="card" style="margin-top:14px">
+        <div class="ch"><h2>Top de productos</h2><span class="note">por cantidad vendida</span></div>
+        <div class="rank">
+          <div class="it"><span class="n">1</span><div class="meta"><div class="nm">Lomo completo</div><div class="track"><div class="fill" style="width:100%"></div></div></div><div class="qty"><b>18</b><span>$108.000</span></div></div>
+          <div class="it"><span class="n">2</span><div class="meta"><div class="nm">Pizza napolitana</div><div class="track"><div class="fill" style="width:72%"></div></div></div><div class="qty"><b>13</b><span>$104.000</span></div></div>
+          <div class="it"><span class="n">3</span><div class="meta"><div class="nm">Empanada de carne</div><div class="track"><div class="fill" style="width:61%"></div></div></div><div class="qty"><b>11</b><span>$17.050</span></div></div>
+          <div class="it"><span class="n">4</span><div class="meta"><div class="nm">Hamburguesa doble</div><div class="track"><div class="fill" style="width:50%"></div></div></div><div class="qty"><b>9</b><span>$62.100</span></div></div>
+          <div class="it"><span class="n">5</span><div class="meta"><div class="nm">Gaseosa 1.5 L</div><div class="track"><div class="fill" style="width:33%"></div></div></div><div class="qty"><b>6</b><span>$12.000</span></div></div>
+        </div>
+      </div>
+
+      <!-- Desglose por dimensión con selector (nuevo) -->
+      <div class="card" style="margin-top:14px">
+        <div class="ch">
+          <h2>Ventas por…</h2>
+          <div class="seg">
+            <button class="on" data-dim="rubro">Rubro</button>
+            <button data-dim="origen">Origen</button>
+            <button data-dim="zona">Zona</button>
+          </div>
+        </div>
+        <!-- RUBRO -->
+        <div class="hbars dim" data-dim="rubro">
+          <div class="hb"><span class="lab">Lomos</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="amt">$58.400<small>38%</small></span></div>
+          <div class="hb"><span class="lab">Pizzas</span><div class="track"><div class="fill" style="width:72%"></div></div><span class="amt">$42.100<small>28%</small></span></div>
+          <div class="hb"><span class="lab">Hamburguesas</span><div class="track"><div class="fill" style="width:51%"></div></div><span class="amt">$29.800<small>20%</small></span></div>
+          <div class="hb"><span class="lab">Empanadas</span><div class="track"><div class="fill" style="width:30%"></div></div><span class="amt">$17.000<small>11%</small></span></div>
+          <div class="hb"><span class="lab">Bebidas</span><div class="track"><div class="fill" style="width:9%"></div></div><span class="amt">$5.000<small>3%</small></span></div>
+        </div>
+        <!-- ORIGEN -->
+        <div class="hbars dim dimnote" data-dim="origen">
+          <div class="hb"><span class="lab">WhatsApp</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="amt">$96.900<small>64%</small></span></div>
+          <div class="hb"><span class="lab">Mostrador</span><div class="track"><div class="fill" style="width:38%"></div></div><span class="amt">$36.400<small>24%</small></span></div>
+          <div class="hb"><span class="lab">Teléfono</span><div class="track"><div class="fill" style="width:19%"></div></div><span class="amt">$19.000<small>12%</small></span></div>
+        </div>
+        <!-- ZONA -->
+        <div class="hbars dim dimnote" data-dim="zona">
+          <div class="hb"><span class="lab">Centro</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="amt">$48.200<small>45%</small></span></div>
+          <div class="hb"><span class="lab">Nueva Córdoba</span><div class="track"><div class="fill" style="width:66%"></div></div><span class="amt">$31.800<small>29%</small></span></div>
+          <div class="hb"><span class="lab">Alberdi</span><div class="track"><div class="fill" style="width:40%"></div></div><span class="amt">$19.400<small>18%</small></span></div>
+          <div class="hb"><span class="lab">Güemes</span><div class="track"><div class="fill" style="width:18%"></div></div><span class="amt">$8.600<small>8%</small></span></div>
+          <p class="note" style="margin-top:2px">Solo pedidos con envío.</p>
+        </div>
+      </div>
+
+      <p class="tag" style="margin-top:16px">La tabla de pedidos del período (VO-12) sigue abajo, sin cambios.</p>
+    </div>
+  </div>
+
+<script>
+  // Selector del desglose (solo para que se sienta en el prototipo)
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var dim = b.dataset.dim;
+      document.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on', x===b)});
+      document.querySelectorAll('.dim').forEach(function(d){
+        d.classList.toggle('dimnote', d.dataset.dim!==dim);
+      });
+    });
+  });
+</script>
+</body>
+</html>

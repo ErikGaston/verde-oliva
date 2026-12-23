@@ -29,3 +29,124 @@ export function ticketPromedio(pedidos: PedidoVenta[]): number {
   if (cantidad === 0) return 0;
   return Math.round(totalVendido(pedidos) / cantidad);
 }
+
+// ───────────────────────────── Reportes ampliados (VO-28) ─────────────────────────────
+// Todos los cortes de plata excluyen cancelados (un cancelado no factura). El único
+// que los cuenta es `porcentajeCancelados` (van en el denominador).
+
+export interface LineaVenta {
+  nombreProducto: string;
+  categoria: string | null; // "rubro"; null = sin rubro
+  cantidad: number;
+  subtotalCentavos: number;
+}
+
+export interface PedidoAnalisis extends PedidoVenta {
+  fecha: Date;
+  origen: string;
+  zonaNombre: string | null; // null = retira (no es envío)
+  detalles: LineaVenta[];
+}
+
+export interface ProductoVendido {
+  nombreProducto: string;
+  cantidad: number;
+  totalCentavos: number;
+}
+
+/** Grupo de un desglose (rubro / origen / zona), ya ordenado de mayor a menor. */
+export interface GrupoVenta {
+  clave: string;
+  totalCentavos: number;
+}
+
+export interface PedidosEnHora {
+  hora: number; // 0-23, hora local Córdoba
+  cantidad: number;
+}
+
+/** % de pedidos cancelados sobre el total del rango (0-100, redondeado). 0 si no hay pedidos. */
+export function porcentajeCancelados(pedidos: PedidoVenta[]): number {
+  if (pedidos.length === 0) return 0;
+  const cancelados = pedidos.filter((p) => p.estado === 'cancelado').length;
+  return Math.round((cancelados / pedidos.length) * 100);
+}
+
+/**
+ * Top de productos por cantidad de unidades vendidas (solo no cancelados).
+ * Desempata por monto y después por nombre, para que el orden sea estable.
+ */
+export function topProductos(pedidos: PedidoAnalisis[], limite = 5): ProductoVendido[] {
+  const map = new Map<string, ProductoVendido>();
+  for (const p of pedidos.filter(cuenta)) {
+    for (const l of p.detalles) {
+      const acc = map.get(l.nombreProducto) ?? {
+        nombreProducto: l.nombreProducto,
+        cantidad: 0,
+        totalCentavos: 0,
+      };
+      acc.cantidad += l.cantidad;
+      acc.totalCentavos += l.subtotalCentavos;
+      map.set(l.nombreProducto, acc);
+    }
+  }
+  return [...map.values()]
+    .sort(
+      (a, b) =>
+        b.cantidad - a.cantidad ||
+        b.totalCentavos - a.totalCentavos ||
+        a.nombreProducto.localeCompare(b.nombreProducto, 'es'),
+    )
+    .slice(0, limite);
+}
+
+/** Agrupa valores en grupos ordenados de mayor a menor total. */
+function agrupar(entradas: Iterable<[string, number]>): GrupoVenta[] {
+  const map = new Map<string, number>();
+  for (const [clave, monto] of entradas) {
+    map.set(clave, (map.get(clave) ?? 0) + monto);
+  }
+  return [...map.entries()]
+    .map(([clave, totalCentavos]) => ({ clave, totalCentavos }))
+    .sort((a, b) => b.totalCentavos - a.totalCentavos || a.clave.localeCompare(b.clave, 'es'));
+}
+
+/** Ventas por rubro (suma de subtotales de línea por categoría; no cancelados). */
+export function ventasPorRubro(pedidos: PedidoAnalisis[]): GrupoVenta[] {
+  const entradas: [string, number][] = [];
+  for (const p of pedidos.filter(cuenta)) {
+    for (const l of p.detalles) {
+      entradas.push([l.categoria ?? 'Sin rubro', l.subtotalCentavos]);
+    }
+  }
+  return agrupar(entradas);
+}
+
+/** Ventas por origen del pedido (total del pedido por origen; no cancelados). */
+export function ventasPorOrigen(pedidos: PedidoAnalisis[]): GrupoVenta[] {
+  return agrupar(pedidos.filter(cuenta).map((p) => [p.origen, p.totalCentavos]));
+}
+
+/** Ventas por zona de envío (total del pedido; solo envíos no cancelados). */
+export function ventasPorZona(pedidos: PedidoAnalisis[]): GrupoVenta[] {
+  const entradas: [string, number][] = [];
+  for (const p of pedidos.filter(cuenta)) {
+    if (p.zonaNombre !== null) entradas.push([p.zonaNombre, p.totalCentavos]);
+  }
+  return agrupar(entradas);
+}
+
+/**
+ * Pedidos por hora del día (0-23, zona Córdoba; no cancelados), ordenado por hora.
+ * Devuelve solo las horas con al menos un pedido.
+ */
+export function pedidosPorHora(pedidos: PedidoAnalisis[], hora: (d: Date) => number): PedidosEnHora[] {
+  const map = new Map<number, number>();
+  for (const p of pedidos.filter(cuenta)) {
+    const h = hora(p.fecha);
+    map.set(h, (map.get(h) ?? 0) + 1);
+  }
+  return [...map.entries()]
+    .map(([h, cantidad]) => ({ hora: h, cantidad }))
+    .sort((a, b) => a.hora - b.hora);
+}
