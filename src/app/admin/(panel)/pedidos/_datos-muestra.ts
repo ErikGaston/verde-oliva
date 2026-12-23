@@ -41,8 +41,17 @@ export type PedidoMuestra = Pick<
   | 'recargoCentavos'
   | 'totalCentavos'
   | 'notas'
+  | 'listoEn'
+  | 'enCaminoEn'
+  | 'entregadoEn'
+  | 'canceladoEn'
   | 'creadoEn'
-> & { detalles: DetalleMuestra[] };
+> & {
+  detalles: DetalleMuestra[];
+  // Nombres para mostrar (en la base real salen del join con usuarios, VO-1).
+  responsable: string | null;
+  canceladoPorNombre: string | null;
+};
 
 // Fecha fija de muestra (jueves 2026-12-22). Se reemplaza por los pedidos reales
 // en VO-9 sobre la base migrada (VO-1).
@@ -67,6 +76,12 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     pagaConCentavos: 3_000_000,
     descuentoCentavos: 0,
     recargoCentavos: 0,
+    responsable: 'Gabi',
+    canceladoPorNombre: null,
+    listoEn: null,
+    enCaminoEn: null,
+    entregadoEn: null,
+    canceladoEn: null,
     creadoEn: hoyA('21:04'),
     detalles: [
       { nombreProducto: 'Lomo a caballo', cantidad: 2, precioUnitarioCentavos: 730_000, subtotalCentavos: 1_460_000 },
@@ -88,6 +103,12 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     pagaConCentavos: 1_000_000,
     descuentoCentavos: 0,
     recargoCentavos: 0,
+    responsable: 'Lucía',
+    canceladoPorNombre: null,
+    listoEn: hoyA('21:05'),
+    enCaminoEn: null,
+    entregadoEn: hoyA('21:12'),
+    canceladoEn: null,
     creadoEn: hoyA('20:58'),
     detalles: [
       { nombreProducto: 'Hamburguesa doble', cantidad: 1, precioUnitarioCentavos: 690_000, subtotalCentavos: 690_000 },
@@ -96,7 +117,7 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
   },
   {
     id: 1040,
-    estado: 'listo',
+    estado: 'en_camino',
     origen: 'whatsapp',
     clienteNombre: 'Diego Ramírez',
     clienteTelefono: '351 555 1212',
@@ -109,6 +130,12 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     pagaConCentavos: null,
     descuentoCentavos: 100_000,
     recargoCentavos: 0,
+    responsable: 'Diego',
+    canceladoPorNombre: null,
+    listoEn: hoyA('20:58'),
+    enCaminoEn: hoyA('21:10'),
+    entregadoEn: null,
+    canceladoEn: null,
     creadoEn: hoyA('20:49'),
     detalles: [
       { nombreProducto: 'Pizza napolitana', cantidad: 1, precioUnitarioCentavos: 800_000, subtotalCentavos: 800_000 },
@@ -130,6 +157,12 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     pagaConCentavos: null,
     descuentoCentavos: 0,
     recargoCentavos: 0,
+    responsable: 'Gabi',
+    canceladoPorNombre: 'Gabi',
+    listoEn: null,
+    enCaminoEn: null,
+    entregadoEn: null,
+    canceladoEn: hoyA('20:45'),
     creadoEn: hoyA('20:40'),
     detalles: [
       { nombreProducto: 'Empanada de carne', cantidad: 4, precioUnitarioCentavos: 155_000, subtotalCentavos: 620_000 },
@@ -150,6 +183,12 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     pagaConCentavos: null,
     descuentoCentavos: 0,
     recargoCentavos: 0,
+    responsable: 'Gabi',
+    canceladoPorNombre: null,
+    listoEn: hoyA('20:40'),
+    enCaminoEn: hoyA('20:48'),
+    entregadoEn: hoyA('20:58'),
+    canceladoEn: null,
     creadoEn: hoyA('20:31'),
     detalles: [
       { nombreProducto: 'Muzzarella grande', cantidad: 1, precioUnitarioCentavos: 890_000, subtotalCentavos: 890_000 },
@@ -171,6 +210,12 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     pagaConCentavos: null,
     descuentoCentavos: 0,
     recargoCentavos: 0,
+    responsable: 'Lucía',
+    canceladoPorNombre: null,
+    listoEn: hoyA('20:28'),
+    enCaminoEn: null,
+    entregadoEn: hoyA('20:33'),
+    canceladoEn: null,
     creadoEn: hoyA('20:22'),
     detalles: [
       { nombreProducto: 'Muzzarella grande', cantidad: 1, precioUnitarioCentavos: 890_000, subtotalCentavos: 890_000 },

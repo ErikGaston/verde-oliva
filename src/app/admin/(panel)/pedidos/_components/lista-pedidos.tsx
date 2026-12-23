@@ -17,6 +17,7 @@ const ESTADOS: { valor: FiltroEstado; label: string }[] = [
   { valor: 'todos', label: 'Todos' },
   { valor: 'en_preparacion', label: 'En prep.' },
   { valor: 'listo', label: 'Listo' },
+  { valor: 'en_camino', label: 'En camino' },
   { valor: 'entregado', label: 'Entregado' },
   { valor: 'cancelado', label: 'Cancelado' },
 ];

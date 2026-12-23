@@ -1,5 +1,6 @@
 'use server';
 
+import { auth } from '@/auth';
 import { estadoPedido } from '@/lib/db/schema';
 import {
   type EstadoPedido,
@@ -36,14 +37,19 @@ export async function cambiarEstadoPedido(
   const id = leerId(formData);
   const actual = leerEstado(formData, 'estadoActual');
   const nuevo = leerEstado(formData, 'nuevoEstado');
+  // En "listo" la transición depende de si es envío (va a en_camino) o retira
+  // (va directo a entregado). Ver src/lib/pedidos/estado.ts (VO-25).
+  const esEnvio = formData.get('entregaDomicilio') === '1';
 
   if (id === null || actual === null || nuevo === null) {
     return { estado: 'error', mensaje: 'No se pudo leer el pedido.' };
   }
-  if (!puedeTransicionar(actual, nuevo)) {
+  if (!puedeTransicionar(actual, nuevo, esEnvio)) {
     return { estado: 'error', mensaje: 'Esa transición de estado no es válida.' };
   }
 
+  // TODO (VO-1): sellar el timestamp de la transición (listo_en/en_camino_en/
+  // entregado_en) al persistir el cambio de estado.
   return {
     estado: 'ok',
     mensaje: `Pedido #${id} marcado "${ESTADO_LABEL_LARGO[nuevo]}". Se guardará al conectar la base (VO-1).`,
@@ -65,9 +71,14 @@ export async function cancelarPedido(
     return { estado: 'error', mensaje: 'Este pedido ya no se puede cancelar.' };
   }
 
+  // Quién cancela (VO-25): se registra como `cancelado_por`. TODO (VO-1): guardar
+  // el usuario_id de la sesión y el timestamp `cancelado_en` al persistir.
+  const session = await auth();
+  const porQuien = session?.user?.name ? ` por ${session.user.name}` : '';
+
   return {
     estado: 'ok',
-    mensaje: `Pedido #${id} cancelado. Se guardará al conectar la base (VO-1).`,
+    mensaje: `Pedido #${id} cancelado${porQuien}. Se guardará al conectar la base (VO-1).`,
   };
 }
 

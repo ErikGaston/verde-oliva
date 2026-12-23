@@ -14,9 +14,12 @@ import {
 // enteros que usaba el legacy. Zona horaria de las fechas: Postgres guarda
 // timestamptz; el formateo a America/Argentina/Cordoba va en la capa de vista.
 
+// `en_camino` (VO-25) es un paso opcional solo para envíos; el que retira lo
+// saltea. Ver la máquina de estados en src/lib/pedidos/estado.ts.
 export const estadoPedido = pgEnum('estado_pedido', [
   'en_preparacion',
   'listo',
+  'en_camino',
   'entregado',
   'cancelado',
 ]);
@@ -75,6 +78,14 @@ export const pedidos = pgTable('pedidos', {
   recargoCentavos: integer('recargo_centavos').notNull().default(0),
   totalCentavos: integer('total_centavos').notNull().default(0),
   notas: text('notas'),
+  // Responsable (VO-25): quién tomó el pedido y quién lo canceló.
+  usuarioId: integer('usuario_id').references(() => usuarios.id),
+  canceladoPor: integer('cancelado_por').references(() => usuarios.id),
+  // Timestamps por transición (VO-25): para medir tiempos de preparación/entrega.
+  listoEn: timestamp('listo_en', { withTimezone: true }),
+  enCaminoEn: timestamp('en_camino_en', { withTimezone: true }),
+  entregadoEn: timestamp('entregado_en', { withTimezone: true }),
+  canceladoEn: timestamp('cancelado_en', { withTimezone: true }),
   creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
   actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
 });
