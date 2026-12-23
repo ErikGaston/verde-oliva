@@ -53,6 +53,18 @@ export const productos = pgTable('productos', {
   actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Adicionales con precio (VO-27): lista GLOBAL de extras (cheddar, huevo…) que
+// el operador o el cliente tildan sobre cualquier ítem. No se asocia a rubro ni
+// producto en el MVP (decisión D4).
+export const adicionales = pgTable('adicionales', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 80 }).notNull(),
+  precioCentavos: integer('precio_centavos').notNull(),
+  activo: boolean('activo').notNull().default(true),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
 // Zonas de reparto con su costo de envío (decisión del 17/12/2026).
 export const zonasEnvio = pgTable('zonas_envio', {
   id: serial('id').primaryKey(),
@@ -104,6 +116,20 @@ export const detallesPedido = pgTable('detalles_pedido', {
   subtotalCentavos: integer('subtotal_centavos').notNull(),
 });
 
+// Snapshot de un adicional tildado en una línea (VO-27): nombre y precio al
+// momento de la venta, para que el histórico no cambie si después se edita el
+// adicional. `adicionalId` queda como referencia pero es nullable (el adicional
+// puede darse de baja sin romper los pedidos viejos).
+export const detalleAdicionales = pgTable('detalle_adicionales', {
+  id: serial('id').primaryKey(),
+  detalleId: integer('detalle_id')
+    .notNull()
+    .references(() => detallesPedido.id, { onDelete: 'cascade' }),
+  adicionalId: integer('adicional_id').references(() => adicionales.id),
+  nombre: varchar('nombre', { length: 80 }).notNull(),
+  precioCentavos: integer('precio_centavos').notNull(),
+});
+
 // Contraseña SIEMPRE hasheada (bcrypt/argon2), nunca en texto plano como la
 // tabla Usuario del legacy.
 export const usuarios = pgTable('usuarios', {
@@ -123,13 +149,31 @@ export const pedidosRelations = relations(pedidos, ({ one, many }) => ({
   detalles: many(detallesPedido),
 }));
 
-export const detallesPedidoRelations = relations(detallesPedido, ({ one }) => ({
-  pedido: one(pedidos, {
-    fields: [detallesPedido.pedidoId],
-    references: [pedidos.id],
+export const detallesPedidoRelations = relations(
+  detallesPedido,
+  ({ one, many }) => ({
+    pedido: one(pedidos, {
+      fields: [detallesPedido.pedidoId],
+      references: [pedidos.id],
+    }),
+    producto: one(productos, {
+      fields: [detallesPedido.productoId],
+      references: [productos.id],
+    }),
+    adicionales: many(detalleAdicionales),
   }),
-  producto: one(productos, {
-    fields: [detallesPedido.productoId],
-    references: [productos.id],
+);
+
+export const detalleAdicionalesRelations = relations(
+  detalleAdicionales,
+  ({ one }) => ({
+    detalle: one(detallesPedido, {
+      fields: [detalleAdicionales.detalleId],
+      references: [detallesPedido.id],
+    }),
+    adicional: one(adicionales, {
+      fields: [detalleAdicionales.adicionalId],
+      references: [adicionales.id],
+    }),
   }),
-}));
+);
