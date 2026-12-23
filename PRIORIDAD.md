@@ -134,11 +134,11 @@ avisá y corregilo, no improvises.
     Sesión [ce3654]. **No está terminado**: verificar el PIN (bcrypt), persistir, generar el `.xlsx` y
     rate-limit del fichaje = pend. VO-1. Carpetas `019`/`021`/`022`. El link "Horas" en el rail ya está
     (lo agregó [a18b1f]).
-- **Próximo paso del camino crítico:** **VO-18 desplegado el 23/12** — app + Postgres en Railway,
-  landing **en vivo** en `https://somosverdeoliva.com.ar` (HTTPS). Para que ande el **admin** falta,
-  sobre el Railway ya armado: setear **`AUTH_SECRET`**, aplicar **migraciones** (`npm run db:migrate`)
-  y **seed** (`npm run db:seed`). VO-1 (entorno ejecutable) queda cubierto por el Postgres de Railway en
-  producción; el `.env` local y migraciones+seed siguen pendientes. Detalle en la nota de infra (Fase 3).
+- **Próximo paso del camino crítico:** **VO-20 desplegado el 23/12** — `somosverdeoliva.com.ar` sirve el
+  **menú real desde la base** (94 productos) y el **admin funciona** (login OK). Migraciones + seed corren
+  solas en el **pre-deploy command** de Railway (`npm run db:migrate && npm run db:seed`). VO-1 (entorno
+  ejecutable) **cubierto en producción**. **Pendientes:** definir el **usage limit (~USD 15-20)** en Railway
+  (tope de gasto) y VO-19 (tickeadora, con Gabi). El **menú desktop** (VO-017) lo sigue otra sesión.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). Implementación real pend. VO-1/VO-8.
 - **Datos reales que faltan (los trae Erik/Gabi):** carta con precios, nº de WhatsApp, zonas + costos,
   empleados, monto del mínimo de pedido.
@@ -221,9 +221,9 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 
 | Ticket | Qué | Esf. | Dep. | Estado |
 |---|---|---|---|---|
-| **VO-18** | Deploy en Railway (app + Postgres, usage limit, migraciones en release). *(Producción: solo con pedido explícito de Erik.)* | ~0.5 día | Fase 1 mín. | 🟡 [dd6dfa] App + Postgres desplegados, landing **en vivo** en `https://somosverdeoliva.com.ar` (23/12). Falta: `AUTH_SECRET`, migraciones y seed para el admin; definir usage limit. Ver nota de infra. |
+| **VO-18** | Deploy en Railway (app + Postgres, usage limit, migraciones en release). *(Producción: solo con pedido explícito de Erik.)* | ~0.5 día | Fase 1 mín. | ✅ [dd6dfa] Desplegado 23/12: app + Postgres + dominio con HTTPS; `AUTH_SECRET` cargado, migraciones + seed corren en el **pre-deploy command**. Admin funcional. **Falta solo el usage limit (~USD 15-20).** Ver nota de infra. |
 | **VO-19** | Instalar la tickeadora en el POS + smoke test de impresión real. *(Hardware; con Gabi.)* | — | VO-11, VO-18 | ⬜ |
-| **VO-20** | Carga del catálogo real + **corte del sistema viejo** (métrica 1). | — | todo lo anterior | 🟡 [d16145] Seed con la carta real (94 productos, 10 rubros, 4 adicionales) + menú público enganchado a la DB; commiteado en `development` (a2e8d03), build verde. Precios del Canva **tal cual** (Erik, 23/12). Falta deploy: env vars + pre-deploy migrate/seed + merge a production. Carta en [docs/producto/carta.md](docs/producto/carta.md). |
+| **VO-20** | Carga del catálogo real + **corte del sistema viejo** (métrica 1). | — | todo lo anterior | 🟢 [d16145] **Catálogo real en vivo (23/12):** seed con la carta (94 productos, 10 rubros, 4 adicionales) desplegado; el menú público sirve desde la DB. Precios del Canva tal cual (Erik). Carta en [docs/producto/carta.md](docs/producto/carta.md). *(El **corte del sistema viejo** = aparte, operativo con Gabi.)* |
 
 > **Infra — dominio, DNS y email (23/12/2026, hecho con Erik; para VO-18).**
 > - **Dominio:** `somosverdeoliva.com.ar`, registrado en **nic.ar** (alta 23/12/2026, vence 23/12/2027).
