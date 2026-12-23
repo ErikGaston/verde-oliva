@@ -1,5 +1,6 @@
 'use server';
 
+import { auth } from '@/auth';
 import { precioCorto } from '@/lib/dinero';
 import { armarPedido } from '@/lib/pedidos/armado';
 import { pedidoInputSchema } from '@/lib/validaciones/pedido';
@@ -25,6 +26,22 @@ function texto(formData: FormData, campo: string): string | undefined {
   return v === '' ? undefined : v;
 }
 
+function entero(formData: FormData, campo: string): number {
+  return Number(formData.get(campo) ?? 0) || 0;
+}
+
+// Lee los campos de pago (VO-24). El ajuste (descuento/recargo) es SOLO admin:
+// si el usuario no es admin, se ignora lo que mande el cliente (no se confía).
+function leerPago(formData: FormData, esAdmin: boolean) {
+  const pagaConRaw = String(formData.get('pagaConCentavos') ?? '');
+  return {
+    formaPago: formData.get('formaPago'),
+    pagaConCentavos: pagaConRaw ? Number(pagaConRaw) : undefined,
+    descuentoCentavos: esAdmin ? entero(formData, 'descuentoCentavos') : 0,
+    recargoCentavos: esAdmin ? entero(formData, 'recargoCentavos') : 0,
+  };
+}
+
 /**
  * Cierra el pedido tomado en el admin. TODO (VO-1): `auth()`, buscar el costo de
  * envío real por `zonaEnvioId` (no confiar en el cliente), persistir pedido +
@@ -41,6 +58,8 @@ export async function cerrarPedido(
     return { estado: 'error', errores: { lineas: 'No se pudo leer el pedido.' }, mensaje: 'Revisá el pedido.' };
   }
 
+  const session = await auth();
+  const esAdmin = session?.user?.rol === 'admin';
   const entregaDomicilio = formData.get('entregaDomicilio') === '1';
   const zonaRaw = String(formData.get('zonaEnvioId') ?? '');
 
@@ -53,6 +72,7 @@ export async function cerrarPedido(
     zonaEnvioId: zonaRaw ? Number(zonaRaw) : undefined,
     notas: texto(formData, 'notas'),
     lineas,
+    ...leerPago(formData, esAdmin),
   });
 
   if (!parsed.success) {
@@ -66,7 +86,10 @@ export async function cerrarPedido(
   // Stub: el costo de envío real lo resolverá el servidor por zona en VO-1. Por
   // ahora se toma el que calculó la UI (solo para mostrar el total validado).
   const costoEnvioCentavos = entregaDomicilio ? Number(formData.get('costoEnvioCentavos') ?? 0) || 0 : 0;
-  const armado = armarPedido(parsed.data.lineas, costoEnvioCentavos);
+  const armado = armarPedido(parsed.data.lineas, costoEnvioCentavos, {
+    descuentoCentavos: parsed.data.descuentoCentavos,
+    recargoCentavos: parsed.data.recargoCentavos,
+  });
 
   return {
     estado: 'pendiente',
@@ -98,6 +121,8 @@ export async function editarPedido(
     return { estado: 'error', errores: { lineas: 'No se pudo leer el pedido.' }, mensaje: 'Revisá el pedido.' };
   }
 
+  const session = await auth();
+  const esAdmin = session?.user?.rol === 'admin';
   const entregaDomicilio = formData.get('entregaDomicilio') === '1';
   const zonaRaw = String(formData.get('zonaEnvioId') ?? '');
 
@@ -110,6 +135,7 @@ export async function editarPedido(
     zonaEnvioId: zonaRaw ? Number(zonaRaw) : undefined,
     notas: texto(formData, 'notas'),
     lineas,
+    ...leerPago(formData, esAdmin),
   });
 
   if (!parsed.success) {
@@ -121,7 +147,10 @@ export async function editarPedido(
   }
 
   const costoEnvioCentavos = entregaDomicilio ? Number(formData.get('costoEnvioCentavos') ?? 0) || 0 : 0;
-  const armado = armarPedido(parsed.data.lineas, costoEnvioCentavos);
+  const armado = armarPedido(parsed.data.lineas, costoEnvioCentavos, {
+    descuentoCentavos: parsed.data.descuentoCentavos,
+    recargoCentavos: parsed.data.recargoCentavos,
+  });
 
   return {
     estado: 'pendiente',

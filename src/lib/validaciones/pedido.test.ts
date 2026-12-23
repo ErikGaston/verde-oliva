@@ -11,6 +11,7 @@ const lineaOk = {
 test('acepta un pedido de mostrador que retira (sin envío)', () => {
   const r = pedidoInputSchema.parse({
     origen: 'mostrador',
+    formaPago: 'efectivo',
     lineas: [lineaOk],
   });
   assert.equal(r.origen, 'mostrador');
@@ -21,6 +22,7 @@ test('acepta un pedido de mostrador que retira (sin envío)', () => {
 test('acepta un envío con dirección y zona', () => {
   const r = pedidoInputSchema.parse({
     origen: 'whatsapp',
+    formaPago: 'efectivo',
     entregaDomicilio: true,
     direccion: 'Aguaribay 61',
     zonaEnvioId: 3,

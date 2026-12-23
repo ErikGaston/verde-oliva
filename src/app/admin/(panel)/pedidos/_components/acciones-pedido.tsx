@@ -21,10 +21,12 @@ const INICIAL: ResultadoAccion = { estado: 'inicial' };
 export function AccionesPedido({
   pedidoId,
   estado,
+  esEnvio,
   esAdmin,
 }: {
   pedidoId: number;
   estado: EstadoPedido;
+  esEnvio: boolean;
   esAdmin: boolean;
 }) {
   const [avanceRes, avanzarAccion, avanzando] = useActionState(cambiarEstadoPedido, INICIAL);
@@ -35,7 +37,7 @@ export function AccionesPedido({
   // Qué acción se disparó última, para mostrar su resultado (y no el de otra).
   const [ultima, setUltima] = useState<'avance' | 'cancel' | 'del' | null>(null);
 
-  const proximo = siguienteEstado(estado);
+  const proximo = siguienteEstado(estado, esEnvio);
   const final = esEstadoFinal(estado);
   const res =
     ultima === 'avance' ? avanceRes : ultima === 'cancel' ? cancelRes : ultima === 'del' ? delRes : INICIAL;
@@ -43,11 +45,12 @@ export function AccionesPedido({
   return (
     <div className="space-y-3">
       {/* Avanzar estado: la acción de hora pico */}
-      {puedeAvanzar(estado) && proximo ? (
+      {puedeAvanzar(estado, esEnvio) && proximo ? (
         <form action={avanzarAccion}>
           <input type="hidden" name="pedidoId" value={pedidoId} readOnly />
           <input type="hidden" name="estadoActual" value={estado} readOnly />
           <input type="hidden" name="nuevoEstado" value={proximo} readOnly />
+          <input type="hidden" name="entregaDomicilio" value={esEnvio ? '1' : ''} readOnly />
           <button
             type="submit"
             disabled={avanzando}

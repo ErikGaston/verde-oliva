@@ -2,18 +2,28 @@ import Link from 'next/link';
 import { precioCorto } from '@/lib/dinero';
 import { formatearFechaHoraCordoba } from '@/lib/fechas';
 import { type EstadoPedido, puedeEditar } from '@/lib/pedidos/estado';
+import { calcularVuelto } from '@/lib/pedidos/vuelto';
 import {
   envioPedido,
+  horaCorta,
   type PedidoMuestra,
   subtotalPedido,
   zonaMuestraPorId,
 } from '../_datos-muestra';
-import { ESTADO_BADGE, ESTADO_LABEL_LARGO, ORIGEN_LABEL } from '../_presentacion';
+import { ESTADO_BADGE, ESTADO_LABEL_LARGO, FORMA_PAGO_LABEL, ORIGEN_LABEL } from '../_presentacion';
 import { AccionesPedido } from './acciones-pedido';
 
-const PASOS: { estado: EstadoPedido; label: string }[] = [
+type Paso = { estado: EstadoPedido; label: string };
+// El que retira saltea "En camino" (VO-25); el envío lo incluye.
+const PASOS_RETIRA: Paso[] = [
   { estado: 'en_preparacion', label: 'En preparación' },
   { estado: 'listo', label: 'Listo' },
+  { estado: 'entregado', label: 'Entregado' },
+];
+const PASOS_ENVIO: Paso[] = [
+  { estado: 'en_preparacion', label: 'En preparación' },
+  { estado: 'listo', label: 'Listo' },
+  { estado: 'en_camino', label: 'En camino' },
   { estado: 'entregado', label: 'Entregado' },
 ];
 
@@ -21,7 +31,28 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
   const subtotal = subtotalPedido(pedido);
   const envio = envioPedido(pedido);
   const zona = zonaMuestraPorId(pedido.zonaEnvioId);
-  const pasoActual = PASOS.findIndex((p) => p.estado === pedido.estado);
+  const pasos = pedido.entregaDomicilio ? PASOS_ENVIO : PASOS_RETIRA;
+  const pasoActual = pasos.findIndex((p) => p.estado === pedido.estado);
+  const vuelto =
+    pedido.formaPago === 'efectivo' && pedido.pagaConCentavos
+      ? calcularVuelto(pedido.totalCentavos, pedido.pagaConCentavos)
+      : 0;
+
+  // Hora en que el pedido alcanzó cada paso (VO-25), o null si todavía no.
+  const horaDePaso = (estado: EstadoPedido): Date | null => {
+    switch (estado) {
+      case 'en_preparacion':
+        return pedido.creadoEn;
+      case 'listo':
+        return pedido.listoEn;
+      case 'en_camino':
+        return pedido.enCaminoEn;
+      case 'entregado':
+        return pedido.entregadoEn;
+      default:
+        return null;
+    }
+  };
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -101,10 +132,42 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
                 <span>{precioCorto(envio)}</span>
               </div>
             ) : null}
+            {pedido.descuentoCentavos > 0 ? (
+              <div className="flex justify-between text-terra">
+                <span>Descuento</span>
+                <span>− {precioCorto(pedido.descuentoCentavos)}</span>
+              </div>
+            ) : null}
+            {pedido.recargoCentavos > 0 ? (
+              <div className="flex justify-between text-muted">
+                <span>Recargo</span>
+                <span>+ {precioCorto(pedido.recargoCentavos)}</span>
+              </div>
+            ) : null}
             <div className="flex items-center justify-between border-t border-line pt-2">
               <span className="font-display text-[16px] font-bold">Total</span>
               <span className="font-display text-[22px] font-extrabold">{precioCorto(pedido.totalCentavos)}</span>
             </div>
+          </div>
+
+          {/* Pago (VO-24): forma de pago y, si es efectivo con "paga con", el vuelto. */}
+          <div className="mt-3 space-y-1 border-t border-line pt-3 text-[13.5px] text-muted">
+            <div className="flex justify-between">
+              <span>Forma de pago</span>
+              <span className="font-semibold text-ink">{FORMA_PAGO_LABEL[pedido.formaPago]}</span>
+            </div>
+            {pedido.formaPago === 'efectivo' && pedido.pagaConCentavos ? (
+              <>
+                <div className="flex justify-between">
+                  <span>Paga con</span>
+                  <span>{precioCorto(pedido.pagaConCentavos)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>Vuelto</span>
+                  <span className="font-semibold text-olive-700">{precioCorto(vuelto)}</span>
+                </div>
+              </>
+            ) : null}
           </div>
         </section>
 
@@ -129,13 +192,19 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
             <h2 className="mb-4 font-display text-[16px] font-bold tracking-tight">Estado del pedido</h2>
 
             {pedido.estado === 'cancelado' ? (
-              <div className="rounded-xl bg-terra/10 px-4 py-3 text-[14px] font-semibold text-terra">
-                Pedido cancelado
+              <div className="mb-4 rounded-xl bg-terra/10 px-4 py-3 text-[14px] text-terra">
+                <span className="font-semibold">
+                  Pedido cancelado{pedido.canceladoEn ? ` · ${horaCorta(pedido.canceladoEn)}` : ''}
+                </span>
+                {pedido.canceladoPorNombre ? (
+                  <span className="block text-[13px]">por {pedido.canceladoPorNombre}</span>
+                ) : null}
               </div>
             ) : (
               <div className="mb-5 flex items-start">
-                {PASOS.map((paso, i) => {
+                {pasos.map((paso, i) => {
                   const hecho = i <= pasoActual;
+                  const hora = hecho ? horaDePaso(paso.estado) : null;
                   return (
                     <div key={paso.estado} className="flex flex-1 items-start">
                       <div className="flex w-[72px] shrink-0 flex-col items-center">
@@ -153,8 +222,11 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
                         >
                           {paso.label}
                         </span>
+                        <span className="mt-0.5 h-[14px] text-[10.5px] text-muted">
+                          {hora ? horaCorta(hora) : ''}
+                        </span>
                       </div>
-                      {i < PASOS.length - 1 ? (
+                      {i < pasos.length - 1 ? (
                         <div className={`mt-[18px] h-[3px] flex-1 rounded ${i < pasoActual ? 'bg-olive-600' : 'bg-line'}`} />
                       ) : null}
                     </div>
@@ -163,8 +235,19 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
               </div>
             )}
 
-            {/* Acciones del ciclo de vida (VO-10): avanzar estado, cancelar, eliminar (admin) */}
-            <AccionesPedido pedidoId={pedido.id} estado={pedido.estado} esAdmin={esAdmin} />
+            {pedido.responsable ? (
+              <p className="mb-3 text-[13px] text-muted">
+                Tomado por <span className="font-semibold text-ink">{pedido.responsable}</span>
+              </p>
+            ) : null}
+
+            {/* Acciones del ciclo de vida (VO-10/VO-25): avanzar, cancelar, eliminar (admin) */}
+            <AccionesPedido
+              pedidoId={pedido.id}
+              estado={pedido.estado}
+              esEnvio={pedido.entregaDomicilio}
+              esAdmin={esAdmin}
+            />
           </section>
         </div>
       </div>

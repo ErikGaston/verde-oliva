@@ -19,6 +19,7 @@ export const instant = false;
 const ESTADO_BADGE: Record<EstadoPedido, { label: string; clase: string }> = {
   en_preparacion: { label: 'En prep.', clase: 'bg-amber/10 text-amber' },
   listo: { label: 'Listo', clase: 'bg-olive-100 text-olive-700' },
+  en_camino: { label: 'En camino', clase: 'bg-olive-100 text-olive-700' },
   entregado: { label: 'Entregado', clase: 'bg-olive-100 text-olive-700' },
   cancelado: { label: 'Cancelado', clase: 'bg-red-100 text-red-700' },
 };

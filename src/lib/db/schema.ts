@@ -14,9 +14,12 @@ import {
 // enteros que usaba el legacy. Zona horaria de las fechas: Postgres guarda
 // timestamptz; el formateo a America/Argentina/Cordoba va en la capa de vista.
 
+// `en_camino` (VO-25) es un paso opcional solo para envíos; el que retira lo
+// saltea. Ver la máquina de estados en src/lib/pedidos/estado.ts.
 export const estadoPedido = pgEnum('estado_pedido', [
   'en_preparacion',
   'listo',
+  'en_camino',
   'entregado',
   'cancelado',
 ]);
@@ -29,6 +32,14 @@ export const origenPedido = pgEnum('origen_pedido', [
   'telefono',
 ]);
 
+// Forma de pago del pedido (VO-24). `transferencia`/`tarjeta` se cobran al
+// recibir o en el mostrador; `efectivo` admite "paga con" para el vuelto.
+export const formaPagoPedido = pgEnum('forma_pago_pedido', [
+  'efectivo',
+  'transferencia',
+  'tarjeta',
+]);
+
 export const rolUsuario = pgEnum('rol_usuario', ['admin', 'operador']);
 
 export const productos = pgTable('productos', {
@@ -38,6 +49,18 @@ export const productos = pgTable('productos', {
   categoria: varchar('categoria', { length: 60 }),
   precioCentavos: integer('precio_centavos').notNull(),
   disponible: boolean('disponible').notNull().default(true),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Adicionales con precio (VO-27): lista GLOBAL de extras (cheddar, huevo…) que
+// el operador o el cliente tildan sobre cualquier ítem. No se asocia a rubro ni
+// producto en el MVP (decisión D4).
+export const adicionales = pgTable('adicionales', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 80 }).notNull(),
+  precioCentavos: integer('precio_centavos').notNull(),
+  activo: boolean('activo').notNull().default(true),
   creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
   actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -59,8 +82,22 @@ export const pedidos = pgTable('pedidos', {
   entregaDomicilio: boolean('entrega_domicilio').notNull().default(false),
   direccion: text('direccion'),
   zonaEnvioId: integer('zona_envio_id').references(() => zonasEnvio.id),
+  // Pago (VO-24). `paga_con` solo se carga en efectivo (para el vuelto); el
+  // ajuste (descuento/recargo) lo aplica solo el admin. Montos en centavos.
+  formaPago: formaPagoPedido('forma_pago').notNull().default('efectivo'),
+  pagaConCentavos: integer('paga_con_centavos'),
+  descuentoCentavos: integer('descuento_centavos').notNull().default(0),
+  recargoCentavos: integer('recargo_centavos').notNull().default(0),
   totalCentavos: integer('total_centavos').notNull().default(0),
   notas: text('notas'),
+  // Responsable (VO-25): quién tomó el pedido y quién lo canceló.
+  usuarioId: integer('usuario_id').references(() => usuarios.id),
+  canceladoPor: integer('cancelado_por').references(() => usuarios.id),
+  // Timestamps por transición (VO-25): para medir tiempos de preparación/entrega.
+  listoEn: timestamp('listo_en', { withTimezone: true }),
+  enCaminoEn: timestamp('en_camino_en', { withTimezone: true }),
+  entregadoEn: timestamp('entregado_en', { withTimezone: true }),
+  canceladoEn: timestamp('cancelado_en', { withTimezone: true }),
   creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
   actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
 });
@@ -77,6 +114,20 @@ export const detallesPedido = pgTable('detalles_pedido', {
   cantidad: integer('cantidad').notNull(),
   precioUnitarioCentavos: integer('precio_unitario_centavos').notNull(),
   subtotalCentavos: integer('subtotal_centavos').notNull(),
+});
+
+// Snapshot de un adicional tildado en una línea (VO-27): nombre y precio al
+// momento de la venta, para que el histórico no cambie si después se edita el
+// adicional. `adicionalId` queda como referencia pero es nullable (el adicional
+// puede darse de baja sin romper los pedidos viejos).
+export const detalleAdicionales = pgTable('detalle_adicionales', {
+  id: serial('id').primaryKey(),
+  detalleId: integer('detalle_id')
+    .notNull()
+    .references(() => detallesPedido.id, { onDelete: 'cascade' }),
+  adicionalId: integer('adicional_id').references(() => adicionales.id),
+  nombre: varchar('nombre', { length: 80 }).notNull(),
+  precioCentavos: integer('precio_centavos').notNull(),
 });
 
 // Contraseña SIEMPRE hasheada (bcrypt/argon2), nunca en texto plano como la
@@ -98,13 +149,31 @@ export const pedidosRelations = relations(pedidos, ({ one, many }) => ({
   detalles: many(detallesPedido),
 }));
 
-export const detallesPedidoRelations = relations(detallesPedido, ({ one }) => ({
-  pedido: one(pedidos, {
-    fields: [detallesPedido.pedidoId],
-    references: [pedidos.id],
+export const detallesPedidoRelations = relations(
+  detallesPedido,
+  ({ one, many }) => ({
+    pedido: one(pedidos, {
+      fields: [detallesPedido.pedidoId],
+      references: [pedidos.id],
+    }),
+    producto: one(productos, {
+      fields: [detallesPedido.productoId],
+      references: [productos.id],
+    }),
+    adicionales: many(detalleAdicionales),
   }),
-  producto: one(productos, {
-    fields: [detallesPedido.productoId],
-    references: [productos.id],
+);
+
+export const detalleAdicionalesRelations = relations(
+  detalleAdicionales,
+  ({ one }) => ({
+    detalle: one(detallesPedido, {
+      fields: [detalleAdicionales.detalleId],
+      references: [detallesPedido.id],
+    }),
+    adicional: one(adicionales, {
+      fields: [detalleAdicionales.adicionalId],
+      references: [adicionales.id],
+    }),
   }),
-}));
+);

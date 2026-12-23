@@ -8,6 +8,27 @@
       "when": 1797561147073,
       "tag": "0000_inicial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797957908378,
+      "tag": "0001_real_marvel_boy",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798036500708,
+      "tag": "0002_marvelous_master_mold",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798037057187,
+      "tag": "0003_complete_mister_sinister",
+      "breakpoints": true
     }
   ]
 }
