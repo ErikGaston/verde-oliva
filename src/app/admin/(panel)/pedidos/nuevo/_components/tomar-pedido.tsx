@@ -10,9 +10,9 @@ import { cerrarPedido, editarPedido, type ResultadoPedido } from '../acciones';
 import type { AdicionalMuestra } from '../../../adicionales/_datos-muestra';
 import type { ProductoMuestra } from '../../../productos/_datos-muestra';
 import type { ZonaMuestra } from '../../_datos-muestra';
+import { rubrosVisibles, type Rubro } from '@/lib/rubros/rubros';
 
 const INICIAL: ResultadoPedido = { estado: 'inicial' };
-const TODOS = 'Todos';
 type Origen = 'mostrador' | 'telefono' | 'whatsapp';
 type AjusteTipo = 'descuento' | 'recargo';
 
@@ -75,7 +75,7 @@ export function TomarPedido({
   esAdmin = false,
 }: {
   productos: ProductoMuestra[];
-  rubros: readonly string[];
+  rubros: readonly Rubro[];
   zonas: ZonaMuestra[];
   adicionalesDisponibles: AdicionalMuestra[];
   libreta: ClienteLibreta[];
@@ -86,7 +86,9 @@ export function TomarPedido({
 }) {
   const esEditar = modo === 'editar';
   const [busqueda, setBusqueda] = useState('');
-  const [rubroActivo, setRubroActivo] = useState<string>(TODOS);
+  // null = "Todos" (sin filtro). Las solapas muestran solo rubros activos.
+  const [rubroActivo, setRubroActivo] = useState<number | null>(null);
+  const rubrosTab = useMemo(() => rubrosVisibles(rubros), [rubros]);
   const [items, setItems] = useState<ItemCarrito[]>(inicial?.items ?? []);
   // Qué línea del carrito tiene abierto el selector de adicionales (VO-27).
   const [adicionalesAbiertosDe, setAdicionalesAbiertosDe] = useState<number | null>(null);
@@ -108,7 +110,7 @@ export function TomarPedido({
     const q = busqueda.trim().toLowerCase();
     return disponibles.filter(
       (p) =>
-        (rubroActivo === TODOS || p.categoria === rubroActivo) &&
+        (rubroActivo === null || p.rubroId === rubroActivo) &&
         (q === '' || p.nombre.toLowerCase().includes(q)),
     );
   }, [disponibles, rubroActivo, busqueda]);
@@ -232,16 +234,25 @@ export function TomarPedido({
         </header>
 
         <div className="flex flex-wrap gap-2.5 px-6 pb-3">
-          {[TODOS, ...rubros].map((r) => (
+          <button
+            type="button"
+            onClick={() => setRubroActivo(null)}
+            className={`h-12 rounded-xl px-5 text-[15px] font-bold ${
+              rubroActivo === null ? 'bg-olive-700 text-cream' : 'border border-line bg-surface font-semibold'
+            }`}
+          >
+            Todos
+          </button>
+          {rubrosTab.map((r) => (
             <button
-              key={r}
+              key={r.id}
               type="button"
-              onClick={() => setRubroActivo(r)}
+              onClick={() => setRubroActivo(r.id)}
               className={`h-12 rounded-xl px-5 text-[15px] font-bold ${
-                rubroActivo === r ? 'bg-olive-700 text-cream' : 'border border-line bg-surface font-semibold'
+                rubroActivo === r.id ? 'bg-olive-700 text-cream' : 'border border-line bg-surface font-semibold'
               }`}
             >
-              {r}
+              {r.nombre}
             </button>
           ))}
         </div>

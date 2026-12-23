@@ -42,11 +42,28 @@ export const formaPagoPedido = pgEnum('forma_pago_pedido', [
 
 export const rolUsuario = pgEnum('rol_usuario', ['admin', 'operador']);
 
+// Rubros del menú como entidad propia (VO-21): ordenables (`posicion`) y con
+// estado `activo`. Reemplazan al viejo `productos.categoria` (texto libre). Un
+// rubro inactivo no se muestra en el menú público ni en las solapas del POS,
+// pero no borra sus productos. `nombre` único evita rubros duplicados por typo.
+export const rubros = pgTable('rubros', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 60 }).notNull().unique(),
+  posicion: integer('posicion').notNull().default(0),
+  activo: boolean('activo').notNull().default(true),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const productos = pgTable('productos', {
   id: serial('id').primaryKey(),
   nombre: varchar('nombre', { length: 120 }).notNull(),
   descripcion: text('descripcion'),
-  categoria: varchar('categoria', { length: 60 }),
+  // Rubro del producto (VO-21). Nullable: un producto puede quedar "sin rubro"
+  // (recién creado, o su rubro se desactivó). `posicion` ordena el producto
+  // dentro de su rubro en el menú.
+  rubroId: integer('rubro_id').references(() => rubros.id),
+  posicion: integer('posicion').notNull().default(0),
   precioCentavos: integer('precio_centavos').notNull(),
   disponible: boolean('disponible').notNull().default(true),
   creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
@@ -141,6 +158,36 @@ export const usuarios = pgTable('usuarios', {
   creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Empleados del local (VO-29, RRHH). Fichan TODOS, usen o no el sistema de
+// pedidos, así que es una entidad propia, opcionalmente ligada a un `usuario`.
+// El PIN de 4 dígitos va hasheado (bcrypt), nunca en texto plano: evita que uno
+// fiche por otro (D7). No es único entre empleados; en el fichaje el nombre
+// desambigua.
+export const empleados = pgTable('empleados', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 120 }).notNull(),
+  pinHash: text('pin_hash').notNull(),
+  activo: boolean('activo').notNull().default(true),
+  usuarioId: integer('usuario_id').references(() => usuarios.id),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const tipoMarca = pgEnum('tipo_marca', ['entrada', 'salida']);
+
+// Marcas crudas de fichaje (VO-30, RRHH): una fila por Entrada o Salida, con el
+// instante exacto (timestamptz). Las jornadas (horas trabajadas) se DERIVAN de
+// los pares entrada→salida en el dominio (src/lib/rrhh/fichaje.ts), no se guardan
+// calculadas. El admin corrige marcas (olvidos).
+export const fichajes = pgTable('fichajes', {
+  id: serial('id').primaryKey(),
+  empleadoId: integer('empleado_id')
+    .notNull()
+    .references(() => empleados.id),
+  tipo: tipoMarca('tipo').notNull(),
+  momento: timestamp('momento', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const pedidosRelations = relations(pedidos, ({ one, many }) => ({
   zonaEnvio: one(zonasEnvio, {
     fields: [pedidos.zonaEnvioId],
@@ -177,3 +224,29 @@ export const detalleAdicionalesRelations = relations(
     }),
   }),
 );
+
+export const empleadosRelations = relations(empleados, ({ one, many }) => ({
+  usuario: one(usuarios, {
+    fields: [empleados.usuarioId],
+    references: [usuarios.id],
+  }),
+  fichajes: many(fichajes),
+}));
+
+export const fichajesRelations = relations(fichajes, ({ one }) => ({
+  empleado: one(empleados, {
+    fields: [fichajes.empleadoId],
+    references: [empleados.id],
+  }),
+}));
+
+export const rubrosRelations = relations(rubros, ({ many }) => ({
+  productos: many(productos),
+}));
+
+export const productosRelations = relations(productos, ({ one }) => ({
+  rubro: one(rubros, {
+    fields: [productos.rubroId],
+    references: [rubros.id],
+  }),
+}));
