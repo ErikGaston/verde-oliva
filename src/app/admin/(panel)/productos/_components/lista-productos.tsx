@@ -4,24 +4,29 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
 import type { ProductoMuestra } from '../_datos-muestra';
+import type { Rubro } from '@/lib/rubros/rubros';
 
-const TODOS = 'Todos';
-
+// null = "Todos" (sin filtro de rubro).
 export function ListaProductos({
   productos,
   rubros,
 }: {
   productos: ProductoMuestra[];
-  rubros: readonly string[];
+  rubros: readonly Rubro[];
 }) {
   const [busqueda, setBusqueda] = useState('');
-  const [rubroActivo, setRubroActivo] = useState<string>(TODOS);
+  const [rubroActivo, setRubroActivo] = useState<number | null>(null);
+
+  const nombrePorId = useMemo(
+    () => new Map(rubros.map((r) => [r.id, r.nombre])),
+    [rubros],
+  );
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     return productos.filter((p) => {
       const coincideTexto = q === '' || p.nombre.toLowerCase().includes(q);
-      const coincideRubro = rubroActivo === TODOS || p.categoria === rubroActivo;
+      const coincideRubro = rubroActivo === null || p.rubroId === rubroActivo;
       return coincideTexto && coincideRubro;
     });
   }, [productos, busqueda, rubroActivo]);
@@ -42,18 +47,29 @@ export function ListaProductos({
             className="w-full bg-transparent text-[15px] outline-none"
           />
         </div>
-        {[TODOS, ...rubros].map((r) => (
+        <button
+          type="button"
+          onClick={() => setRubroActivo(null)}
+          className={`h-11 rounded-xl px-4 text-[14px] font-semibold ${
+            rubroActivo === null
+              ? 'bg-olive-700 text-cream'
+              : 'border border-line bg-surface text-ink'
+          }`}
+        >
+          Todos
+        </button>
+        {rubros.map((r) => (
           <button
-            key={r}
+            key={r.id}
             type="button"
-            onClick={() => setRubroActivo(r)}
+            onClick={() => setRubroActivo(r.id)}
             className={`h-11 rounded-xl px-4 text-[14px] font-semibold ${
-              rubroActivo === r
+              rubroActivo === r.id
                 ? 'bg-olive-700 text-cream'
                 : 'border border-line bg-surface text-ink'
             }`}
           >
-            {r}
+            {r.nombre}
           </button>
         ))}
       </div>
@@ -82,7 +98,9 @@ export function ListaProductos({
                 } ${p.disponible ? '' : 'opacity-70'}`}
               >
                 <span className="font-semibold">{p.nombre}</span>
-                <span className="text-muted">{p.categoria ?? '—'}</span>
+                <span className="text-muted">
+                  {p.rubroId !== null ? nombrePorId.get(p.rubroId) ?? '—' : '—'}
+                </span>
                 <span className="font-display font-bold">{precioCorto(p.precioCentavos)}</span>
                 <span>
                   {p.disponible ? (

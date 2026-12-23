@@ -109,9 +109,18 @@ avisá y corregilo, no improvises.
   - **VO-22** — configuración del local: pantalla admin `/admin/configuracion` (form de fila única:
     nombre, WhatsApp destino, dirección, mínimo de pedido solo-envío, toggle "cerrado hoy"). Sin
     mockup, diseñada con los patrones admin. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 73 tests.
-    Sesión [8d8703]. **No está terminado**: persistencia en **stub** hasta VO-1; falta el link en el
-    rail (pedido a [5b6865]). Destraba VO-16 (nº WhatsApp) y VO-23 (cerrado). Dominio nuevo:
-    `src/lib/validaciones/config.ts` (+test).
+    Sesión [8d8703]. **No está terminado**: persistencia en **stub** hasta VO-1. El link del rail ya
+    está (lo agregó [a18b1f] junto con VO-21). Destraba VO-16 (nº WhatsApp) y VO-23 (cerrado). Dominio
+    nuevo: `src/lib/validaciones/config.ts` (+test).
+  - **VO-21** — rubros como entidad: `rubros` (ordenables, `activo`) + `productos.rubroId`/`posicion`,
+    reemplazando el `categoria` de texto libre. **ABM `/admin/rubros`** (crear, renombrar, reordenar ↑/↓,
+    activar/desactivar, borrar bloqueado si tiene productos). Dominio puro `src/lib/rubros/rubros.ts`
+    (orden/visibles/reordenar) + `validaciones/rubro.ts`. Migraciones **0005/0006 borrador**. Enganchó
+    todos los consumidores admin (productos, aumento por rubro, solapas del POS). El menú público y
+    reportes quedaron sin tocar (desacoplados del schema). Sumó al rail "Rubros" + "Empleados" (VO-29).
+    `tsc`/`lint`/`build` ✓ (0/0), 138 tests, **verificado en Chrome**. Sesión [a18b1f]. **No está
+    terminado**: persistir (VO-1); reordenar productos dentro del rubro = follow-up. Carpeta
+    `020-rubros-entidad`.
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). Implementación real pend. VO-1/VO-8.
@@ -161,7 +170,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | 🟡 [5b6865] en curso (/feature) |
+| **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | 🟡 [a18b1f] entidad+ABM+dominio+build ✓ (0/0, 138 tests), verificado en Chrome; migración 0005/0006 borrador; persistir pend. VO-1 · [feat](docs/features/020-rubros-entidad/00-encuadre.md) |
 | **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñado sin mockup) | 🟡 [8d8703] UI+build ✓ (0/0), 73 tests; stub pend. VO-1; link del rail ✓ [5b6865] · [feat](docs/features/010-configuracion-local/00-encuadre.md) |
 | **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | 🟡 [8d8703] dominio+banner, build ✓ (0/0), 80 tests, **verificado en Chrome**; edición admin de 7 días = follow-up · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
 | **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 21 tests), verificado en Chrome; migración borrador; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/013-pedido-pago/00-encuadre.md) |

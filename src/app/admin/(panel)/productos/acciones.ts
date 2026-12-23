@@ -37,12 +37,13 @@ export async function guardarProducto(
   }
 
   const descripcion = String(formData.get('descripcion') ?? '').trim();
-  const categoria = String(formData.get('categoria') ?? '').trim();
+  const rubroIdRaw = String(formData.get('rubroId') ?? '').trim();
+  const rubroId = rubroIdRaw ? Number(rubroIdRaw) : null;
 
   const parsed = productoInputSchema.safeParse({
     nombre: String(formData.get('nombre') ?? ''),
     descripcion: descripcion || undefined,
-    categoria: categoria || undefined,
+    rubroId,
     precioCentavos,
     disponible: formData.get('disponible') === 'on',
   });

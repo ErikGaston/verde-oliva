@@ -42,11 +42,28 @@ export const formaPagoPedido = pgEnum('forma_pago_pedido', [
 
 export const rolUsuario = pgEnum('rol_usuario', ['admin', 'operador']);
 
+// Rubros del menú como entidad propia (VO-21): ordenables (`posicion`) y con
+// estado `activo`. Reemplazan al viejo `productos.categoria` (texto libre). Un
+// rubro inactivo no se muestra en el menú público ni en las solapas del POS,
+// pero no borra sus productos. `nombre` único evita rubros duplicados por typo.
+export const rubros = pgTable('rubros', {
+  id: serial('id').primaryKey(),
+  nombre: varchar('nombre', { length: 60 }).notNull().unique(),
+  posicion: integer('posicion').notNull().default(0),
+  activo: boolean('activo').notNull().default(true),
+  creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
+  actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const productos = pgTable('productos', {
   id: serial('id').primaryKey(),
   nombre: varchar('nombre', { length: 120 }).notNull(),
   descripcion: text('descripcion'),
-  categoria: varchar('categoria', { length: 60 }),
+  // Rubro del producto (VO-21). Nullable: un producto puede quedar "sin rubro"
+  // (recién creado, o su rubro se desactivó). `posicion` ordena el producto
+  // dentro de su rubro en el menú.
+  rubroId: integer('rubro_id').references(() => rubros.id),
+  posicion: integer('posicion').notNull().default(0),
   precioCentavos: integer('precio_centavos').notNull(),
   disponible: boolean('disponible').notNull().default(true),
   creadoEn: timestamp('creado_en', { withTimezone: true }).notNull().defaultNow(),
@@ -197,5 +214,16 @@ export const empleadosRelations = relations(empleados, ({ one }) => ({
   usuario: one(usuarios, {
     fields: [empleados.usuarioId],
     references: [usuarios.id],
+  }),
+}));
+
+export const rubrosRelations = relations(rubros, ({ many }) => ({
+  productos: many(productos),
+}));
+
+export const productosRelations = relations(productos, ({ one }) => ({
+  rubro: one(rubros, {
+    fields: [productos.rubroId],
+    references: [rubros.id],
   }),
 }));

@@ -6,7 +6,8 @@ import { z } from 'zod';
 export const productoInputSchema = z.object({
   nombre: z.string().trim().min(1, 'El nombre es obligatorio').max(120),
   descripcion: z.string().trim().max(500).optional(),
-  categoria: z.string().trim().max(60).optional(),
+  // Rubro del producto (VO-21): id de la entidad `rubros`, o null si queda sin rubro.
+  rubroId: z.number().int().positive('Rubro inválido').nullable(),
   precioCentavos: z
     .number()
     .int('El precio debe estar en centavos (entero)')

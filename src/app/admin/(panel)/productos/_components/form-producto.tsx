@@ -5,6 +5,7 @@ import { useActionState, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
 import { guardarProducto, eliminarProducto, type ResultadoProducto } from '../acciones';
 import type { ProductoMuestra } from '../_datos-muestra';
+import type { Rubro } from '@/lib/rubros/rubros';
 
 const INICIAL: ResultadoProducto = { estado: 'inicial' };
 
@@ -18,7 +19,7 @@ export function FormProducto({
   rubros,
 }: {
   producto?: ProductoMuestra;
-  rubros: readonly string[];
+  rubros: readonly Rubro[];
 }) {
   const esEdicion = producto !== undefined;
   const [guardado, accionGuardar, guardando] = useActionState(guardarProducto, INICIAL);
@@ -53,16 +54,19 @@ export function FormProducto({
 
         <div className="grid grid-cols-2 gap-5">
           <div>
-            <label htmlFor="categoria" className="text-[13px] font-semibold text-muted">Rubro</label>
+            <label htmlFor="rubroId" className="text-[13px] font-semibold text-muted">Rubro</label>
             <div className="relative mt-1.5">
               <select
-                id="categoria"
-                name="categoria"
-                defaultValue={producto?.categoria ?? rubros[0]}
+                id="rubroId"
+                name="rubroId"
+                defaultValue={producto?.rubroId ?? ''}
                 className="h-[52px] w-full appearance-none rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
               >
+                <option value="">Sin rubro</option>
                 {rubros.map((r) => (
-                  <option key={r} value={r}>{r}</option>
+                  <option key={r.id} value={r.id}>
+                    {r.nombre}{r.activo ? '' : ' (inactivo)'}
+                  </option>
                 ))}
               </select>
               <svg className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

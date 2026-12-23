@@ -5,6 +5,7 @@ import { pesosACentavos, precioCorto } from '@/lib/dinero';
 import { aplicarAumento, type Aumento } from '@/lib/precios/aumento';
 import { aplicarAumentoARubro, type ResultadoProducto } from '../acciones';
 import type { ProductoMuestra } from '../_datos-muestra';
+import type { Rubro } from '@/lib/rubros/rubros';
 
 const INICIAL: ResultadoProducto = { estado: 'inicial' };
 type Tipo = 'porcentaje' | 'monto';
@@ -28,24 +29,25 @@ export function AumentoRubro({
   rubros,
 }: {
   productos: ProductoMuestra[];
-  rubros: readonly string[];
+  rubros: readonly Rubro[];
 }) {
   const rubrosConConteo = useMemo(
     () =>
       rubros
-        .map((r) => ({ rubro: r, cantidad: productos.filter((p) => p.categoria === r).length }))
+        .map((r) => ({ rubro: r, cantidad: productos.filter((p) => p.rubroId === r.id).length }))
         .filter((r) => r.cantidad > 0),
     [rubros, productos],
   );
 
-  const [rubro, setRubro] = useState(rubrosConConteo[0]?.rubro ?? '');
+  const [rubroId, setRubroId] = useState<number | null>(rubrosConConteo[0]?.rubro.id ?? null);
   const [tipo, setTipo] = useState<Tipo>('porcentaje');
   const [valor, setValor] = useState('');
   const [resultado, accion, aplicando] = useActionState(aplicarAumentoARubro, INICIAL);
 
+  const rubroNombre = rubros.find((r) => r.id === rubroId)?.nombre ?? '';
   const productosDelRubro = useMemo(
-    () => productos.filter((p) => p.categoria === rubro),
-    [productos, rubro],
+    () => productos.filter((p) => p.rubroId === rubroId),
+    [productos, rubroId],
   );
   const aumento = parsearAumento(tipo, valor);
   const detalle = tipo === 'porcentaje' ? `+${valor || '0'}%` : `+$${valor || '0'}`;
@@ -56,20 +58,20 @@ export function AumentoRubro({
       {/* Panel de configuración */}
       <form action={accion} className="h-fit rounded-2xl border border-line bg-surface p-6">
         <input type="hidden" name="tipo" value={tipo} readOnly />
+        <input type="hidden" name="rubro" value={rubroNombre} readOnly />
         <div className="space-y-5">
           <div>
             <label htmlFor="rubro" className="text-[13px] font-semibold text-muted">Rubro</label>
             <div className="relative mt-1.5">
               <select
                 id="rubro"
-                name="rubro"
-                value={rubro}
-                onChange={(e) => setRubro(e.target.value)}
+                value={rubroId ?? ''}
+                onChange={(e) => setRubroId(e.target.value ? Number(e.target.value) : null)}
                 className="h-[52px] w-full appearance-none rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
               >
                 {rubrosConConteo.map(({ rubro: r, cantidad }) => (
-                  <option key={r} value={r}>
-                    {r} ({cantidad} {cantidad === 1 ? 'producto' : 'productos'})
+                  <option key={r.id} value={r.id}>
+                    {r.nombre} ({cantidad} {cantidad === 1 ? 'producto' : 'productos'})
                   </option>
                 ))}
               </select>
@@ -134,7 +136,7 @@ export function AumentoRubro({
       <section className="h-fit overflow-hidden rounded-2xl border border-line bg-surface">
         <div className="flex items-center justify-between border-b border-line px-5 py-3">
           <h2 className="font-display text-[15px] font-bold tracking-tight">
-            Vista previa · {rubro} {detalle}
+            Vista previa · {rubroNombre} {detalle}
           </h2>
           <span className="text-[12.5px] text-muted">Todavía no se aplicó</span>
         </div>

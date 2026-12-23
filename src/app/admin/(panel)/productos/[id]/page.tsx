@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { FormProducto } from '../_components/form-producto';
-import { RUBROS_MUESTRA, productoMuestraPorId } from '../_datos-muestra';
+import { RUBROS_MUESTRA, nombreRubro, productoMuestraPorId } from '../_datos-muestra';
 
 export const metadata: Metadata = { title: 'Editar producto · Verde Oliva' };
 
@@ -30,7 +30,7 @@ export default async function EditarProductoPage({
         <div>
           <h1 className="font-display text-[26px] font-extrabold tracking-tight">Editar producto</h1>
           <p className="text-[13px] text-muted">
-            {producto.categoria ?? 'Sin rubro'} · {producto.nombre}
+            {nombreRubro(producto.rubroId)} · {producto.nombre}
           </p>
         </div>
       </header>

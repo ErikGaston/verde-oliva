@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: 'Productos · Verde Oliva' };
 export default function ProductosPage() {
   const productos = PRODUCTOS_MUESTRA;
   const rubrosConProductos = new Set(
-    productos.map((p) => p.categoria).filter((c): c is string => c !== null),
+    productos.map((p) => p.rubroId).filter((id): id is number => id !== null),
   ).size;
 
   return (
