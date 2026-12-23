@@ -18,7 +18,13 @@ export default function MenuPage() {
   // shell se prerenderiza y el contenido se transmite en el request (no se
   // prerenderiza en build, donde no hay DATABASE_URL).
   return (
-    <Suspense fallback={null}>
+    <Suspense
+      fallback={
+        <div className="grid min-h-dvh place-items-center bg-cream text-[14px] text-muted">
+          Cargando menú…
+        </div>
+      }
+    >
       <MenuContenido />
     </Suspense>
   );
