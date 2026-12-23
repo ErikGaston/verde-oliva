@@ -1,13 +1,13 @@
 # Instalación y ejecución
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-23
 
 Cómo levantar el **sistema nuevo** (Next.js) en desarrollo y desplegarlo en Railway.
 
-> **Estado (17/12/2026):** la app ya está **scaffoldeada** (Next.js 16 App Router, TS estricto,
-> Tailwind 4, Drizzle con schema + migración inicial, Auth.js v5 protegiendo `/admin`). Compila y
-> buildea. **Falta para correrla:** crear `.env` (`DATABASE_URL`, `AUTH_SECRET`), aplicar la migración
-> y sembrar un usuario. La cara pública y el panel real son placeholders (se diseñan con `/feature`).
+> **Estado (23/12/2026):** la app está scaffoldeada y con **mucha UI ya construida** (admin y pública,
+> con datos de muestra) + el dominio y las validaciones con tests. El schema tiene **8 migraciones
+> (0000→0007)**. **Falta para correrla (VO-1):** crear `.env` (`DATABASE_URL`, `AUTH_SECRET`), aplicar
+> las migraciones y sembrar el usuario admin. Recién ahí las pantallas 🟡 se enganchan a datos reales.
 
 ## Requisitos
 
@@ -23,35 +23,53 @@ Al ser web, el desarrollo funciona en Windows/Mac/Linux (el legacy estaba atado 
 
 ## Variables de entorno
 
-En `.env.local` (no se commitea; `.env*` está en `.gitignore`). **No se abren estos archivos ni se
-copian sus valores** (regla de seguridad); se citan solo por nombre.
+Van en **`.env`** (no `.env.local`), en la raíz del proyecto. **Por qué `.env` y no `.env.local`:**
+Next lee ambos, pero **`drizzle-kit` (migrate) y el seed (`scripts/seed.ts`, que hace
+`process.loadEnvFile('.env')`) leen solo `.env`**. Si las variables quedan en `.env.local`, la app
+las ve pero `db:migrate`/`db:seed` fallan sin razón aparente. `.env*` está en `.gitignore`. **No se
+abren estos archivos ni se copian sus valores** (regla de seguridad); se citan solo por nombre.
 
 | Variable | Para qué |
 |---|---|
-| `DATABASE_URL` | Conexión a PostgreSQL (Drizzle). |
-| `AUTH_SECRET` | Secreto de Auth.js (generar con `npx auth secret`). |
-| `AUTH_URL` / otras de Auth.js | Según versión y entorno. |
+| `DATABASE_URL` | Conexión a PostgreSQL (Drizzle + runtime). |
+| `AUTH_SECRET` | Secreto de Auth.js (generar con `npx auth secret` u `openssl rand -base64 33`). |
+| `SEED_ADMIN_EMAIL` | Email del usuario admin que crea el seed. |
+| `SEED_ADMIN_PASSWORD` | Password del admin (el seed lo hashea con bcrypt; no se guarda en texto plano). |
+| `SEED_ADMIN_NOMBRE` | Opcional; nombre del admin (default "Administrador"). |
 
 > Nada sensible va con prefijo `NEXT_PUBLIC_` (eso llega al cliente). Secretos y connection string
 > viven solo en el servidor.
 
-## Desarrollo
+## Arranque desde cero (VO-1)
+
+Con el `.env` cargado (ver arriba) y un Postgres **12+** accesible:
 
 ```bash
-# 1. Dependencias
-pnpm install
+npm install          # dependencias
 
-# 2. Schema → base (Drizzle)
-pnpm drizzle-kit generate   # genera migraciones desde src/lib/db/schema.ts
-pnpm drizzle-kit migrate    # las aplica (en desarrollo, 'push' empuja el schema directo)
+npm run db:migrate   # aplica las 8 migraciones 0000→0007 en secuencia
+npm run db:seed      # crea el usuario admin (bcrypt; idempotente: si el email ya existe, no duplica)
 
-# 3. Datos iniciales (seeds)
-#    - un usuario admin (contraseña HASHEADA, no texto plano)
-#    - el catálogo de productos (con 'categoria' explícita, no por prefijo del nombre)
-
-# 4. Servidor de desarrollo
-pnpm dev                    # http://localhost:3000
+npm run dev          # http://localhost:3000
 ```
+
+Scripts equivalentes en `package.json`: `db:generate` (= `drizzle-kit generate`, genera migraciones
+desde `schema.ts`, **no** toca la base), `db:migrate` (= `drizzle-kit migrate`, las aplica),
+`db:seed` (= `tsx scripts/seed.ts`).
+
+> El seed de hoy crea **solo el usuario admin** (alcanza para entrar). El catálogo de productos se
+> carga desde el admin una vez viva la persistencia, o extendiendo `scripts/seed.ts`.
+
+### Qué deja la migración (verificación)
+
+- **10 tablas**: `adicionales`, `detalle_adicionales`, `detalles_pedido`, `empleados`, `fichajes`,
+  `pedidos`, `productos`, `rubros`, `usuarios`, `zonas_envio`.
+- `productos` **ya no tiene** la columna `categoria` (la reemplazó `rubro_id` + `posicion`; la 0006
+  la dropea — seguro porque la base arranca vacía).
+- La cadena 0000→0007 **aplica limpia sobre una base vacía**: enums sin duplicar, tablas creadas antes
+  de referenciarse, journal ordenado. La 0002 usa `ALTER TYPE ... ADD VALUE`, que necesita **PG 12+**
+  (Neon/Railway corren 15/16).
+- Verificación funcional: entrar a `/admin/login` con el email/password del seed.
 
 ### Validar antes de dar algo por terminado (regla del proyecto)
 
@@ -115,6 +133,7 @@ Objetivo: app Next + PostgreSQL en **un mismo proyecto** Railway, dentro del pla
 | Síntoma | Causa probable |
 |---------|----------------|
 | La app no conecta a la base | `DATABASE_URL` mal cargada o base de Railway no accesible. |
+| `db:migrate` o `db:seed` fallan con `DATABASE_URL` vacía | Las variables quedaron en `.env.local`; migrate y seed leen solo `.env`. Moverlas a `.env`. |
 | Login falla siempre | Falta `AUTH_SECRET`, o el usuario seed quedó sin hash válido. |
 | El schema no coincide | Migraciones de Drizzle sin aplicar tras cambiar `schema.ts`. |
 | Fechas corridas un día | Se calculó con UTC (`toISOString()`) en vez de zona Córdoba. |
