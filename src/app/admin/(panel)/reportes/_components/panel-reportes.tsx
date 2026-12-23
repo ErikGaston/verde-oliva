@@ -2,11 +2,28 @@
 
 import { useMemo, useState, type ComponentProps } from 'react';
 import { precioCorto } from '@/lib/dinero';
-import { diaCordoba } from '@/lib/fechas';
-import { cantidadVendidos, ticketPromedio, totalVendido } from '@/lib/reportes/ventas';
+import { diaCordoba, horaCordoba } from '@/lib/fechas';
+import {
+  cantidadVendidos,
+  pedidosPorHora,
+  porcentajeCancelados,
+  ticketPromedio,
+  topProductos,
+  totalVendido,
+  ventasPorOrigen,
+  ventasPorRubro,
+  ventasPorZona,
+} from '@/lib/reportes/ventas';
 import type { PedidoReporteMuestra } from '../_datos-muestra';
 
 type Preset = 'hoy' | 'mes' | 'pasado' | 'custom';
+type Dimension = 'rubro' | 'origen' | 'zona';
+
+const ORIGEN_LABEL: Record<string, string> = {
+  whatsapp: 'WhatsApp',
+  mostrador: 'Mostrador',
+  telefono: 'Teléfono',
+};
 
 // "yyyy-mm-dd" → "dd/mm"
 function corto(ymd: string): string {
@@ -56,6 +73,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
   const [hasta, setHasta] = useState(inicial.hasta);
   const [preset, setPreset] = useState<Preset>('mes');
   const [avisoExport, setAvisoExport] = useState(false);
+  const [dim, setDim] = useState<Dimension>('rubro');
 
   function aplicarPreset(p: Preset) {
     setPreset(p);
@@ -88,6 +106,24 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
   const noCancelados = useMemo(() => filtrados.filter((p) => p.estado !== 'cancelado'), [filtrados]);
   const envios = noCancelados.filter((p) => p.entregaDomicilio).length;
   const retiran = noCancelados.length - envios;
+  const pctCancelados = porcentajeCancelados(filtrados);
+  const cancelados = filtrados.length - noCancelados.length;
+
+  // Top de productos (por cantidad) y horas pico (pedidos por hora del día).
+  const top = useMemo(() => topProductos(filtrados, 5), [filtrados]);
+  const maxTop = Math.max(1, ...top.map((p) => p.cantidad));
+  const porHora = useMemo(() => pedidosPorHora(filtrados, horaCordoba), [filtrados]);
+  const maxHora = Math.max(1, ...porHora.map((h) => h.cantidad));
+
+  // Desglose por dimensión (rubro / origen / zona), con el origen ya etiquetado.
+  const desglose = useMemo(() => {
+    if (dim === 'origen') {
+      return ventasPorOrigen(filtrados).map((g) => ({ ...g, clave: ORIGEN_LABEL[g.clave] ?? g.clave }));
+    }
+    if (dim === 'zona') return ventasPorZona(filtrados);
+    return ventasPorRubro(filtrados);
+  }, [filtrados, dim]);
+  const totalDesglose = Math.max(1, desglose.reduce((acc, g) => acc + g.totalCentavos, 0));
 
   // Ventas por día (solo no cancelados), ordenadas por fecha.
   const porDia = useMemo(() => {
@@ -164,13 +200,13 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
 
       {avisoExport && (
         <p className="mx-7 mb-3 rounded-lg border border-line bg-surface px-4 py-2 text-[13px] text-muted">
-          La exportación a Excel se habilita cuando se conecte la base (VO-1 / VO-28).
+          La exportación a Excel se habilita cuando se conecte la base (VO-1).
         </p>
       )}
 
       <div className="no-sb flex-1 overflow-y-auto px-7 pb-7">
         {/* Totales */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-4 gap-4">
           <div className="rounded-2xl bg-olive-700 p-5 text-cream">
             <div className="text-[13px] font-semibold text-cream/70">Total vendido</div>
             <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight">{precioCorto(total)}</div>
@@ -186,6 +222,11 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
             <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight">{precioCorto(ticket)}</div>
             <div className="mt-0.5 text-[12.5px] text-muted">Por pedido</div>
           </div>
+          <div className="rounded-2xl border border-line bg-surface p-5">
+            <div className="text-[13px] font-semibold text-muted">Cancelados</div>
+            <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight">{pctCancelados}%</div>
+            <div className="mt-0.5 text-[12.5px] text-muted">{cancelados} de {filtrados.length} pedidos</div>
+          </div>
         </div>
 
         {noCancelados.length === 0 ? (
@@ -194,23 +235,126 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
           </div>
         ) : (
           <>
-            {/* Ventas por día */}
-            <div className="mt-4 rounded-2xl border border-line bg-surface p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-display text-[15px] font-bold tracking-tight">Ventas por día</h2>
-                <span className="text-[12.5px] text-muted">por fecha</span>
+            {/* Ventas por día + Horas pico */}
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              <div className="rounded-2xl border border-line bg-surface p-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="font-display text-[15px] font-bold tracking-tight">Ventas por día</h2>
+                  <span className="text-[12.5px] text-muted">por fecha</span>
+                </div>
+                <div className="flex h-32 items-end gap-2">
+                  {porDia.map(([dia, monto]) => (
+                    <div key={dia} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${corto(dia)}: ${precioCorto(monto)}`}>
+                      <div
+                        className="w-full rounded-t bg-olive-400"
+                        style={{ height: `${Math.max(4, Math.round((monto / maxDia) * 100))}%` }}
+                      />
+                      <span className="text-[10px] text-muted">{dia.split('-')[2]}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="flex h-32 items-end gap-2">
-                {porDia.map(([dia, monto]) => (
-                  <div key={dia} className="flex flex-1 flex-col items-center gap-1" title={`${corto(dia)}: ${precioCorto(monto)}`}>
+
+              <div className="rounded-2xl border border-line bg-surface p-5">
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="font-display text-[15px] font-bold tracking-tight">Horas pico</h2>
+                  <span className="text-[12.5px] text-muted">pedidos por hora</span>
+                </div>
+                <div className="flex h-32 items-end gap-2">
+                  {porHora.map((h) => (
                     <div
-                      className="w-full rounded-t bg-olive-400"
-                      style={{ height: `${Math.max(4, Math.round((monto / maxDia) * 100))}%` }}
-                    />
-                    <span className="text-[10px] text-muted">{dia.split('-')[2]}</span>
-                  </div>
-                ))}
+                      key={h.hora}
+                      className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+                      title={`${h.hora} h: ${h.cantidad} ${h.cantidad === 1 ? 'pedido' : 'pedidos'}`}
+                    >
+                      <div
+                        className={`w-full rounded-t ${h.cantidad === maxHora ? 'bg-olive-700' : 'bg-olive-300'}`}
+                        style={{ height: `${Math.max(4, Math.round((h.cantidad / maxHora) * 100))}%` }}
+                      />
+                      <span className="text-[10px] text-muted">{h.hora}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
+            </div>
+
+            {/* Top de productos */}
+            <div className="mt-4 rounded-2xl border border-line bg-surface p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <h2 className="font-display text-[15px] font-bold tracking-tight">Top de productos</h2>
+                <span className="text-[12.5px] text-muted">por cantidad vendida</span>
+              </div>
+              {top.length === 0 ? (
+                <p className="text-[14px] text-muted">Sin productos en este rango.</p>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {top.map((p, i) => (
+                    <div key={p.nombreProducto} className="grid grid-cols-[22px_1fr_auto] items-center gap-3">
+                      <span className="font-display text-[15px] font-extrabold text-olive-600">{i + 1}</span>
+                      <div className="min-w-0">
+                        <div className="truncate text-[14px] font-semibold">{p.nombreProducto}</div>
+                        <div className="mt-1 h-2 overflow-hidden rounded-full bg-olive-100">
+                          <div className="h-full rounded-full bg-olive-500" style={{ width: `${Math.round((p.cantidad / maxTop) * 100)}%` }} />
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-display text-[16px] font-bold">{p.cantidad}</span>
+                        <span className="block text-[12px] text-muted">{precioCorto(p.totalCentavos)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Ventas por rubro / origen / zona */}
+            <div className="mt-4 rounded-2xl border border-line bg-surface p-5">
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-[15px] font-bold tracking-tight">Ventas por…</h2>
+                <div className="flex gap-1 rounded-xl border border-line bg-canvas p-1 text-[13px]">
+                  {([
+                    ['rubro', 'Rubro'],
+                    ['origen', 'Origen'],
+                    ['zona', 'Zona'],
+                  ] as [Dimension, string][]).map(([valor, label]) => (
+                    <button
+                      key={valor}
+                      type="button"
+                      onClick={() => setDim(valor)}
+                      className={`h-8 rounded-lg px-3.5 font-semibold ${
+                        dim === valor ? 'bg-surface text-ink shadow-sm' : 'text-muted'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {desglose.length === 0 ? (
+                <p className="text-[14px] text-muted">
+                  {dim === 'zona' ? 'No hubo envíos en este rango.' : 'Sin datos en este rango.'}
+                </p>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  {desglose.map((g) => (
+                    <div key={g.clave} className="grid grid-cols-[130px_1fr_110px] items-center gap-3">
+                      <span className="truncate text-[14px] font-semibold">{g.clave}</span>
+                      <div className="h-4 overflow-hidden rounded-full bg-olive-100">
+                        <div
+                          className="h-full rounded-full bg-olive-500"
+                          style={{ width: `${Math.round((g.totalCentavos / desglose[0].totalCentavos) * 100)}%` }}
+                        />
+                      </div>
+                      <div className="text-right">
+                        <span className="font-display text-[15px] font-bold">{precioCorto(g.totalCentavos)}</span>
+                        <span className="block text-[11.5px] text-muted">
+                          {Math.round((g.totalCentavos / totalDesglose) * 100)}%
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Tabla de pedidos del período */}

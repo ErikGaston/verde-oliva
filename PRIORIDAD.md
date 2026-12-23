@@ -93,6 +93,19 @@ avisá y corregilo, no improvises.
     (para medir tiempos). `estado.ts` con bifurcación envío/retira (retrocompat), enum + 6 columnas en
     el schema con **migración borrador** (`drizzle/0002`). `tsc`/`lint`/`build` ✓ (0/0), suite 98 tests,
     **verificado en Chrome**. Sesión [5b6865]. **No está terminado**: persistir (VO-1). `/feature` + Gate 1.
+  - **VO-28** — reportes ampliados: sobre la pantalla de reportes (VO-12) suma **% cancelados** (4ª
+    tarjeta), **horas pico** (pedidos por hora del día), **top de productos** (por cantidad) y un
+    desglose con selector **Rubro / Origen / Zona** (zona = solo envíos). Lógica pura nueva en
+    `reportes/ventas.ts` + `horaCordoba` en `fechas.ts`, **no toca el schema** (lee datos que ya
+    existen). `tsc`/`lint`/`build` ✓ (0/0), suite 106 tests, **verificado en Chrome**. De paso se
+    arregló un bug pre-existente de VO-12 (las barras de "Ventas por día" no renderizaban). Sesión
+    [5b6865]. **No está terminado**: export real (VO-1). `/feature` + Gate 1.
+  - **VO-26** — libreta de clientes: al tomar el pedido, escribir el **teléfono** autocompleta nombre
+    y dirección si el cliente ya pidió antes (nota "cliente conocido"; chip "usar sus datos" que no
+    pisa lo cargado). Dominio puro `src/lib/clientes/libreta.ts` (deriva la libreta de pedidos pasados,
+    **sin tabla `clientes` ni schema**) + inputs de cliente controlados en tomar-pedido. `tsc`/`lint`/
+    `build` ✓ (0/0), 111 tests, **verificado en Chrome**. Sesión [5b6865]. **No está terminado**: datos
+    reales (VO-1). `/feature` + Gate 1. Carpeta `018-libreta-clientes`.
   - **VO-22** — configuración del local: pantalla admin `/admin/configuracion` (form de fila única:
     nombre, WhatsApp destino, dirección, mínimo de pedido solo-envío, toggle "cerrado hoy"). Sin
     mockup, diseñada con los patrones admin. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0), 73 tests.
@@ -153,9 +166,9 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | 🟡 [8d8703] dominio+banner, build ✓ (0/0), 80 tests, **verificado en Chrome**; edición admin de 7 días = follow-up · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
 | **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 21 tests), verificado en Chrome; migración borrador; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/013-pedido-pago/00-encuadre.md) |
 | **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | 🟡 [5b6865] dominio+UI+build ✓ (0/0, 98 tests), verificado en Chrome; migración borrador; persistir pend. VO-1 · [feat](docs/features/014-pedido-en-camino/00-encuadre.md) |
-| **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | ⬜ |
-| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] dominio (total c/adicionales, 29 tests) + ABM `/adicionales` + schema/migración 0003 ✓ (98 tests); falta cablear UI (tomar-pedido/detalle/menú público) |
-| **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | ⬜ |
+| **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 111 tests), verificado en Chrome; libreta derivada (sin schema); datos reales pend. VO-1 · [feat](docs/features/018-libreta-clientes/00-encuadre.md) |
+| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] dominio + ABM `/adicionales` + schema/migración 0003 + UI cableada en admin (tomar/editar/detalle, selector por línea) ✓ (111 tests); falta menú público (pisa carrito [6ecea9]) + persistir VO-1 |
+| **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 106 tests), verificado en Chrome; sin migración; export pend. VO-1 · [feat](docs/features/016-reportes-ampliados/00-encuadre.md) |
 | **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | ⬜ |
 
 ## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)
@@ -166,7 +179,7 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | ⬜ |
+| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | 🟡 [ce3654] en curso (/feature, Gate 1) |
 | **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ⬜ |
 | **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ⬜ |
 

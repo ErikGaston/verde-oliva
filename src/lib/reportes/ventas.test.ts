@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cantidadVendidos, ticketPromedio, totalVendido } from './ventas';
-import type { PedidoVenta } from './ventas';
+import {
+  cantidadVendidos,
+  pedidosPorHora,
+  porcentajeCancelados,
+  ticketPromedio,
+  topProductos,
+  totalVendido,
+  ventasPorOrigen,
+  ventasPorRubro,
+  ventasPorZona,
+} from './ventas';
+import type { PedidoAnalisis, PedidoVenta } from './ventas';
 
 const pedidos: PedidoVenta[] = [
   { totalCentavos: 800000, estado: 'entregado' },
@@ -27,4 +37,107 @@ test('todo vacío o todo cancelado da cero sin dividir por cero', () => {
   assert.equal(totalVendido([]), 0);
   assert.equal(ticketPromedio([]), 0);
   assert.equal(ticketPromedio([{ totalCentavos: 100, estado: 'cancelado' }]), 0);
+});
+
+// ───────────────────────── Reportes ampliados (VO-28) ─────────────────────────
+
+// Extractor de hora de prueba: hora UTC del instante (independiente de la zona del runner).
+const horaUtc = (d: Date) => d.getUTCHours();
+
+const analisis: PedidoAnalisis[] = [
+  {
+    totalCentavos: 1_300_000,
+    estado: 'entregado',
+    fecha: new Date(Date.UTC(2026, 11, 18, 20, 0)),
+    origen: 'whatsapp',
+    zonaNombre: 'Centro',
+    detalles: [
+      { nombreProducto: 'Lomo completo', categoria: 'Lomos', cantidad: 2, subtotalCentavos: 1_200_000 },
+      { nombreProducto: 'Gaseosa 1.5 L', categoria: 'Bebidas', cantidad: 1, subtotalCentavos: 100_000 },
+    ],
+  },
+  {
+    totalCentavos: 800_000,
+    estado: 'entregado',
+    fecha: new Date(Date.UTC(2026, 11, 18, 20, 0)),
+    origen: 'mostrador',
+    zonaNombre: null, // retira
+    detalles: [{ nombreProducto: 'Pizza napolitana', categoria: 'Pizzas', cantidad: 1, subtotalCentavos: 800_000 }],
+  },
+  {
+    totalCentavos: 600_000,
+    estado: 'listo',
+    fecha: new Date(Date.UTC(2026, 11, 18, 21, 0)),
+    origen: 'whatsapp',
+    zonaNombre: 'Centro',
+    detalles: [{ nombreProducto: 'Lomo completo', categoria: 'Lomos', cantidad: 1, subtotalCentavos: 600_000 }],
+  },
+  {
+    totalCentavos: 9_999_999,
+    estado: 'cancelado', // no cuenta en ningún corte de plata
+    fecha: new Date(Date.UTC(2026, 11, 18, 20, 0)),
+    origen: 'telefono',
+    zonaNombre: 'Alberdi',
+    detalles: [{ nombreProducto: 'Pizza napolitana', categoria: 'Pizzas', cantidad: 3, subtotalCentavos: 2_400_000 }],
+  },
+];
+
+test('porcentaje de cancelados cuenta sobre el total del rango', () => {
+  assert.equal(porcentajeCancelados(analisis), 25); // 1 de 4
+  assert.equal(porcentajeCancelados([]), 0);
+});
+
+test('top productos rankea por cantidad; cancelado no suma; desempata por monto', () => {
+  const top = topProductos(analisis);
+  assert.deepEqual(
+    top.map((p) => [p.nombreProducto, p.cantidad, p.totalCentavos]),
+    [
+      ['Lomo completo', 3, 1_800_000],
+      ['Pizza napolitana', 1, 800_000], // antes de Gaseosa por mayor monto (mismo cantidad)
+      ['Gaseosa 1.5 L', 1, 100_000],
+    ],
+  );
+});
+
+test('top productos respeta el límite', () => {
+  assert.equal(topProductos(analisis, 1).length, 1);
+  assert.equal(topProductos(analisis, 1)[0].nombreProducto, 'Lomo completo');
+});
+
+test('ventas por rubro suma subtotales de línea, ordenado desc', () => {
+  assert.deepEqual(
+    ventasPorRubro(analisis).map((g) => [g.clave, g.totalCentavos]),
+    [
+      ['Lomos', 1_800_000],
+      ['Pizzas', 800_000],
+      ['Bebidas', 100_000],
+    ],
+  );
+});
+
+test('ventas por origen suma total del pedido; excluye cancelados', () => {
+  assert.deepEqual(
+    ventasPorOrigen(analisis).map((g) => [g.clave, g.totalCentavos]),
+    [
+      ['whatsapp', 1_900_000],
+      ['mostrador', 800_000],
+    ],
+  );
+});
+
+test('ventas por zona cuenta solo envíos (zona no nula), sin cancelados', () => {
+  assert.deepEqual(
+    ventasPorZona(analisis).map((g) => [g.clave, g.totalCentavos]),
+    [['Centro', 1_900_000]],
+  );
+});
+
+test('pedidos por hora agrupa por la hora dada; excluye cancelados', () => {
+  assert.deepEqual(
+    pedidosPorHora(analisis, horaUtc).map((h) => [h.hora, h.cantidad]),
+    [
+      [20, 2],
+      [21, 1],
+    ],
+  );
 });
