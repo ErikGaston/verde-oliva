@@ -18,7 +18,7 @@ para navegarlos). Los tickets sin pantalla (entorno, seed, impresión, deploy) n
 
 ---
 
-## ▶ Empezá por acá — estado al 2026-12-22
+## ▶ Empezá por acá — estado al 2026-12-23
 
 **Si abrís una sesión de Verde Oliva, leé este bloque primero.** Es la única fuente de "qué sigue":
 no deduzcas el próximo paso del código ni de otro doc. Si algo acá quedó viejo, es un bug de proceso —
@@ -121,6 +121,14 @@ avisá y corregilo, no improvises.
     `tsc`/`lint`/`build` ✓ (0/0), 138 tests, **verificado en Chrome**. Sesión [a18b1f]. **No está
     terminado**: persistir (VO-1); reordenar productos dentro del rubro = follow-up. Carpeta
     `020-rubros-entidad`.
+  - **VO-29/30/31 (RRHH, Fase 1.c)** — control horario de empleados: ABM `/admin/empleados` (VO-29),
+    kiosco de fichaje `/fichaje` **fuera de `/admin`** con PIN por empleado (VO-30), reporte de horas
+    mensual `/admin/horas` con total + detalle por día y export a Excel en stub (VO-31). Dominio nuevo
+    `src/lib/rrhh/` (`derivarJornadas` + `reporteDeHoras`, maneja turnos que cruzan medianoche) con
+    tests; tabla `fichajes` + migración **0007 borrador**. `tsc`/`lint`/`build` ✓ (0/0, 149 tests).
+    Sesión [ce3654]. **No está terminado**: verificar el PIN (bcrypt), persistir, generar el `.xlsx` y
+    rate-limit del fichaje = pend. VO-1. Carpetas `019`/`021`/`022`. Falta el link "Horas" en el rail
+    (pedido a [a18b1f]).
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). Implementación real pend. VO-1/VO-8.
@@ -188,9 +196,9 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | 🟡 [ce3654] en curso (/feature, Gate 1) |
-| **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ⬜ |
-| **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ⬜ |
+| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | 🟡 [ce3654] entidad+ABM `/admin/empleados`+migración 0004+validación, build ✓ (0/0, 117 tests); persistir+bcrypt pend. VO-1; link del rail ✓ [a18b1f] · [feat](docs/features/019-empleados-abm/00-encuadre.md) |
+| **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | 🟡 [ce3654] kiosco `/fichaje` (fuera de `/admin`, PIN) + dominio `derivarJornadas` + tabla `fichajes`/migración 0007, build ✓ (0/0, 10 tests); verificar PIN+persistir+rate-limit pend. VO-1 · [feat](docs/features/021-fichaje-pos/00-encuadre.md) |
+| **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | 🟡 [ce3654] `/admin/horas` (navegador de mes, total+detalle por día) + dominio `reporteDeHoras`, build ✓ (0/0, 149 tests); export `.xlsx` en stub, datos reales pend. VO-1 · [feat](docs/features/022-reporte-horas/00-encuadre.md) |
 
 ## Fase 2 — Cara pública (el diferencial)
 
@@ -213,11 +221,10 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 > - **Dominio:** `somosverdeoliva.com.ar`, registrado en **nic.ar** (alta 23/12/2026, vence 23/12/2027).
 > - **DNS → Cloudflare:** cuenta **`erikgastonmartinez@gmail.com`** (hub personal de Erik para Verde
 >   Oliva + Estetica Web, **separado de Ucoins/Dexter**; plan **gratuito**). Nameservers delegados en
->   nic.ar: `melissa.ns.cloudflare.com` y `ruben.ns.cloudflare.com`. Al 23/12 **propagando** (falta que
->   Cloudflare lo marque *Activo*).
-> - **Email:** `info@somosverdeoliva.com.ar` vía **Cloudflare Email Routing** (gratis; **reenvía** a
->   `erikgastonmartinez@gmail.com`, solo recibe, no manda — alcanza para crear las cuentas del local).
->   Se configura recién con el dominio Activo. Es la identidad para registrar Railway, Mercado Pago, etc.
+>   nic.ar: `melissa.ns.cloudflare.com` y `ruben.ns.cloudflare.com`. **Activo** en Cloudflare (23/12/2026).
+> - **Email:** `info@somosverdeoliva.com.ar` **creado y activo** vía **Cloudflare Email Routing**
+>   (gratis; **reenvía** a `erikgastonmartinez@gmail.com`, solo recibe, no manda — alcanza para crear
+>   las cuentas del local). Es la identidad para registrar Railway, Mercado Pago, etc.
 > - **Al conectar Railway:** el dominio apunta a Railway con el registro que da su panel (en el apex,
 >   Cloudflare lo **aplana** con CNAME flattening); SSL de Cloudflare en **Full (strict)**, nunca
 >   Flexible (si no, loop de redirecciones); empezar **DNS-only** y recién después proxy.
