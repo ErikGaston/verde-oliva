@@ -5,7 +5,7 @@ rotisería / local de comida rápida. El objetivo de esta carpeta es que cualqui
 futura sesión de trabajo) entienda **qué es el sistema, cómo está construido y de dónde viene** sin
 tener que leer todo el código.
 
-> **Última revisión:** 2026-12-21
+> **Última revisión:** 2026-12-23
 
 ## Contexto en una línea
 
@@ -41,6 +41,7 @@ Es una **herramienta interna de un solo local**: no es SaaS, no es multi-tenant.
 - [Flujos de usuario](producto/flujos.md) — recorridos de punta a punta con criterios de aceptación.
 - [Mapa de pantallas](producto/mapa-de-pantallas.md) — índice único de pantallas (ruta, acceso, datos, ticket).
 - [Glosario](producto/glosario.md) — términos de dominio (rubros, envío/retira, etc.).
+- [Carta del local](producto/carta.md) — catálogo real transcrito de la carta en Canva (productos, ingredientes y precios). **Fuente para cargar el catálogo (VO-20); precios a confirmar con Gabi.**
 
 ### Técnico — cómo está construido
 - [Arquitectura](tecnico/arquitectura.md) — stack, cómo encajan las piezas, estructura de carpetas.
