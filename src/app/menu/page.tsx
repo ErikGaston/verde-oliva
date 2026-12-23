@@ -1,21 +1,34 @@
+import { Suspense } from "react";
 import MenuPublico from "@/components/publico/menu-publico";
 import { LOCAL } from "@/lib/config-local";
 import type { ProductoMenu } from "@/lib/datos-muestra";
 import { db } from "@/lib/db";
 import { productos as productosTable, rubros } from "@/lib/db/schema";
 import { asc, eq } from "drizzle-orm";
+import { connection } from "next/server";
 
 export const metadata = {
   title: "Menú — Verde Oliva",
   description: "Elegí del menú y pedí por WhatsApp. Pagás al recibir.",
 };
 
-// El menú se arma con los productos reales de la base en cada request: no se
-// prerenderiza en build (donde no hay DATABASE_URL). El estado abierto/cerrado
-// lo calcula un client component con la hora real.
-export const dynamic = "force-dynamic";
+export default function MenuPage() {
+  // El menú se arma con los productos reales de la base en cada request. Bajo
+  // cacheComponents la lectura dinámica va dentro de un límite de Suspense: el
+  // shell se prerenderiza y el contenido se transmite en el request (no se
+  // prerenderiza en build, donde no hay DATABASE_URL).
+  return (
+    <Suspense fallback={null}>
+      <MenuContenido />
+    </Suspense>
+  );
+}
 
-export default async function MenuPage() {
+async function MenuContenido() {
+  // `connection()` marca la lectura como dependiente del request — reemplaza a
+  // `export const dynamic`, incompatible con cacheComponents.
+  await connection();
+
   const rubrosActivos = await db
     .select({ id: rubros.id, nombre: rubros.nombre })
     .from(rubros)
