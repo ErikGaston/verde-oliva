@@ -94,6 +94,16 @@ const itemsSoloAdmin: Item[] = [
     ),
   },
   {
+    href: '/admin/horas',
+    label: 'Horas',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <circle cx="12" cy="12" r="8.5" />
+        <path d="M12 7.5V12l3 2" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/usuarios',
     label: 'Usuarios',
     icon: (

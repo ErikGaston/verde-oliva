@@ -119,16 +119,17 @@ avisá y corregilo, no improvises.
     todos los consumidores admin (productos, aumento por rubro, solapas del POS). El menú público y
     reportes quedaron sin tocar (desacoplados del schema). Sumó al rail "Rubros" + "Empleados" (VO-29).
     `tsc`/`lint`/`build` ✓ (0/0), 138 tests, **verificado en Chrome**. Sesión [a18b1f]. **No está
-    terminado**: persistir (VO-1); reordenar productos dentro del rubro = follow-up. Carpeta
-    `020-rubros-entidad`.
+    terminado**: persistir (VO-1). El follow-up de **reordenar productos dentro del rubro ya está**
+    (↑/↓ en la lista de productos, dominio `src/lib/productos/orden.ts` +5 tests; verificado en Chrome).
+    Carpeta `020-rubros-entidad`.
   - **VO-29/30/31 (RRHH, Fase 1.c)** — control horario de empleados: ABM `/admin/empleados` (VO-29),
     kiosco de fichaje `/fichaje` **fuera de `/admin`** con PIN por empleado (VO-30), reporte de horas
     mensual `/admin/horas` con total + detalle por día y export a Excel en stub (VO-31). Dominio nuevo
     `src/lib/rrhh/` (`derivarJornadas` + `reporteDeHoras`, maneja turnos que cruzan medianoche) con
     tests; tabla `fichajes` + migración **0007 borrador**. `tsc`/`lint`/`build` ✓ (0/0, 149 tests).
     Sesión [ce3654]. **No está terminado**: verificar el PIN (bcrypt), persistir, generar el `.xlsx` y
-    rate-limit del fichaje = pend. VO-1. Carpetas `019`/`021`/`022`. Falta el link "Horas" en el rail
-    (pedido a [a18b1f]).
+    rate-limit del fichaje = pend. VO-1. Carpetas `019`/`021`/`022`. El link "Horas" en el rail ya está
+    (lo agregó [a18b1f]).
 - **Próximo paso del camino crítico (bloqueado en Erik ⛔):** **VO-1** — Erik crea el Postgres y el
   `.env`. Hasta eso la app no corre y la cara pública no se puede enganchar a datos reales.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). Implementación real pend. VO-1/VO-8.

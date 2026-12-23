@@ -23,6 +23,7 @@ export const RUBROS_MUESTRA: Rubro[] = [
 export const PRODUCTOS_MUESTRA: ProductoMuestra[] = [
   { id: 1, nombre: 'Lomo completo', descripcion: 'Lomo, jamón, queso, lechuga, tomate, huevo y papas.', rubroId: 1, posicion: 1, precioCentavos: 680_000, disponible: true },
   { id: 2, nombre: 'Lomo simple', descripcion: 'Lomo, lechuga, tomate y papas.', rubroId: 1, posicion: 2, precioCentavos: 540_000, disponible: true },
+  { id: 7, nombre: 'Lomo árabe', descripcion: 'Lomo en pan árabe con salsa de la casa.', rubroId: 1, posicion: 3, precioCentavos: 620_000, disponible: true },
   { id: 3, nombre: 'Muzzarella grande', descripcion: 'Salsa, muzzarella y aceitunas.', rubroId: 2, posicion: 1, precioCentavos: 890_000, disponible: true },
   { id: 4, nombre: 'Empanada de carne', descripcion: 'Carne cortada a cuchillo.', rubroId: 3, posicion: 1, precioCentavos: 130_000, disponible: false },
   { id: 5, nombre: 'Hamburguesa doble', descripcion: 'Doble carne, cheddar y salsa de la casa.', rubroId: 4, posicion: 1, precioCentavos: 690_000, disponible: true },

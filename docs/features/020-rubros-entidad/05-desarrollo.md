@@ -57,4 +57,16 @@
 - **Reordenar productos dentro de un rubro con UI**: la columna `posicion` y el orden-por-posición
   entran; el control para reordenar productos queda como follow-up (fuera de alcance de VO-21).
 
+## Follow-up VO-21.1 — reordenar productos dentro de un rubro (2026-12-23)
+Erik pidió seguir con el follow-up que se había dejado afuera. Hecho:
+- Dominio puro `src/lib/productos/orden.ts` (`productosPorPosicion` + `reordenarProducto`, que mueve un
+  producto dentro de **su** rubro y renumera; no cruza rubros) — reusa `reordenar` de rubros; **5 tests**.
+- `lista-productos.tsx`: cuando hay **un rubro elegido y sin búsqueda**, aparece la columna "Orden" con
+  ↑/↓ para reordenar los productos de ese rubro (orden por `posicion`). Nota de que se guarda con VO-1.
+  En "Todos" o buscando, la lista queda de solo lectura.
+- Muestra: se sumó un tercer Lomo para que el reordenar sea demostrable.
+- De paso (pedido de `[ce3654]`): link **"Horas"** (solo-admin → `/admin/horas`, VO-31) en el rail.
+- `tsc`/`lint`/`build` **0**, suite **149/149**, **verificado en Chrome** (reordenar dentro del rubro;
+  "Todos"/búsqueda sin columna de orden; extremos deshabilitados).
+
 ## Gate 2 — (pendiente de aprobación de Erik)
