@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   agregarItem,
@@ -120,21 +121,24 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
 
   return (
     <>
-      <div className="mx-auto min-h-dvh max-w-md bg-cream">
+      <div className="min-h-dvh bg-cream">
         <header className="sticky top-0 z-30 border-b border-line bg-cream/95 backdrop-blur">
-          <div className="flex items-center justify-between px-4 pb-3 pt-4">
+          <div className="mx-auto max-w-md lg:max-w-6xl lg:px-6">
+          <div className="flex items-center justify-between px-4 pb-3 pt-4 lg:px-0">
             <div className="flex items-center gap-2.5">
-              <div className="grid h-9 w-9 place-items-center rounded-lg bg-olive-700">
-                <span className="font-display text-sm font-extrabold leading-none text-cream">
-                  VO
-                </span>
-              </div>
+              <Image
+                src="/img/logo.png"
+                alt="Verde Oliva"
+                width={40}
+                height={40}
+                className="h-9 w-9 rounded-full object-cover"
+              />
               <div className="leading-tight">
                 <div className="font-display text-[16px] font-extrabold tracking-tight text-ink">
                   {local.nombre}
                 </div>
                 <div className="-mt-0.5 text-[11px] text-muted">
-                  Rotisería · {local.zona}
+                  Casa de comidas · {local.zona}
                 </div>
               </div>
             </div>
@@ -145,7 +149,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
             />
           </div>
 
-          <div className="px-4 pb-3">
+          <div className="px-4 pb-3 lg:hidden">
             <div
               role="tablist"
               aria-label="Tipo de entrega"
@@ -166,8 +170,8 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
             </div>
           </div>
 
-          <div className="px-4 pb-3">
-            <div className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-olive-500">
+          <div className="px-4 pb-3 lg:px-0">
+            <div className="flex h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 focus-within:ring-2 focus-within:ring-olive-500 lg:max-w-md">
               <IconBuscar />
               <input
                 value={busqueda}
@@ -181,7 +185,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
 
           <nav
             aria-label="Rubros"
-            className="no-sb flex gap-2 overflow-x-auto px-4 pb-3 text-[13px] font-semibold"
+            className="no-sb flex gap-2 overflow-x-auto px-4 pb-3 text-[13px] font-semibold lg:flex-wrap lg:px-0"
           >
             <Chip
               activo={categoriaActiva === null}
@@ -199,12 +203,16 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
               </Chip>
             ))}
           </nav>
+          </div>
         </header>
 
         {/* Aviso de cerrado (no bloquea: se puede seguir pidiendo). */}
-        <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
+        <div className="mx-auto max-w-md lg:max-w-6xl lg:px-6">
+          <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
+        </div>
 
-        <main className="px-4 pb-40 pt-2">
+        <div className="mx-auto max-w-md lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-6">
+          <main className="px-4 pb-40 pt-2 lg:px-0 lg:pb-16">
           {grupos.length === 0 ? (
             <p className="mt-10 text-center text-[14px] text-muted">
               No encontramos nada con esa búsqueda.
@@ -215,22 +223,113 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
                 <h2 className="mb-2 mt-6 font-display text-[21px] font-extrabold tracking-tight text-ink first:mt-3">
                   {grupo.categoria}
                 </h2>
-                {grupo.items.map((p) => (
-                  <ProductoCard
-                    key={p.id}
-                    producto={p}
-                    cantidad={cantidadDe(p.id)}
-                    onAgregar={() => agregar(p)}
-                    onCambiar={(n) => cambiar(p.id, n)}
-                  />
-                ))}
+                <div className="lg:grid lg:grid-cols-2 lg:gap-x-4">
+                  {grupo.items.map((p) => (
+                    <ProductoCard
+                      key={p.id}
+                      producto={p}
+                      cantidad={cantidadDe(p.id)}
+                      onAgregar={() => agregar(p)}
+                      onCambiar={(n) => cambiar(p.id, n)}
+                    />
+                  ))}
+                </div>
               </section>
             ))
           )}
-        </main>
+          </main>
+
+          {/* Panel del pedido — solo desktop (en mobile va la barra inferior). */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-[150px] rounded-2xl border border-line bg-surface p-4 shadow-card">
+              <h2 className="font-display text-[17px] font-extrabold tracking-tight text-ink">
+                Tu pedido
+              </h2>
+
+              <div
+                role="tablist"
+                aria-label="Tipo de entrega"
+                className="mt-3 grid grid-cols-2 gap-1 rounded-xl border border-line bg-olive-50 p-1 text-[12.5px] font-semibold"
+              >
+                <EntregaTab
+                  activo={entrega === "envio"}
+                  onClick={() => setEntrega("envio")}
+                >
+                  Envío
+                </EntregaTab>
+                <EntregaTab
+                  activo={entrega === "retira"}
+                  onClick={() => setEntrega("retira")}
+                >
+                  Retiro
+                </EntregaTab>
+              </div>
+
+              {cantidadItems === 0 ? (
+                <p className="mt-4 text-center text-[13px] leading-snug text-muted">
+                  Elegí algo del menú para empezar tu pedido.
+                </p>
+              ) : (
+                <>
+                  <ul className="mt-4 space-y-1.5">
+                    {carrito.map((i) => (
+                      <li
+                        key={i.productoId}
+                        className="flex items-baseline justify-between gap-3 text-[13px] text-ink"
+                      >
+                        <span className="min-w-0">
+                          <span className="font-semibold">{i.cantidad}x</span>{" "}
+                          {i.nombre}
+                        </span>
+                        <span className="shrink-0 font-display font-bold">
+                          {precioCorto(i.cantidad * i.precioUnitarioCentavos)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-3 space-y-0.5 border-t border-line pt-3 text-[13px]">
+                    {costoEnvio > 0 ? (
+                      <>
+                        <Fila
+                          etiqueta="Subtotal"
+                          valor={precioCorto(total - costoEnvio)}
+                        />
+                        <Fila etiqueta="Envío" valor={precioCorto(costoEnvio)} />
+                      </>
+                    ) : null}
+                    <div className="flex items-baseline justify-between pt-0.5">
+                      <span className="font-display text-[15px] font-extrabold text-ink">
+                        Total
+                      </span>
+                      <span className="font-display text-[18px] font-extrabold text-ink">
+                        {precioCorto(total)}
+                      </span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setCheckoutAbierto(true)}
+                disabled={cantidadItems === 0}
+                className="mt-4 flex h-12 w-full items-center justify-center gap-2.5 rounded-2xl bg-wa px-5 text-[15px] font-bold text-white shadow-lg transition active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-waink disabled:cursor-not-allowed disabled:bg-wa/40 disabled:shadow-none"
+              >
+                <IconWhatsApp />
+                Pedir por WhatsApp
+              </button>
+              <p className="mt-2 text-center text-[11px] text-muted">
+                Pagás al recibir
+                {entrega === "envio"
+                  ? ` · Envío ${precioCorto(local.costoEnvioCentavos)}`
+                  : " · Retirás en el local"}
+              </p>
+            </div>
+          </aside>
+        </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40">
+      <div className="fixed inset-x-0 bottom-0 z-40 lg:hidden">
         <div className="mx-auto max-w-md bg-gradient-to-t from-cream via-cream to-transparent p-3 pt-8">
           {cantidadItems > 0 ? (
             <button
@@ -334,7 +433,7 @@ function CheckoutSheet({
   const subtotal = total - envio;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center"
+      className="fixed inset-0 z-50 flex items-end justify-center lg:items-center"
       role="dialog"
       aria-modal="true"
       aria-label="Datos del pedido"
@@ -345,7 +444,7 @@ function CheckoutSheet({
         onClick={onCerrar}
         className="absolute inset-0 bg-ink/40"
       />
-      <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-3xl bg-cream shadow-2xl">
+      <div className="relative flex max-h-[92dvh] w-full max-w-md flex-col rounded-t-3xl bg-cream shadow-2xl lg:rounded-3xl">
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="font-display text-[18px] font-extrabold tracking-tight text-ink">
             Tu pedido
