@@ -34,8 +34,13 @@ avisá y corregilo, no improvises.
   - **VO-17** — landing, ✅ hecha por [8d8703]. **Refinada por [ce3654] (23/12, en development):**
     fotos reales del local (recortadas del Instagram @verde.oliva1), logo de la marca en el header,
     2º teléfono de pedidos (351 240-8897), tagline "Casa de comidas…", mapa a la ubicación real y
-    logo original de WhatsApp. Pendiente de este frente: **agrandar el `/menu` en desktop** igual que
-    la landing (mobile ya está perfecto) — lo pidió Erik, no empezado.
+    logo original de WhatsApp. Logo real (sello "VERDE OLIVA / CASA DE COMIDAS") del archivo que pasó
+    Erik. ✅ **`/menu` desktop también hecho (23/12, [ce3654]):** responsivo (grilla de 2 columnas +
+    panel de pedido fijo a la derecha + checkout como modal centrado), mobile intacto; header alineado
+    con la landing (logo + "Casa de comidas"). Al pasar vino un **fix de build**: `menu/page.tsx` usaba
+    `export const dynamic = "force-dynamic"`, incompatible con `cacheComponents` (rompía `next build`);
+    reemplazado por `connection()` + límite de `Suspense`. `tsc`/`lint`/`build` ✓, verificado en Chrome
+    con datos de muestra (sin DB local).
   - **VO-3** — login del admin: UI real (mockup A1) + layout protegido, `tsc`/`lint`/`build` ✓ y
     render verificado en navegador. Sesión [5b6865]. **No está terminado**: el QA funcional (entrar con
     un usuario) necesita VO-1 + seed. (La protección de `/admin` ya existía en `src/proxy.ts`.)
