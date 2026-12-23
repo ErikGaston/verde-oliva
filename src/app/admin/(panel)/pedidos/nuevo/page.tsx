@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { auth } from '@/auth';
 import { TomarPedido } from './_components/tomar-pedido';
+import { LIBRETA_MUESTRA } from './_libreta-muestra';
 import { ADICIONALES_MUESTRA } from '../../adicionales/_datos-muestra';
 import { PRODUCTOS_MUESTRA, RUBROS_MUESTRA } from '../../productos/_datos-muestra';
 import { ZONAS_MUESTRA } from '../_datos-muestra';
@@ -18,6 +19,7 @@ export default async function NuevoPedidoPage() {
       rubros={RUBROS_MUESTRA}
       zonas={ZONAS_MUESTRA}
       adicionalesDisponibles={ADICIONALES_MUESTRA.filter((a) => a.activo)}
+      libreta={LIBRETA_MUESTRA}
       esAdmin={esAdmin}
     />
   );

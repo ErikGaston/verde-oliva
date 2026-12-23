@@ -25,6 +25,7 @@ slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin
 | [013](013-pedido-pago/00-encuadre.md) | Pedido: forma de pago + vuelto + ajuste | VO-24 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 21 tests) · **verificado en Chrome** · migración borrador · persistir+imprimir pend. VO-1/VO-11 |
 | [014](014-pedido-en-camino/00-encuadre.md) | Pedido: responsable + "en camino" + timestamps | VO-25 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 98 tests) · **verificado en Chrome** · migración borrador · persistir pend. VO-1 |
 | [016](016-reportes-ampliados/00-encuadre.md) | Reportes ampliados: % cancelados, horas pico, top productos, cortes rubro/origen/zona | VO-28 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 106 tests) · **verificado en Chrome** · sin migración · export pend. VO-1 |
+| [018](018-libreta-clientes/00-encuadre.md) | Libreta de clientes: autocompletar nombre/dirección por teléfono al tomar el pedido | VO-26 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 111 tests) · **verificado en Chrome** · sin migración (libreta derivada) · datos reales pend. VO-1 |
 
 > Estados: 🔍 investigando/plan · ✅ aprobada (Gate 1) · 🛠️ en desarrollo · 🧪 lista para publicar · 🚀 publicada.
 

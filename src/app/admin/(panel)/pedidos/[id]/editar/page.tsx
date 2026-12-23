@@ -6,6 +6,7 @@ import { puedeEditar } from '@/lib/pedidos/estado';
 import { ADICIONALES_MUESTRA } from '../../../adicionales/_datos-muestra';
 import { PRODUCTOS_MUESTRA, RUBROS_MUESTRA } from '../../../productos/_datos-muestra';
 import { pedidoMuestraPorId, ZONAS_MUESTRA } from '../../_datos-muestra';
+import { LIBRETA_MUESTRA } from '../../nuevo/_libreta-muestra';
 import {
   type PedidoInicial,
   TomarPedido,
@@ -89,6 +90,7 @@ export default async function EditarPedidoPage({
       rubros={RUBROS_MUESTRA}
       zonas={ZONAS_MUESTRA}
       adicionalesDisponibles={ADICIONALES_MUESTRA.filter((a) => a.activo)}
+      libreta={LIBRETA_MUESTRA}
       modo="editar"
       pedidoId={pedido.id}
       inicial={inicial}

@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
+import { buscarClientePorTelefono, type ClienteLibreta } from '@/lib/clientes/libreta';
 import { subtotalLinea, totalPedido } from '@/lib/pedidos/calculo';
 import { calcularVuelto, pagoSuficiente } from '@/lib/pedidos/vuelto';
 import type { FormaPago } from '@/lib/validaciones/pedido';
@@ -67,6 +68,7 @@ export function TomarPedido({
   rubros,
   zonas,
   adicionalesDisponibles,
+  libreta,
   modo = 'nuevo',
   pedidoId,
   inicial,
@@ -76,6 +78,7 @@ export function TomarPedido({
   rubros: readonly string[];
   zonas: ZonaMuestra[];
   adicionalesDisponibles: AdicionalMuestra[];
+  libreta: ClienteLibreta[];
   modo?: 'nuevo' | 'editar';
   pedidoId?: number;
   inicial?: PedidoInicial;
@@ -94,6 +97,10 @@ export function TomarPedido({
   const [pagaCon, setPagaCon] = useState(inicial?.pagaCon ?? '');
   const [ajusteTipo, setAjusteTipo] = useState<AjusteTipo>(inicial?.ajusteTipo ?? 'descuento');
   const [ajusteMonto, setAjusteMonto] = useState(inicial?.ajusteMonto ?? '');
+  // Datos del cliente controlados (VO-26): para autocompletar por teléfono desde la libreta.
+  const [clienteNombre, setClienteNombre] = useState(inicial?.clienteNombre ?? '');
+  const [clienteTelefono, setClienteTelefono] = useState(inicial?.clienteTelefono ?? '');
+  const [direccion, setDireccion] = useState(inicial?.direccion ?? '');
   const [cerrado, accion, cerrando] = useActionState(esEditar ? editarPedido : cerrarPedido, INICIAL);
 
   const disponibles = useMemo(() => productos.filter((p) => p.disponible), [productos]);
@@ -126,6 +133,28 @@ export function TomarPedido({
   const pagaConCargado = formaPago === 'efectivo' && pagaCon.trim() !== '';
   const alcanza = pagoSuficiente(total, pagaConCentavos);
   const vuelto = calcularVuelto(total, pagaConCentavos);
+
+  // Libreta (VO-26): reconocer el teléfono para autocompletar nombre/dirección.
+  const clienteConocido = buscarClientePorTelefono(clienteTelefono, libreta);
+  const mostrandoSusDatos =
+    clienteConocido !== null &&
+    clienteNombre === clienteConocido.nombre &&
+    (!entregaDomicilio || direccion === (clienteConocido.direccion ?? ''));
+
+  function cambiarTelefono(valor: string) {
+    setClienteTelefono(valor);
+    const encontrado = buscarClientePorTelefono(valor, libreta);
+    if (!encontrado) return;
+    // Autocompleta solo lo vacío; no pisa lo que el operador ya cargó.
+    if (clienteNombre.trim() === '') setClienteNombre(encontrado.nombre);
+    if (direccion.trim() === '') setDireccion(encontrado.direccion ?? '');
+  }
+
+  function usarDatosDelConocido() {
+    if (!clienteConocido) return;
+    setClienteNombre(clienteConocido.nombre);
+    setDireccion(clienteConocido.direccion ?? '');
+  }
 
   const cantidadDe = (id: number) => items.find((i) => i.id === id)?.cantidad ?? 0;
 
@@ -392,12 +421,38 @@ export function TomarPedido({
 
           <div className="space-y-2">
             <div className="grid grid-cols-2 gap-2">
-              <input name="clienteNombre" defaultValue={inicial?.clienteNombre} placeholder="Nombre" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
-              <input name="clienteTelefono" defaultValue={inicial?.clienteTelefono} placeholder="Teléfono" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+              <input name="clienteNombre" value={clienteNombre} onChange={(e) => setClienteNombre(e.target.value)} placeholder="Nombre" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+              <input name="clienteTelefono" value={clienteTelefono} onChange={(e) => cambiarTelefono(e.target.value)} inputMode="tel" placeholder="Teléfono" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
             </div>
+
+            {/* Libreta (VO-26): cliente reconocido por teléfono */}
+            {clienteConocido && mostrandoSusDatos && (
+              <p className="flex items-start gap-2 rounded-xl border border-olive-200 bg-olive-500/10 px-3 py-2 text-[12.5px] text-olive-700">
+                <span aria-hidden>✓</span>
+                <span>
+                  <b>Cliente conocido.</b> Completamos sus datos de la última vez
+                  {clienteConocido.pedidos > 1 ? ` (${clienteConocido.pedidos} pedidos)` : ''}. Podés editarlos.
+                </span>
+              </p>
+            )}
+            {clienteConocido && !mostrandoSusDatos && (
+              <div className="flex items-center gap-2 rounded-xl border border-dashed border-olive-400 bg-surface px-3 py-2">
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-[13px] font-bold">{clienteConocido.nombre}</div>
+                  <div className="truncate text-[12px] text-muted">
+                    {clienteConocido.direccion ?? 'Sin dirección'} · {clienteConocido.pedidos}{' '}
+                    {clienteConocido.pedidos === 1 ? 'pedido' : 'pedidos'}
+                  </div>
+                </div>
+                <button type="button" onClick={usarDatosDelConocido} className="h-8 shrink-0 rounded-lg bg-olive-600 px-3 text-[12.5px] font-bold text-cream">
+                  Usar sus datos
+                </button>
+              </div>
+            )}
+
             {entregaDomicilio && (
               <>
-                <input name="direccion" defaultValue={inicial?.direccion} placeholder="Dirección (para el envío)" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+                <input name="direccion" value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Dirección (para el envío)" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
                 {errores.direccion && <p role="alert" className="text-[12.5px] text-terra">{errores.direccion}</p>}
               </>
             )}
