@@ -6,6 +6,7 @@ import { precioCorto } from '@/lib/dinero';
 import type { EstadoPedido } from '@/lib/pedidos/estado';
 import { horaCorta, type PedidoMuestra, zonaMuestraPorId } from '../_datos-muestra';
 import { ESTADO_BADGE, ESTADO_LABEL, ORIGEN_LABEL } from '../_presentacion';
+import { AvisoSonoro } from './aviso-sonoro';
 
 type FiltroEstado = 'todos' | EstadoPedido;
 type FiltroEntrega = 'todos' | 'envio' | 'retira';
@@ -39,6 +40,8 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fec
   const [entrega, setEntrega] = useState<FiltroEntrega>('todos');
   const [origen, setOrigen] = useState<FiltroOrigen>('todos');
 
+  const ids = useMemo(() => pedidos.map((p) => p.id), [pedidos]);
+
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase().replace(/^#/, '');
     return pedidos.filter((p) => {
@@ -64,12 +67,15 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fec
             {fecha} · {pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'}
           </p>
         </div>
-        <Link
-          href="/admin/pedidos/nuevo"
-          className="flex h-12 items-center gap-2 rounded-xl bg-olive-600 px-5 font-display text-[15px] font-bold text-cream"
-        >
-          <span className="text-[20px] leading-none">+</span> Nuevo pedido
-        </Link>
+        <div className="flex items-center gap-2.5">
+          <AvisoSonoro ids={ids} />
+          <Link
+            href="/admin/pedidos/nuevo"
+            className="flex h-12 items-center gap-2 rounded-xl bg-olive-600 px-5 font-display text-[15px] font-bold text-cream"
+          >
+            <span className="text-[20px] leading-none">+</span> Nuevo pedido
+          </Link>
+        </div>
       </header>
 
       {/* Filtros */}
