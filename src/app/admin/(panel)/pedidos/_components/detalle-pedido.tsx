@@ -108,6 +108,18 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
                   <div>
                     <div className="text-[15px] font-semibold">{d.nombreProducto}</div>
                     <div className="text-[12.5px] text-muted">{precioCorto(d.precioUnitarioCentavos)} c/u</div>
+                    {d.adicionales && d.adicionales.length > 0 ? (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {d.adicionales.map((a, j) => (
+                          <span
+                            key={j}
+                            className="rounded-full bg-olive-100 px-2 py-0.5 text-[11.5px] font-semibold text-olive-700"
+                          >
+                            + {a.nombre} {precioCorto(a.precioCentavos)}
+                          </span>
+                        ))}
+                      </div>
+                    ) : null}
                   </div>
                 </div>
                 <div className="font-display text-[16px] font-bold">{precioCorto(d.subtotalCentavos)}</div>

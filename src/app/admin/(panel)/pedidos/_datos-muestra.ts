@@ -19,10 +19,22 @@ export function zonaMuestraPorId(id: number | null): ZonaMuestra | undefined {
 
 // Una línea del pedido: snapshot de nombre y precio al momento de tomarlo (los
 // tipos salen del schema real para que al enganchar VO-1 ya coincidan).
+// Snapshot de un adicional tildado en una línea (VO-27). En la base real sale de
+// la tabla `detalle_adicionales`; `adicionalId` puede ser null si el adicional se
+// borró después de tomar el pedido (nombre y precio quedan congelados).
+export type AdicionalDetalleMuestra = {
+  adicionalId: number | null;
+  nombre: string;
+  precioCentavos: number;
+};
+
 export type DetalleMuestra = Pick<
   typeof detallesPedido.$inferSelect,
   'nombreProducto' | 'cantidad' | 'precioUnitarioCentavos' | 'subtotalCentavos'
->;
+> & {
+  // Adicionales de la línea (VO-27). Opcional: la mayoría de las líneas no tiene.
+  adicionales?: AdicionalDetalleMuestra[];
+};
 
 // Un pedido con sus líneas. `estado` y `origen` toman la unión del enum real.
 export type PedidoMuestra = Pick<
@@ -70,7 +82,7 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     entregaDomicilio: true,
     direccion: 'Los Álamos 452, dpto 3',
     zonaEnvioId: 2,
-    totalCentavos: 2_470_000,
+    totalCentavos: 2_570_000,
     notas: 'Una pizza sin aceitunas.',
     formaPago: 'efectivo',
     pagaConCentavos: 3_000_000,
@@ -84,7 +96,14 @@ export const PEDIDOS_MUESTRA: PedidoMuestra[] = [
     canceladoEn: null,
     creadoEn: hoyA('21:04'),
     detalles: [
-      { nombreProducto: 'Lomo a caballo', cantidad: 2, precioUnitarioCentavos: 730_000, subtotalCentavos: 1_460_000 },
+      // 2 × (lomo 7.300 + cheddar 500) = 15.600 (VO-27).
+      {
+        nombreProducto: 'Lomo a caballo',
+        cantidad: 2,
+        precioUnitarioCentavos: 730_000,
+        subtotalCentavos: 1_560_000,
+        adicionales: [{ adicionalId: 1, nombre: 'Cheddar', precioCentavos: 50_000 }],
+      },
       { nombreProducto: 'Muzzarella grande', cantidad: 1, precioUnitarioCentavos: 890_000, subtotalCentavos: 890_000 },
     ],
   },

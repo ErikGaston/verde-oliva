@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { auth } from '@/auth';
 import { puedeEditar } from '@/lib/pedidos/estado';
+import { ADICIONALES_MUESTRA } from '../../../adicionales/_datos-muestra';
 import { PRODUCTOS_MUESTRA, RUBROS_MUESTRA } from '../../../productos/_datos-muestra';
 import { pedidoMuestraPorId, ZONAS_MUESTRA } from '../../_datos-muestra';
 import {
@@ -56,6 +57,11 @@ export default async function EditarPedidoPage({
         nombre: d.nombreProducto,
         precioCentavos: d.precioUnitarioCentavos,
         cantidad: d.cantidad,
+        // Adicionales de la línea (VO-27); solo los que todavía tienen id se
+        // pueden re-tildar en el selector (el snapshot sin id quedó histórico).
+        adicionales: (d.adicionales ?? [])
+          .filter((a): a is typeof a & { adicionalId: number } => a.adicionalId !== null)
+          .map((a) => ({ adicionalId: a.adicionalId, nombre: a.nombre, precioCentavos: a.precioCentavos })),
       };
     }),
     origen: pedido.origen,
@@ -82,6 +88,7 @@ export default async function EditarPedidoPage({
       productos={PRODUCTOS_MUESTRA}
       rubros={RUBROS_MUESTRA}
       zonas={ZONAS_MUESTRA}
+      adicionalesDisponibles={ADICIONALES_MUESTRA.filter((a) => a.activo)}
       modo="editar"
       pedidoId={pedido.id}
       inicial={inicial}

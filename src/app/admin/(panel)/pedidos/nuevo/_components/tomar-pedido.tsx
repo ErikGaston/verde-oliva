@@ -2,10 +2,11 @@
 
 import { useActionState, useMemo, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
-import { totalPedido } from '@/lib/pedidos/calculo';
+import { subtotalLinea, totalPedido } from '@/lib/pedidos/calculo';
 import { calcularVuelto, pagoSuficiente } from '@/lib/pedidos/vuelto';
 import type { FormaPago } from '@/lib/validaciones/pedido';
 import { cerrarPedido, editarPedido, type ResultadoPedido } from '../acciones';
+import type { AdicionalMuestra } from '../../../adicionales/_datos-muestra';
 import type { ProductoMuestra } from '../../../productos/_datos-muestra';
 import type { ZonaMuestra } from '../../_datos-muestra';
 
@@ -26,7 +27,17 @@ function pesosACentavos(texto: string): number {
   return soloDigitos === '' ? 0 : Number(soloDigitos) * 100;
 }
 
-export type ItemCarrito = { id: number; nombre: string; precioCentavos: number; cantidad: number };
+// Adicional tildado en una línea del carrito (VO-27): se identifica por el id del
+// adicional; nombre y precio viajan como snapshot al cerrar el pedido.
+export type AdicionalLinea = { adicionalId: number; nombre: string; precioCentavos: number };
+
+export type ItemCarrito = {
+  id: number;
+  nombre: string;
+  precioCentavos: number;
+  cantidad: number;
+  adicionales: AdicionalLinea[];
+};
 
 // Estado con el que se precarga la pantalla al EDITAR un pedido existente (VO-10).
 export type PedidoInicial = {
@@ -55,6 +66,7 @@ export function TomarPedido({
   productos,
   rubros,
   zonas,
+  adicionalesDisponibles,
   modo = 'nuevo',
   pedidoId,
   inicial,
@@ -63,6 +75,7 @@ export function TomarPedido({
   productos: ProductoMuestra[];
   rubros: readonly string[];
   zonas: ZonaMuestra[];
+  adicionalesDisponibles: AdicionalMuestra[];
   modo?: 'nuevo' | 'editar';
   pedidoId?: number;
   inicial?: PedidoInicial;
@@ -72,6 +85,8 @@ export function TomarPedido({
   const [busqueda, setBusqueda] = useState('');
   const [rubroActivo, setRubroActivo] = useState<string>(TODOS);
   const [items, setItems] = useState<ItemCarrito[]>(inicial?.items ?? []);
+  // Qué línea del carrito tiene abierto el selector de adicionales (VO-27).
+  const [adicionalesAbiertosDe, setAdicionalesAbiertosDe] = useState<number | null>(null);
   const [origen, setOrigen] = useState<Origen>(inicial?.origen ?? 'mostrador');
   const [entregaDomicilio, setEntregaDomicilio] = useState(inicial?.entregaDomicilio ?? false);
   const [zonaId, setZonaId] = useState<number | ''>(inicial?.zonaId ?? '');
@@ -93,7 +108,11 @@ export function TomarPedido({
 
   const zona = zonas.find((z) => z.id === zonaId);
   const costoEnvio = entregaDomicilio && zona ? zona.costoEnvioCentavos : 0;
-  const lineasCalc = items.map((i) => ({ cantidad: i.cantidad, precioUnitarioCentavos: i.precioCentavos }));
+  const lineasCalc = items.map((i) => ({
+    cantidad: i.cantidad,
+    precioUnitarioCentavos: i.precioCentavos,
+    adicionales: i.adicionales,
+  }));
   const subtotal = totalPedido(lineasCalc, 0);
 
   // Ajuste (VO-24): solo el admin lo aplica; para el operador queda en cero.
@@ -114,7 +133,7 @@ export function TomarPedido({
     setItems((prev) => {
       const existe = prev.find((i) => i.id === p.id);
       if (existe) return prev.map((i) => (i.id === p.id ? { ...i, cantidad: i.cantidad + 1 } : i));
-      return [...prev, { id: p.id, nombre: p.nombre, precioCentavos: p.precioCentavos, cantidad: 1 }];
+      return [...prev, { id: p.id, nombre: p.nombre, precioCentavos: p.precioCentavos, cantidad: 1, adicionales: [] }];
     });
   }
   function cambiar(id: number, delta: number) {
@@ -125,6 +144,24 @@ export function TomarPedido({
     );
   }
 
+  // Tilda/destilda un adicional en una línea (VO-27). El adicional aplica a toda
+  // la línea (todas sus unidades); el precio se suma por unidad en el cálculo.
+  function alternarAdicional(lineaId: number, adic: AdicionalMuestra) {
+    setItems((prev) =>
+      prev.map((i) => {
+        if (i.id !== lineaId) return i;
+        const yaEsta = i.adicionales.some((a) => a.adicionalId === adic.id);
+        const adicionales = yaEsta
+          ? i.adicionales.filter((a) => a.adicionalId !== adic.id)
+          : [
+              ...i.adicionales,
+              { adicionalId: adic.id, nombre: adic.nombre, precioCentavos: adic.precioCentavos },
+            ];
+        return { ...i, adicionales };
+      }),
+    );
+  }
+
   const errores = cerrado.estado === 'error' ? cerrado.errores : {};
   const lineasJson = JSON.stringify(
     items.map((i) => ({
@@ -132,6 +169,11 @@ export function TomarPedido({
       nombreProducto: i.nombre,
       cantidad: i.cantidad,
       precioUnitarioCentavos: i.precioCentavos,
+      adicionales: i.adicionales.map((a) => ({
+        adicionalId: a.adicionalId,
+        nombre: a.nombre,
+        precioCentavos: a.precioCentavos,
+      })),
     })),
   );
 
@@ -237,24 +279,82 @@ export function TomarPedido({
               Tocá productos de la izquierda para armar el pedido.
             </p>
           ) : (
-            items.map((i) => (
-              <div key={i.id} className="flex items-center gap-3 rounded-xl p-2.5 hover:bg-cream">
-                <div className="flex items-center gap-1.5 rounded-full border border-line bg-olive-50 px-1">
-                  <button type="button" onClick={() => cambiar(i.id, -1)} aria-label="Menos" className="grid h-9 w-9 place-items-center text-olive-700">
-                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14" /></svg>
-                  </button>
-                  <span className="w-4 text-center text-[15px] font-bold">{i.cantidad}</span>
-                  <button type="button" onClick={() => cambiar(i.id, 1)} aria-label="Más" className="grid h-9 w-9 place-items-center text-olive-700">
-                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M12 5v14M5 12h14" /></svg>
-                  </button>
+            items.map((i) => {
+              const pickerAbierto = adicionalesAbiertosDe === i.id;
+              const lineaTotal = subtotalLinea({
+                cantidad: i.cantidad,
+                precioUnitarioCentavos: i.precioCentavos,
+                adicionales: i.adicionales,
+              });
+              return (
+                <div key={i.id} className="rounded-xl p-2.5 hover:bg-cream">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-1.5 rounded-full border border-line bg-olive-50 px-1">
+                      <button type="button" onClick={() => cambiar(i.id, -1)} aria-label="Menos" className="grid h-9 w-9 place-items-center text-olive-700">
+                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14" /></svg>
+                      </button>
+                      <span className="w-4 text-center text-[15px] font-bold">{i.cantidad}</span>
+                      <button type="button" onClick={() => cambiar(i.id, 1)} aria-label="Más" className="grid h-9 w-9 place-items-center text-olive-700">
+                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M12 5v14M5 12h14" /></svg>
+                      </button>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="truncate text-[14px] font-semibold">{i.nombre}</div>
+                      <div className="text-[12px] text-muted">{precioCorto(i.precioCentavos)} c/u</div>
+                    </div>
+                    <div className="text-[14px] font-bold">{precioCorto(lineaTotal)}</div>
+                  </div>
+
+                  {/* Adicionales ya tildados en la línea (VO-27) */}
+                  {i.adicionales.length > 0 && (
+                    <div className="mt-1.5 flex flex-wrap gap-1 pl-[52px]">
+                      {i.adicionales.map((a) => (
+                        <span
+                          key={a.adicionalId}
+                          className="rounded-full bg-olive-100 px-2 py-0.5 text-[11.5px] font-semibold text-olive-700"
+                        >
+                          + {a.nombre} {precioCorto(a.precioCentavos)}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* Selector de adicionales de ESTA línea */}
+                  {adicionalesDisponibles.length > 0 && (
+                    <div className="mt-1.5 pl-[52px]">
+                      <button
+                        type="button"
+                        onClick={() => setAdicionalesAbiertosDe((prev) => (prev === i.id ? null : i.id))}
+                        aria-expanded={pickerAbierto}
+                        className="text-[12px] font-semibold text-olive-700"
+                      >
+                        {pickerAbierto ? 'Listo' : '+ Adicionales'}
+                      </button>
+                      {pickerAbierto && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {adicionalesDisponibles.map((a) => {
+                            const elegido = i.adicionales.some((x) => x.adicionalId === a.id);
+                            return (
+                              <button
+                                key={a.id}
+                                type="button"
+                                onClick={() => alternarAdicional(i.id, a)}
+                                aria-pressed={elegido}
+                                className={`rounded-full px-3 py-1.5 text-[12.5px] font-semibold ${
+                                  elegido ? 'bg-olive-600 text-cream' : 'border border-line bg-cream text-ink'
+                                }`}
+                              >
+                                {a.nombre} · {precioCorto(a.precioCentavos)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[14px] font-semibold">{i.nombre}</div>
-                  <div className="text-[12px] text-muted">{precioCorto(i.precioCentavos)} c/u</div>
-                </div>
-                <div className="text-[14px] font-bold">{precioCorto(i.precioCentavos * i.cantidad)}</div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
