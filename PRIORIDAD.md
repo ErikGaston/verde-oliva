@@ -82,9 +82,10 @@ avisá y corregilo, no improvises.
   - **VO-23** — horarios + aviso "cerrado" en la cara pública: dominio `src/lib/horarios.ts`
     (`estadoDeAtencion` en zona Córdoba, maneja tramos que cruzan medianoche) + banner **no bloqueante**
     en landing/menú + badge "Abierto/Cerrado" **calculado** (antes booleano fijo). Horarios como dato
-    estructurado en `config-local.ts`. `tsc`/`lint`/`build` ✓ (0/0), 80 tests. Sesión [8d8703]. **No
-    está terminado**: edición admin de los 7 días (follow-up), datos reales pend. VO-1. Banner + badge
-    **verificados en Chrome** (landing y menú, no bloquea). Reutiliza `fechas.ts`.
+    estructurado en `config-local.ts`. ✅ **Editor admin de los 7 días en `/admin/configuracion` hecho
+    y pusheado a development (28/12, [3e2440], `500f576`):** `tsc`/`lint` ✓, 163 tests, build ✓,
+    verificado en Chrome. Banner + badge verificados en Chrome. Persiste con VO-1 como el resto.
+    Reutiliza `fechas.ts`.
   - **VO-8** — tomar pedido (A3): grilla de productos + carrito con `-/+`, origen, envío/retira +
     zona, datos del cliente, totales en vivo; `cerrarPedido` **recalcula el total en el servidor**.
     Datos de muestra, `tsc`/`lint`/`build` ✓ y **verificado en Chrome** (ruta de prueba descartable).
@@ -203,11 +204,11 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 |---|---|---|---|---|---|
 | **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | 🟡 [a18b1f] entidad+ABM+dominio+build ✓ (0/0, 138 tests), verificado en Chrome; migración 0005/0006 borrador; persistir pend. VO-1 · [feat](docs/features/020-rubros-entidad/00-encuadre.md) |
 | **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñado sin mockup) | 🟡 [8d8703] UI+build ✓ (0/0), 73 tests; stub pend. VO-1; link del rail ✓ [5b6865] · [feat](docs/features/010-configuracion-local/00-encuadre.md) |
-| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | 🟡 [8d8703] dominio+banner, build ✓ (0/0), 80 tests, **verificado en Chrome**; edición admin de 7 días = follow-up; **[3e2440] en curso (28/12)** · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
+| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | ✅ [3e2440] dominio+banner+**editor admin de los 7 días** en `/admin/configuracion`, pusheado (28/12, `500f576`): tsc/lint ✓, 163 tests, build ✓, **verificado en Chrome**; persiste con VO-1 · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
 | **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 21 tests), verificado en Chrome; migración borrador; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/013-pedido-pago/00-encuadre.md) |
 | **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | 🟡 [5b6865] dominio+UI+build ✓ (0/0, 98 tests), verificado en Chrome; migración borrador; persistir pend. VO-1 · [feat](docs/features/014-pedido-en-camino/00-encuadre.md) |
 | **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 111 tests), verificado en Chrome; libreta derivada (sin schema); datos reales pend. VO-1 · [feat](docs/features/018-libreta-clientes/00-encuadre.md) |
-| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] dominio + ABM `/adicionales` + schema/migración 0003 + UI cableada en admin (tomar/editar/detalle, selector por línea) ✓ (111 tests); falta menú público (pisa carrito [6ecea9]) + persistir VO-1; **menú público [3e2440] en curso (28/12)** |
+| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] **admin** hecho: dominio + ABM `/adicionales` + schema/migración 0003 + UI cableada (tomar/editar/detalle, selector por línea) ✓ (111 tests), persistir pend. VO-1. **Menú público DIFERIDO a VO-14** (decisión Erik 28/12): se arma fiel y una sola vez cuando el menú lea datos reales; sumarlo ahora obliga a reescribir `carrito.ts`+tests sobre datos de muestra. |
 | **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 106 tests), verificado en Chrome; sin migración; export pend. VO-1 · [feat](docs/features/016-reportes-ampliados/00-encuadre.md) |
 | **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | 🟡 [a18b1f] toggle + bip Web Audio (persistido por POS) en el header de la cola + dominio `hayPedidoNuevo`, build ✓ (0/0, 155 tests), **verificado en Chrome**; disparo real pend. VO-1 · [feat](docs/features/023-aviso-sonoro/00-encuadre.md) |
 
@@ -325,3 +326,11 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   `session.user.id` (no poblado — el callback solo expone `rol`), se cambió a comparar por email; y la
   detección de email duplicado no cachaba el `23505` porque Drizzle lo envuelve en `.cause`. Ambos
   tickets verificados end-to-end en Chrome contra la base Neon de dev; `tsc`/`lint`/`build` ✓.
+- **2026-12-28** — **VO-23 ✅** [3e2440]: editor admin de los 7 días de horarios en `/admin/configuracion`
+  terminado y pusheado a development (`500f576`). Sale de "en curso".
+- **2026-12-28** — **VO-27: menú público DIFERIDO a VO-14** (decisión de Erik): la parte admin
+  ([ce3654]) queda hecha; el menú público de adicionales no se hace ahora porque obliga a reescribir el
+  carrito sobre datos de muestra — se arma una sola vez, fiel, cuando el menú público lea datos reales.
+- **2026-12-28** — **CI de GitHub Actions** [ce3654]: se agrega `.github/workflows/ci.yml` que corre
+  `tsc` + `lint` + `test` + `build` en los push a `development` y en los PR a `production`/`development`.
+  Cubre el hueco: Railway solo type-chequea y buildea en el deploy, no corre los tests ni el lint.
