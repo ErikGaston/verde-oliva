@@ -3,9 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
-import { crearPedido } from '@/lib/db/pedidos';
-import { precioCorto } from '@/lib/dinero';
-import { armarPedido } from '@/lib/pedidos/armado';
+import { actualizarPedido, crearPedido, obtenerEstadoPedido } from '@/lib/db/pedidos';
+import { puedeEditar } from '@/lib/pedidos/estado';
 import { pedidoInputSchema } from '@/lib/validaciones/pedido';
 
 // El alta (`cerrarPedido`) persiste el pedido (VO-8). La edición (`editarPedido`)
@@ -106,10 +105,10 @@ export async function cerrarPedido(
 }
 
 /**
- * Guarda los cambios de un pedido existente (VO-10). Misma validación que
- * `cerrarPedido`, con el `pedidoId`. TODO (VO-1): `auth()`, re-leer el pedido de
- * la base y verificar que `puedeEditar(estado)` (no editar uno ya entregado o
- * cancelado), recalcular el envío real por zona y persistir pedido + detalles.
+ * Guarda los cambios de un pedido existente (VO-10): re-lee el estado real de la
+ * base (no edita uno ya entregado/cancelado, ni confía en el estado del cliente),
+ * recalcula el envío y el total en el servidor, reemplaza las líneas y redirige al
+ * detalle.
  */
 export async function editarPedido(
   _prev: ResultadoPedido,
@@ -152,16 +151,31 @@ export async function editarPedido(
     };
   }
 
-  const costoEnvioCentavos = entregaDomicilio ? Number(formData.get('costoEnvioCentavos') ?? 0) || 0 : 0;
-  const armado = armarPedido(parsed.data.lineas, costoEnvioCentavos, {
-    descuentoCentavos: parsed.data.descuentoCentavos,
-    recargoCentavos: parsed.data.recargoCentavos,
-  });
+  // Estado real del pedido: no se edita uno ya entregado o cancelado (regla de
+  // estado.ts), y no se confía en el estado que venga del cliente.
+  const actual = await obtenerEstadoPedido(id);
+  if (!actual) {
+    return { estado: 'error', errores: { form: 'El pedido no existe.' }, mensaje: 'No se encontró el pedido.' };
+  }
+  if (!puedeEditar(actual.estado)) {
+    return {
+      estado: 'error',
+      errores: { form: 'El pedido ya no se puede editar (está entregado o cancelado).' },
+      mensaje: 'El pedido ya no se puede editar.',
+    };
+  }
 
-  return {
-    estado: 'pendiente',
-    mensaje: `Cambios validados para el pedido #${id}: ${parsed.data.lineas.length} ítem(s), total ${precioCorto(
-      armado.totalCentavos,
-    )}. Se guardará cuando se conecte la base (VO-1).`,
-  };
+  try {
+    await actualizarPedido(id, parsed.data);
+  } catch {
+    return {
+      estado: 'error',
+      errores: { form: 'No se pudieron guardar los cambios. Revisá la zona de envío e intentá de nuevo.' },
+      mensaje: 'No se pudieron guardar los cambios.',
+    };
+  }
+
+  revalidatePath('/admin/pedidos');
+  revalidatePath(`/admin/pedidos/${id}`);
+  redirect(`/admin/pedidos/${id}`);
 }

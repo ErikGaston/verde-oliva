@@ -1,6 +1,14 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
+import {
+  actualizarEstado,
+  borrarPedido,
+  marcarCancelado,
+  obtenerEstadoPedido,
+} from '@/lib/db/pedidos';
 import { estadoPedido } from '@/lib/db/schema';
 import {
   type EstadoPedido,
@@ -10,10 +18,9 @@ import {
 } from '@/lib/pedidos/estado';
 import { ESTADO_LABEL_LARGO } from './_presentacion';
 
-// Sin DB todavía (VO-1): se valida la transición con la máquina de estados (lógica
-// pura), pero no se persiste. TODO (VO-1): `auth()` (rol), re-leer el pedido de la
-// base (no confiar en el estado que manda el cliente), persistir el cambio y los
-// timestamps por transición (VO-25), e imprimir cuando corresponda (VO-11).
+// Cambios de estado del pedido (VO-10). Cada acción verifica la sesión y re-lee el
+// estado real de la base (no se confía en el estado que manda el cliente) antes de
+// validar la transición con la máquina de estados (lógica pura) y persistir.
 export type ResultadoAccion =
   | { estado: 'inicial' }
   | { estado: 'ok'; mensaje: string }
@@ -34,25 +41,34 @@ export async function cambiarEstadoPedido(
   _prev: ResultadoAccion,
   formData: FormData,
 ): Promise<ResultadoAccion> {
-  const id = leerId(formData);
-  const actual = leerEstado(formData, 'estadoActual');
-  const nuevo = leerEstado(formData, 'nuevoEstado');
-  // En "listo" la transición depende de si es envío (va a en_camino) o retira
-  // (va directo a entregado). Ver src/lib/pedidos/estado.ts (VO-25).
-  const esEnvio = formData.get('entregaDomicilio') === '1';
+  const session = await auth();
+  if (!session?.user) {
+    return { estado: 'error', mensaje: 'Tenés que iniciar sesión.' };
+  }
 
-  if (id === null || actual === null || nuevo === null) {
+  const id = leerId(formData);
+  const nuevo = leerEstado(formData, 'nuevoEstado');
+  if (id === null || nuevo === null) {
     return { estado: 'error', mensaje: 'No se pudo leer el pedido.' };
   }
-  if (!puedeTransicionar(actual, nuevo, esEnvio)) {
+
+  // Estado y tipo de entrega reales desde la base. En "listo" la transición
+  // depende de si es envío (va a en_camino) o retira (va directo a entregado).
+  const actual = await obtenerEstadoPedido(id);
+  if (!actual) {
+    return { estado: 'error', mensaje: 'El pedido no existe.' };
+  }
+  if (!puedeTransicionar(actual.estado, nuevo, actual.entregaDomicilio)) {
     return { estado: 'error', mensaje: 'Esa transición de estado no es válida.' };
   }
 
-  // TODO (VO-1): sellar el timestamp de la transición (listo_en/en_camino_en/
-  // entregado_en) al persistir el cambio de estado.
+  // Sella el timestamp de la transición (listo_en/en_camino_en/entregado_en).
+  await actualizarEstado(id, nuevo);
+  revalidatePath('/admin/pedidos');
+  revalidatePath(`/admin/pedidos/${id}`);
   return {
     estado: 'ok',
-    mensaje: `Pedido #${id} marcado "${ESTADO_LABEL_LARGO[nuevo]}". Se guardará al conectar la base (VO-1).`,
+    mensaje: `Pedido #${id} marcado "${ESTADO_LABEL_LARGO[nuevo]}".`,
   };
 }
 
@@ -61,50 +77,65 @@ export async function cancelarPedido(
   _prev: ResultadoAccion,
   formData: FormData,
 ): Promise<ResultadoAccion> {
-  const id = leerId(formData);
-  const actual = leerEstado(formData, 'estadoActual');
+  const session = await auth();
+  if (!session?.user) {
+    return { estado: 'error', mensaje: 'Tenés que iniciar sesión.' };
+  }
 
-  if (id === null || actual === null) {
+  const id = leerId(formData);
+  if (id === null) {
     return { estado: 'error', mensaje: 'No se pudo leer el pedido.' };
   }
-  if (!puedeCancelar(actual)) {
+
+  const actual = await obtenerEstadoPedido(id);
+  if (!actual) {
+    return { estado: 'error', mensaje: 'El pedido no existe.' };
+  }
+  if (!puedeCancelar(actual.estado)) {
     return { estado: 'error', mensaje: 'Este pedido ya no se puede cancelar.' };
   }
 
-  // Quién cancela (VO-25): se registra como `cancelado_por`. TODO (VO-1): guardar
-  // el usuario_id de la sesión y el timestamp `cancelado_en` al persistir.
-  const session = await auth();
-  const porQuien = session?.user?.name ? ` por ${session.user.name}` : '';
-
-  return {
-    estado: 'ok',
-    mensaje: `Pedido #${id} cancelado${porQuien}. Se guardará al conectar la base (VO-1).`,
-  };
+  // Quién cancela (`cancelado_por`) lo persiste VO-25; acá se sella cancelado_en.
+  await marcarCancelado(id);
+  revalidatePath('/admin/pedidos');
+  revalidatePath(`/admin/pedidos/${id}`);
+  const porQuien = session.user.name ? ` por ${session.user.name}` : '';
+  return { estado: 'ok', mensaje: `Pedido #${id} cancelado${porQuien}.` };
 }
 
 /**
  * Borrado real del pedido: solo para corregir un error de carga, solo rol admin.
- * TODO (VO-1): `auth()` y verificar rol admin en el servidor (no alcanza con
- * esconder el botón).
+ * El rol se verifica en el servidor (no alcanza con esconder el botón).
  */
 export async function eliminarPedido(
   _prev: ResultadoAccion,
   formData: FormData,
 ): Promise<ResultadoAccion> {
-  const id = leerId(formData);
-  const actual = leerEstado(formData, 'estadoActual');
+  const session = await auth();
+  if (session?.user?.rol !== 'admin') {
+    return { estado: 'error', mensaje: 'Solo un administrador puede eliminar un pedido.' };
+  }
 
-  if (id === null || actual === null) {
+  const id = leerId(formData);
+  if (id === null) {
     return { estado: 'error', mensaje: 'No se pudo leer el pedido.' };
   }
-  // Un pedido no final (en preparación / listo) se cancela, no se elimina: el
-  // borrado es solo para un error de carga.
-  if (!esEstadoFinal(actual)) {
-    return { estado: 'error', mensaje: 'Cancelá el pedido en vez de eliminarlo; el borrado es solo para un error de carga.' };
+
+  const actual = await obtenerEstadoPedido(id);
+  if (!actual) {
+    return { estado: 'error', mensaje: 'El pedido no existe.' };
+  }
+  // Un pedido no final (en preparación / listo / en camino) se cancela, no se
+  // elimina: el borrado es solo para un error de carga.
+  if (!esEstadoFinal(actual.estado)) {
+    return {
+      estado: 'error',
+      mensaje: 'Cancelá el pedido en vez de eliminarlo; el borrado es solo para un error de carga.',
+    };
   }
 
-  return {
-    estado: 'ok',
-    mensaje: `Pedido #${id} eliminado. Se aplicará al conectar la base (VO-1).`,
-  };
+  await borrarPedido(id);
+  revalidatePath('/admin/pedidos');
+  // El pedido ya no existe: se vuelve a la lista.
+  redirect('/admin/pedidos');
 }
