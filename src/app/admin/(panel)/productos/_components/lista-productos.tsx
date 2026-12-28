@@ -16,6 +16,17 @@ export function ListaProductos({
   rubros: readonly Rubro[];
 }) {
   const [prods, setProds] = useState<ProductoMuestra[]>(productos);
+  // Sincroniza con la lista del servidor: tras un alta/edición/baja la Server
+  // Action revalida y el server manda un array nuevo (otra referencia).
+  // Comparándola con la anterior reseteamos el estado local durante el render
+  // (patrón de React para ajustar estado a un prop que cambió, sin useEffect).
+  // El reordenamiento en curso se descarta, que es lo correcto si los datos
+  // cambiaron.
+  const [prodsPrevios, setProdsPrevios] = useState(productos);
+  if (productos !== prodsPrevios) {
+    setProdsPrevios(productos);
+    setProds(productos);
+  }
   const [busqueda, setBusqueda] = useState('');
   const [rubroActivo, setRubroActivo] = useState<number | null>(null);
 

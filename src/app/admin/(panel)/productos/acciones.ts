@@ -1,11 +1,20 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { auth } from '@/auth';
 import { pesosACentavos } from '@/lib/dinero';
+import {
+  actualizarProducto,
+  borrarProducto,
+  crearProducto,
+} from '@/lib/db/productos';
 import { productoInputSchema } from '@/lib/validaciones/producto';
 
-// Resultado de guardar/eliminar. Sin DB todavía (VO-1): las acciones VALIDAN el
-// input pero NO persisten; devuelven `pendiente` para que la UI avise con
-// claridad en vez de simular que guardó.
+// Resultado de las acciones de producto. En éxito la acción redirige al listado
+// (no hay estado de éxito que mostrar); solo vuelve con `error` para pintar los
+// mensajes por campo. `pendiente` lo usa todavía el aumento por rubro (VO-6),
+// que no persiste hasta que se conecte su propia lógica.
 export type ResultadoProducto =
   | { estado: 'inicial' }
   | { estado: 'pendiente'; mensaje: string }
@@ -20,14 +29,34 @@ function erroresPorCampo(issues: { path: PropertyKey[]; message: string }[]): Re
   return errores;
 }
 
+// Un cambio en los productos se refleja en el listado del admin y en el menú
+// público (que lee los productos reales).
+function revalidarProductos(): void {
+  revalidatePath('/admin/productos');
+  revalidatePath('/menu');
+}
+
+const SIN_SESION: ResultadoProducto = {
+  estado: 'error',
+  errores: { form: 'Se cerró la sesión. Iniciá sesión de nuevo.' },
+};
+
 /**
- * Alta/edición de producto. Valida con el schema de dominio. TODO (VO-1): cuando
- * exista la capa de datos, verificar `auth()` y hacer el insert/update real.
+ * Alta (sin `id`) o edición (con `id`) de producto. `auth()` va DENTRO de la
+ * acción: una Server Action compila a un endpoint POST sin la sesión de la
+ * página adjunta, así que esconder el botón no alcanza. En éxito redirige al
+ * listado.
  */
 export async function guardarProducto(
   _prev: ResultadoProducto,
   formData: FormData,
 ): Promise<ResultadoProducto> {
+  const session = await auth();
+  if (!session?.user) return SIN_SESION;
+
+  const idRaw = String(formData.get('id') ?? '').trim();
+  const id = idRaw ? Number(idRaw) : null;
+
   const precioRaw = String(formData.get('precio') ?? '').trim();
   let precioCentavos: number;
   try {
@@ -52,26 +81,37 @@ export async function guardarProducto(
     return { estado: 'error', errores: erroresPorCampo(parsed.error.issues) };
   }
 
-  // Sin DB: no se persiste. La conexión real a la base es VO-1.
-  return {
-    estado: 'pendiente',
-    mensaje: 'El producto se validó correctamente. Se guardará cuando se conecte la base (VO-1).',
-  };
+  if (id !== null) {
+    const actualizado = await actualizarProducto(id, parsed.data);
+    if (!actualizado) {
+      return { estado: 'error', errores: { form: 'No se encontró el producto.' } };
+    }
+  } else {
+    await crearProducto(parsed.data);
+  }
+
+  revalidarProductos();
+  redirect('/admin/productos');
 }
 
 /**
- * Baja de producto. Stub hasta VO-1 (sin DB no se elimina nada). TODO (VO-1):
- * verificar `auth()` y borrar el producto `id` de la base.
+ * Baja de producto. `auth()` dentro de la acción; en éxito redirige al listado.
  */
 export async function eliminarProducto(
   _prev: ResultadoProducto,
   formData: FormData,
 ): Promise<ResultadoProducto> {
-  const id = String(formData.get('id') ?? 'desconocido');
-  return {
-    estado: 'pendiente',
-    mensaje: `El producto #${id} se eliminará cuando se conecte la base (VO-1).`,
-  };
+  const session = await auth();
+  if (!session?.user) return SIN_SESION;
+
+  const id = Number(formData.get('id'));
+  if (!Number.isInteger(id) || id <= 0) {
+    return { estado: 'error', errores: { form: 'Producto inválido.' } };
+  }
+
+  await borrarProducto(id);
+  revalidarProductos();
+  redirect('/admin/productos');
 }
 
 /**
