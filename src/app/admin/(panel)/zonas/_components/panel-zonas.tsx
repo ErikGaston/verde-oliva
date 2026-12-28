@@ -2,8 +2,8 @@
 
 import { useActionState, useState, type ComponentProps } from 'react';
 import { precioCorto } from '@/lib/dinero';
-import { guardarZona, type ResultadoZona } from '../acciones';
-import type { ZonaMuestra } from '../_datos-muestra';
+import { eliminarZona, guardarZona, type ResultadoZona } from '../acciones';
+import type { ZonaAdmin } from '@/lib/db/zonas';
 
 const estadoInicial: ResultadoZona = { estado: 'inicial' };
 
@@ -40,12 +40,28 @@ function PlusIcon(props: ComponentProps<'svg'>) {
   );
 }
 
-export function PanelZonas({ zonas }: { zonas: ZonaMuestra[] }) {
+export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
   const [estado, action, pendiente] = useActionState(guardarZona, estadoInicial);
-  const [editando, setEditando] = useState<ZonaMuestra | null>(null);
-  const [avisoBaja, setAvisoBaja] = useState<string | null>(null);
+  const [estadoBaja, accionBaja, eliminando] = useActionState(eliminarZona, estadoInicial);
+  const [editando, setEditando] = useState<ZonaAdmin | null>(null);
+  // `gen` sube con cada guardado exitoso para remontar (limpiar) los inputs,
+  // tanto en alta como en edición.
+  const [gen, setGen] = useState(0);
+  const [estadoPrevio, setEstadoPrevio] = useState(estado);
 
   const errores = estado.estado === 'error' ? estado.errores : {};
+  const errorBaja = estadoBaja.estado === 'error' ? estadoBaja.errores.form : undefined;
+
+  // Ajuste de estado en el render (patrón de React, sin useEffect): al guardar
+  // bien, el server revalida y manda la lista nueva; acá volvemos el form a
+  // "Nueva zona" y forzamos la limpieza de los campos.
+  if (estado !== estadoPrevio) {
+    setEstadoPrevio(estado);
+    if (estado.estado === 'ok') {
+      setGen((g) => g + 1);
+      if (editando !== null) setEditando(null);
+    }
+  }
 
   return (
     <div className="no-sb grid flex-1 grid-cols-[1fr_380px] gap-5 overflow-y-auto px-7 pb-7">
@@ -79,34 +95,32 @@ export function PanelZonas({ zonas }: { zonas: ZonaMuestra[] }) {
               <span className="flex justify-end gap-1.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    setEditando(z);
-                    setAvisoBaja(null);
-                  }}
+                  onClick={() => setEditando(z)}
                   aria-label={`Editar ${z.nombre}`}
                   className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream"
                 >
                   <EditIcon className="h-4 w-4" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setAvisoBaja(
-                      `La baja de "${z.nombre}" se habilita cuando se conecte la base (VO-1).`,
-                    )
-                  }
-                  aria-label={`Eliminar ${z.nombre}`}
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream text-terra"
-                >
-                  <TrashIcon className="h-4 w-4" />
-                </button>
+                <form action={accionBaja}>
+                  <input type="hidden" name="id" value={z.id} readOnly />
+                  <button
+                    type="submit"
+                    disabled={eliminando}
+                    aria-label={`Eliminar ${z.nombre}`}
+                    className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream text-terra disabled:opacity-50"
+                  >
+                    <TrashIcon className="h-4 w-4" />
+                  </button>
+                </form>
               </span>
             </div>
           ))
         )}
 
-        {avisoBaja && (
-          <p className="border-t border-line px-5 py-3 text-[13px] text-muted">{avisoBaja}</p>
+        {errorBaja && (
+          <p role="alert" className="border-t border-line px-5 py-3 text-[13px] text-terra">
+            {errorBaja}
+          </p>
         )}
       </section>
 
@@ -116,6 +130,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaMuestra[] }) {
           {editando ? 'Editar zona' : 'Nueva zona'}
         </h2>
         <form action={action} className="mt-4 space-y-4">
+          {editando && <input type="hidden" name="id" value={editando.id} readOnly />}
           <div>
             <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">
               Nombre de la zona
@@ -123,7 +138,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaMuestra[] }) {
             <input
               id="nombre"
               name="nombre"
-              key={`nombre-${editando?.id ?? 'nuevo'}`}
+              key={`nombre-${editando?.id ?? 'nuevo'}-${gen}`}
               defaultValue={editando?.nombre ?? ''}
               placeholder="Ej: Barrio Jardín"
               className="mt-1.5 h-[52px] w-full rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
@@ -141,7 +156,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaMuestra[] }) {
                 id="costo"
                 name="costo"
                 inputMode="numeric"
-                key={`costo-${editando?.id ?? 'nuevo'}`}
+                key={`costo-${editando?.id ?? 'nuevo'}-${gen}`}
                 defaultValue={editando ? String(Math.round(editando.costoEnvioCentavos / 100)) : ''}
                 placeholder="0"
                 className="flex-1 bg-transparent text-[16px] font-semibold outline-none"
@@ -176,8 +191,10 @@ export function PanelZonas({ zonas }: { zonas: ZonaMuestra[] }) {
             </button>
           )}
 
-          {estado.estado === 'pendiente' && (
-            <p className="text-[13px] font-semibold text-olive-700">{estado.mensaje}</p>
+          {errores.form && (
+            <p role="alert" className="text-[13px] font-semibold text-terra">
+              {errores.form}
+            </p>
           )}
         </form>
       </section>

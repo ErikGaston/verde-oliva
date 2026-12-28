@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
-import { ZONAS_MUESTRA } from './_datos-muestra';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { listarZonas } from '@/lib/db/zonas';
 import { PanelZonas } from './_components/panel-zonas';
 
 export const metadata: Metadata = { title: 'Zonas de envío · Verde Oliva' };
@@ -13,7 +15,24 @@ export default function ZonasPage() {
           El costo de envío sale de la zona que elegís al tomar el pedido.
         </p>
       </header>
-      <PanelZonas zonas={ZONAS_MUESTRA} />
+      <Suspense
+        fallback={
+          <div className="grid flex-1 place-items-center text-[14px] text-muted">
+            Cargando zonas…
+          </div>
+        }
+      >
+        <ContenidoZonas />
+      </Suspense>
     </>
   );
+}
+
+async function ContenidoZonas() {
+  // `connection()` marca la lectura como dependiente del request (reemplaza a
+  // `export const dynamic`, incompatible con cacheComponents). Las zonas reales
+  // se leen de la base en cada request.
+  await connection();
+  const zonas = await listarZonas();
+  return <PanelZonas zonas={zonas} />;
 }
