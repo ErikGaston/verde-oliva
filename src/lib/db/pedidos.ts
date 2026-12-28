@@ -1,6 +1,7 @@
 import { asc, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '.';
 import { detalleAdicionales, detallesPedido, pedidos, usuarios, zonasEnvio } from './schema';
+import { armarLibreta, type ClienteLibreta } from '@/lib/clientes/libreta';
 import { armarPedido, type PedidoArmado } from '@/lib/pedidos/armado';
 import type { EstadoPedido } from '@/lib/pedidos/estado';
 import type { PedidoInput } from '@/lib/validaciones/pedido';
@@ -143,6 +144,22 @@ export async function obtenerPedido(id: number): Promise<PedidoConDetalles | und
   if (!fila) return undefined;
   const nombrePorId = await nombresDeUsuarios([fila]);
   return aPedidoConDetalles(fila, nombrePorId);
+}
+
+// Libreta de clientes (VO-26): se DERIVA de los pedidos pasados (no hay tabla
+// `clientes`). Trae nombre/teléfono/dirección de cada pedido y el dominio puro
+// `armarLibreta` agrupa por teléfono y se queda con el dato más reciente. Al tomar
+// un pedido, reconocer el teléfono autocompleta nombre y dirección.
+export async function listarClientesLibreta(): Promise<ClienteLibreta[]> {
+  const filas = await db
+    .select({
+      clienteNombre: pedidos.clienteNombre,
+      clienteTelefono: pedidos.clienteTelefono,
+      direccion: pedidos.direccion,
+      fecha: pedidos.creadoEn,
+    })
+    .from(pedidos);
+  return armarLibreta(filas);
 }
 
 // Tipo de la transacción de Drizzle (el primer argumento del callback). Se usa

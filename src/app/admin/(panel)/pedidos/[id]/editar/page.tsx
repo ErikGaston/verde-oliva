@@ -5,12 +5,11 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { auth } from '@/auth';
 import { listarAdicionalesActivos } from '@/lib/db/adicionales';
-import { obtenerPedido } from '@/lib/db/pedidos';
+import { listarClientesLibreta, obtenerPedido } from '@/lib/db/pedidos';
 import { listarProductos } from '@/lib/db/productos';
 import { listarRubros } from '@/lib/db/rubros';
 import { listarZonas } from '@/lib/db/zonas';
 import { puedeEditar } from '@/lib/pedidos/estado';
-import { LIBRETA_MUESTRA } from '../../nuevo/_libreta-muestra';
 import {
   type PedidoInicial,
   TomarPedido,
@@ -51,12 +50,13 @@ async function ContenidoEditar({ idNum }: { idNum: number }) {
   await connection();
   const session = await auth();
   const esAdmin = session?.user?.rol === 'admin';
-  const [pedido, productos, rubros, zonas, adicionales] = await Promise.all([
+  const [pedido, productos, rubros, zonas, adicionales, libreta] = await Promise.all([
     obtenerPedido(idNum),
     listarProductos(),
     listarRubros(),
     listarZonas(),
     listarAdicionalesActivos(),
+    listarClientesLibreta(),
   ]);
   if (!pedido) notFound();
 
@@ -120,7 +120,7 @@ async function ContenidoEditar({ idNum }: { idNum: number }) {
       rubros={rubros}
       zonas={zonas}
       adicionalesDisponibles={adicionales}
-      libreta={LIBRETA_MUESTRA}
+      libreta={libreta}
       modo="editar"
       pedidoId={pedido.id}
       inicial={inicial}

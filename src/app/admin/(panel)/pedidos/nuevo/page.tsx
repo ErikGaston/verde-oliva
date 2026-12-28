@@ -3,11 +3,11 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { auth } from '@/auth';
 import { listarAdicionalesActivos } from '@/lib/db/adicionales';
+import { listarClientesLibreta } from '@/lib/db/pedidos';
 import { listarProductos } from '@/lib/db/productos';
 import { listarRubros } from '@/lib/db/rubros';
 import { listarZonas } from '@/lib/db/zonas';
 import { TomarPedido } from './_components/tomar-pedido';
-import { LIBRETA_MUESTRA } from './_libreta-muestra';
 
 export const metadata: Metadata = { title: 'Tomar pedido · Verde Oliva' };
 
@@ -33,20 +33,21 @@ async function ContenidoNuevoPedido() {
   // El ajuste manual (descuento/recargo) es solo admin (VO-24).
   const session = await auth();
   const esAdmin = session?.user?.rol === 'admin';
-  const [productos, rubros, zonas, adicionales] = await Promise.all([
+  const [productos, rubros, zonas, adicionales, libreta] = await Promise.all([
     listarProductos(),
     listarRubros(),
     listarZonas(),
     listarAdicionalesActivos(),
+    // Libreta de clientes (VO-26): derivada de los pedidos reales por teléfono.
+    listarClientesLibreta(),
   ]);
-  // La libreta de clientes (VO-26) sigue con datos de muestra hasta su ticket.
   return (
     <TomarPedido
       productos={productos}
       rubros={rubros}
       zonas={zonas}
       adicionalesDisponibles={adicionales}
-      libreta={LIBRETA_MUESTRA}
+      libreta={libreta}
       esAdmin={esAdmin}
     />
   );
