@@ -11,15 +11,7 @@ export const ROL_LABEL: Record<RolUsuario, string> = {
   operador: 'Operador',
 };
 
-// ⚠️ DATOS DE MUESTRA — el ABM de usuarios (VO-13) ya persiste de verdad y no
-// los usa. Siguen acá porque el stub de empleados (VO-29) los consume para el
-// selector "vincular a usuario" hasta que ese ticket conecte su persistencia.
-export const USUARIOS_MUESTRA: UsuarioMuestra[] = [
-  { id: 1, nombre: 'Gabi Pérez', email: 'gabi@verdeoliva.com.ar', rol: 'admin' },
-  { id: 2, nombre: 'Lucía Gómez', email: 'lucia@verdeoliva.com.ar', rol: 'operador' },
-  { id: 3, nombre: 'Martín Ruiz', email: 'martin@verdeoliva.com.ar', rol: 'operador' },
-];
-
-export function usuarioMuestraPorId(id: number): UsuarioMuestra | undefined {
-  return USUARIOS_MUESTRA.find((u) => u.id === id);
-}
+// El tipo `UsuarioMuestra` y `ROL_LABEL` siguen en uso (el form de empleados tipa
+// su selector "vincular a usuario" con él, y las vistas de usuarios usan la
+// etiqueta). Los datos de muestra se eliminaron al conectar VO-29: empleados ya
+// lee los usuarios reales con `listarUsuarios()`.

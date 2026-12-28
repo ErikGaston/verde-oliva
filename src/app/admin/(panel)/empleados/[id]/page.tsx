@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 import { FormEmpleado } from '../_components/form-empleado';
-import { empleadoMuestraPorId } from '../_datos-muestra';
-import { USUARIOS_MUESTRA } from '../../usuarios/_datos-muestra';
+import { obtenerEmpleado } from '@/lib/db/empleados';
+import { listarUsuarios } from '@/lib/db/usuarios';
 
 export const metadata: Metadata = { title: 'Editar empleado · Verde Oliva' };
 
@@ -13,7 +15,25 @@ export default async function EditarEmpleadoPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const empleado = empleadoMuestraPorId(Number(id));
+  const idNum = Number(id);
+  if (!Number.isInteger(idNum) || idNum <= 0) notFound();
+
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando empleado…
+        </div>
+      }
+    >
+      <ContenidoEditar id={idNum} />
+    </Suspense>
+  );
+}
+
+async function ContenidoEditar({ id }: { id: number }) {
+  await connection();
+  const [empleado, usuarios] = await Promise.all([obtenerEmpleado(id), listarUsuarios()]);
   if (!empleado) notFound();
 
   return (
@@ -37,7 +57,7 @@ export default async function EditarEmpleadoPage({
       </header>
 
       <div className="flex flex-1 flex-col px-7 pb-7">
-        <FormEmpleado empleado={empleado} usuarios={USUARIOS_MUESTRA} />
+        <FormEmpleado empleado={empleado} usuarios={usuarios} />
       </div>
     </div>
   );

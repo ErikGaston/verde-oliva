@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 import { FormEmpleado } from '../_components/form-empleado';
-import { USUARIOS_MUESTRA } from '../../usuarios/_datos-muestra';
+import { listarUsuarios } from '@/lib/db/usuarios';
 
 export const metadata: Metadata = { title: 'Nuevo empleado · Verde Oliva' };
 
@@ -25,8 +27,20 @@ export default function NuevoEmpleadoPage() {
       </header>
 
       <div className="flex flex-1 flex-col px-7 pb-7">
-        <FormEmpleado usuarios={USUARIOS_MUESTRA} />
+        <Suspense
+          fallback={
+            <div className="grid flex-1 place-items-center text-[14px] text-muted">Cargando…</div>
+          }
+        >
+          <ContenidoNuevo />
+        </Suspense>
       </div>
     </div>
   );
+}
+
+async function ContenidoNuevo() {
+  await connection();
+  const usuarios = await listarUsuarios();
+  return <FormEmpleado usuarios={usuarios} />;
 }
