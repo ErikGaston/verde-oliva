@@ -57,8 +57,12 @@ avisá y corregilo, no improvises.
     con el prop del server). `tsc`/`lint`/`build` ✓. **Es el patrón de capa de datos que copian los
     demás tickets con persistencia en stub.** Reutiliza `src/lib/validaciones/producto.ts` y `dinero.ts`.
   - **VO-6** — aumento de precio por rubro (A8): panel + vista previa en vivo del antes→después.
-    Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión [5b6865]. **No está terminado**: aplicar es
-    **stub** hasta VO-1. Reutiliza `src/lib/precios/aumento.ts`.
+    ✅ **Persistencia real conectada y verificada end-to-end (28/12, [eefc99]):** `aumentarPreciosDeRubro`
+    en `db/productos.ts` reusa el dominio puro `aplicarAumento` (mismo cálculo que la previa, redondeo al
+    centavo) y actualiza en transacción; Server Action con `auth()`, aplica en vivo (no redirige), limpia
+    el valor y revalida `/admin/productos` + `/menu`. Probado en Chrome (+10% a Lomos → 6 productos
+    subidos, confirmado en la lista) contra Neon-dev. `tsc`/`lint`/`build` ✓ (0/0), 175 tests. **Patrón
+    VO-5.** Reutiliza `src/lib/precios/aumento.ts`.
   - **VO-7** — zonas de envío del admin (A9): listado + form de alta/edición/baja. ✅ **Persistencia
     real conectada y verificada end-to-end (28/12, [ce3654]):** capa de datos `src/lib/db/zonas.ts`,
     Server Actions con `auth()` adentro, páginas con `connection()`+`Suspense`, revalidación de
@@ -184,7 +188,7 @@ avisá y corregilo, no improvises.
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
 | **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); capa de datos `db/productos.ts`+`rubros.ts`, actions con `auth()`, refresco en vivo de la lista arreglado — **patrón para los demás tickets** · [feat](docs/features/003-productos-admin/00-plan.md) |
-| **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | 🟡 [eefc99] persistencia en curso (patrón VO-5); UI+build ✓ por [5b6865] · [feat](docs/features/004-aumento-rubro/00-plan.md) |
+| **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | ✅ [eefc99] persistencia real (28/12): `aumentarPreciosDeRubro` en `db/productos.ts` (reusa el dominio puro `aplicarAumento`, en transacción) + Server Action con `auth()`; aplica en vivo, limpia el valor y revalida `/admin/productos` + `/menu`. Round-trip +10% verificado en Neon-dev + Chrome. UI por [5b6865] · [feat](docs/features/004-aumento-rubro/00-plan.md) |
 | **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); `db/zonas.ts`, actions con `auth()`, baja bloqueada si la zona tiene pedidos · [feat](docs/features/005-zonas-envio/00-encuadre.md) |
 | **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | ✅ [3e2440] persistencia real (28/12, `545158e`): `db/pedidos.ts`, `crearPedido` transaccional con envío + total server-side, patrón VO-5; round-trip contra Neon-dev + Chrome. UI por [5b6865] · [feat](docs/features/008-tomar-pedido/00-plan.md) |
 | **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ✅ [3e2440] persistencia real (28/12, `545158e`): `listarPedidos`/`obtenerPedido` relacionales + `db/adicionales.ts` (lectura), pages con `connection()`+`Suspense`; Neon-dev + Chrome. UI por [5b6865] · [feat](docs/features/009-pedidos-lista/00-plan.md) |
@@ -352,3 +356,12 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   Mutaciones en `db/pedidos.ts` + 4 Server Actions con `auth`, re-lectura del estado real de la base y
   guardas puras. `usuario_id`/`cancelado_por` quedan null (pend. VO-25). **VO-6 (aumento por rubro)
   tomado por [eefc99]** para conectar su persistencia con el patrón VO-5.
+- **2026-12-28** — **VO-6 ✅** [eefc99]: persistencia del aumento de precio por rubro (patrón VO-5).
+  `aumentarPreciosDeRubro` en `db/productos.ts` reusa el dominio puro `aplicarAumento` (con test) para
+  que el precio guardado sea idéntico al de la vista previa, y actualiza en transacción (suben todos o
+  ninguno). La Server Action `aplicarAumentoARubro` dejó de ser stub: `auth()` adentro, arma el `Aumento`,
+  persiste, revalida `/admin/productos` + `/menu` y vuelve con el resumen (no redirige). El estado
+  `pendiente` del resultado pasó a `aplicado`; la pantalla limpia el valor tras aplicar (patrón "ajustar
+  en render", sin setState en useEffect). La página de aumento lee datos reales con `connection()`+
+  `Suspense`. Verificado en Chrome: +10% a Lomos subió los 6 productos y se confirmó en la lista, contra
+  la base Neon de dev. `tsc`/`lint`/`build` ✓ (0/0), 175 tests.

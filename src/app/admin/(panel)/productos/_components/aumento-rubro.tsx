@@ -44,6 +44,16 @@ export function AumentoRubro({
   const [valor, setValor] = useState('');
   const [resultado, accion, aplicando] = useActionState(aplicarAumentoARubro, INICIAL);
 
+  // Tras aplicar con éxito, limpio el valor para que la vista previa no muestre un
+  // segundo aumento sobre los precios ya actualizados. Se ajusta en render (no en
+  // useEffect: la regla del repo lo prohíbe), comparando el resultado por
+  // referencia — useActionState devuelve un objeto nuevo en cada envío.
+  const [resultadoPrevio, setResultadoPrevio] = useState(resultado);
+  if (resultado !== resultadoPrevio) {
+    setResultadoPrevio(resultado);
+    if (resultado.estado === 'aplicado') setValor('');
+  }
+
   const rubroNombre = rubros.find((r) => r.id === rubroId)?.nombre ?? '';
   const productosDelRubro = useMemo(
     () => productos.filter((p) => p.rubroId === rubroId),
@@ -58,7 +68,7 @@ export function AumentoRubro({
       {/* Panel de configuración */}
       <form action={accion} className="h-fit rounded-2xl border border-line bg-surface p-6">
         <input type="hidden" name="tipo" value={tipo} readOnly />
-        <input type="hidden" name="rubro" value={rubroNombre} readOnly />
+        <input type="hidden" name="rubroId" value={rubroId ?? ''} readOnly />
         <div className="space-y-5">
           <div>
             <label htmlFor="rubro" className="text-[13px] font-semibold text-muted">Rubro</label>
@@ -124,7 +134,7 @@ export function AumentoRubro({
             {aplicando ? 'Aplicando…' : `Aplicar a los ${productosDelRubro.length} productos`}
           </button>
 
-          {resultado.estado === 'pendiente' && (
+          {resultado.estado === 'aplicado' && (
             <p role="status" className="rounded-xl border border-olive-200 bg-olive-50 px-4 py-3 text-[14px] text-olive-700">
               {resultado.mensaje}
             </p>

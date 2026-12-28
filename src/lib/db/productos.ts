@@ -2,6 +2,7 @@ import { asc, eq, isNull, max } from 'drizzle-orm';
 import { db } from '.';
 import { detallesPedido, productos } from './schema';
 import type { ProductoInput } from '@/lib/validaciones/producto';
+import { aplicarAumento, type Aumento } from '@/lib/precios/aumento';
 
 // Capa de acceso a `productos`. Las rutas y acciones pasan por acá, no arman
 // queries sueltas (regla de la skill `datos-drizzle`). Es el patrón que copian
@@ -102,5 +103,33 @@ export async function borrarProducto(id: number): Promise<void> {
       .set({ productoId: null })
       .where(eq(detallesPedido.productoId, id));
     await tx.delete(productos).where(eq(productos.id, id));
+  });
+}
+
+// Aumento de precio a todos los productos de un rubro (VO-6). Reusa el dominio
+// puro `aplicarAumento` (con test) para que el precio que se guarda sea idéntico
+// al de la vista previa; el porcentaje redondea al centavo por producto. Va en
+// transacción: suben todos o no sube ninguno. Devuelve cuántos se actualizaron.
+export async function aumentarPreciosDeRubro(
+  rubroId: number,
+  aumento: Aumento,
+): Promise<number> {
+  return db.transaction(async (tx) => {
+    const filas = await tx
+      .select({ id: productos.id, precioCentavos: productos.precioCentavos })
+      .from(productos)
+      .where(eq(productos.rubroId, rubroId));
+
+    for (const fila of filas) {
+      await tx
+        .update(productos)
+        .set({
+          precioCentavos: aplicarAumento(fila.precioCentavos, aumento),
+          actualizadoEn: new Date(),
+        })
+        .where(eq(productos.id, fila.id));
+    }
+
+    return filas.length;
   });
 }
