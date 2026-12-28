@@ -40,6 +40,15 @@ export async function guardarConfig(
     return { estado: 'error', errores: { minimoPedidoCentavos: 'Ingresá un mínimo válido.' } };
   }
 
+  // Los horarios llegan como JSON (7 arrays de tramos en minutos) desde el editor
+  // cliente (VO-23). Si el JSON está roto, es un error de la pantalla, no del operador.
+  let horarios: unknown;
+  try {
+    horarios = JSON.parse(String(formData.get('horarios') ?? '[]'));
+  } catch {
+    return { estado: 'error', errores: { horarios: 'No se pudieron leer los horarios.' } };
+  }
+
   const parsed = configLocalInputSchema.safeParse({
     nombre: String(formData.get('nombre') ?? ''),
     direccion: String(formData.get('direccion') ?? ''),
@@ -47,6 +56,7 @@ export async function guardarConfig(
     whatsapp: String(formData.get('whatsapp') ?? '').replace(/[\s()+-]/g, ''),
     minimoPedidoCentavos,
     cerradoHoy: formData.get('cerradoHoy') === 'on',
+    horarios,
   });
 
   if (!parsed.success) {

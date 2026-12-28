@@ -1,6 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { avisoCerrado, estadoDeAtencion, textoHorario, type HorarioSemanal, type Tramo } from './horarios';
+import {
+  avisoCerrado,
+  estadoDeAtencion,
+  horaAMinutos,
+  minutosAHora,
+  textoHorario,
+  tramoValido,
+  type HorarioSemanal,
+  type Tramo,
+} from './horarios';
 
 // 20:00 a 00:30 (cruza medianoche), todos los días.
 const NOCHE: readonly Tramo[] = [{ abreMin: 20 * 60, cierraMin: 30 }];
@@ -49,4 +58,37 @@ test('avisoCerrado: undefined si está abierto, sin redundancia si ya dice "Cerr
 test('textoHorario resume los días iguales', () => {
   assert.equal(textoHorario(TODOS_LOS_DIAS), 'Todos los días 20:00 a 00:30');
   assert.equal(textoHorario(SIEMPRE_CERRADO), 'Cerrado');
+});
+
+test('minutosAHora formatea HH:MM en 24h', () => {
+  assert.equal(minutosAHora(0), '00:00');
+  assert.equal(minutosAHora(30), '00:30');
+  assert.equal(minutosAHora(20 * 60), '20:00');
+  assert.equal(minutosAHora(23 * 60 + 59), '23:59');
+});
+
+test('horaAMinutos parsea "HH:MM" válidos y rechaza el resto', () => {
+  assert.equal(horaAMinutos('00:00'), 0);
+  assert.equal(horaAMinutos('20:00'), 1200);
+  assert.equal(horaAMinutos('9:05'), 545);
+  assert.equal(horaAMinutos('23:59'), 1439);
+  assert.equal(horaAMinutos(''), null);
+  assert.equal(horaAMinutos('24:00'), null);
+  assert.equal(horaAMinutos('12:60'), null);
+  assert.equal(horaAMinutos('abc'), null);
+});
+
+test('minutosAHora y horaAMinutos son inversas en el día', () => {
+  for (const min of [0, 30, 545, 1200, 1439]) {
+    assert.equal(horaAMinutos(minutosAHora(min)), min);
+  }
+});
+
+test('tramoValido acepta tramos en rango (incluso cruzando medianoche) y rechaza iguales/fuera de rango', () => {
+  assert.equal(tramoValido({ abreMin: 1200, cierraMin: 30 }), true); // cruza medianoche
+  assert.equal(tramoValido({ abreMin: 600, cierraMin: 900 }), true);
+  assert.equal(tramoValido({ abreMin: 600, cierraMin: 600 }), false); // iguales
+  assert.equal(tramoValido({ abreMin: -1, cierraMin: 600 }), false);
+  assert.equal(tramoValido({ abreMin: 600, cierraMin: 1440 }), false);
+  assert.equal(tramoValido({ abreMin: 600.5, cierraMin: 900 }), false); // no entero
 });

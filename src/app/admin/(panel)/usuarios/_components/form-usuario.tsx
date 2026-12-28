@@ -86,14 +86,14 @@ export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
         </div>
       </form>
 
-      {guardado.estado === 'pendiente' && (
-        <p role="status" className="mt-5 rounded-xl border border-olive-200 bg-olive-50 px-4 py-3 text-[14px] text-olive-700">
-          {guardado.mensaje}
+      {err('form') && (
+        <p role="alert" className="mt-5 rounded-xl border border-line bg-cream px-4 py-3 text-[14px] text-terra">
+          {err('form')}
         </p>
       )}
-      {borrado.estado === 'pendiente' && (
-        <p role="status" className="mt-5 rounded-xl border border-line bg-cream px-4 py-3 text-[14px] text-amber">
-          {borrado.mensaje}
+      {borrado.estado === 'error' && (
+        <p role="alert" className="mt-5 rounded-xl border border-line bg-cream px-4 py-3 text-[14px] text-terra">
+          {borrado.errores.form ?? 'No se pudo eliminar el usuario.'}
         </p>
       )}
 

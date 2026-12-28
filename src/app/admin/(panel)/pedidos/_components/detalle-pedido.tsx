@@ -1,7 +1,10 @@
 import Link from 'next/link';
+import { LOCAL } from '@/lib/config-local';
 import { precioCorto } from '@/lib/dinero';
 import { formatearFechaHoraCordoba } from '@/lib/fechas';
+import type { PedidoArmado } from '@/lib/pedidos/armado';
 import { type EstadoPedido, puedeEditar } from '@/lib/pedidos/estado';
+import { armarComanda, armarComprobante, type DatosTicket } from '@/lib/pedidos/ticket';
 import { calcularVuelto } from '@/lib/pedidos/vuelto';
 import {
   envioPedido,
@@ -12,6 +15,7 @@ import {
 } from '../_datos-muestra';
 import { ESTADO_BADGE, ESTADO_LABEL_LARGO, FORMA_PAGO_LABEL, ORIGEN_LABEL } from '../_presentacion';
 import { AccionesPedido } from './acciones-pedido';
+import { ImpresionTicket } from './impresion-ticket';
 
 type Paso = { estado: EstadoPedido; label: string };
 // El que retira saltea "En camino" (VO-25); el envío lo incluye.
@@ -37,6 +41,43 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
     pedido.formaPago === 'efectivo' && pedido.pagaConCentavos
       ? calcularVuelto(pedido.totalCentavos, pedido.pagaConCentavos)
       : 0;
+
+  // Contenido de los tickets (VO-11): se arma con el módulo puro desde el pedido y
+  // los datos del local. La impresión real (transporte + hardware) es VO-19.
+  const pedidoArmado: PedidoArmado = {
+    detalles: pedido.detalles.map((d) => ({
+      nombreProducto: d.nombreProducto,
+      cantidad: d.cantidad,
+      precioUnitarioCentavos: d.precioUnitarioCentavos,
+      subtotalCentavos: d.subtotalCentavos,
+      adicionales: (d.adicionales ?? []).map((a) => ({
+        nombre: a.nombre,
+        precioCentavos: a.precioCentavos,
+      })),
+    })),
+    subtotalCentavos: subtotal,
+    costoEnvioCentavos: envio,
+    descuentoCentavos: pedido.descuentoCentavos,
+    recargoCentavos: pedido.recargoCentavos,
+    totalCentavos: pedido.totalCentavos,
+  };
+  const datosTicket: DatosTicket = {
+    nombreLocal: LOCAL.nombre,
+    direccionLocal: LOCAL.direccion,
+    telefonoLocal: LOCAL.telefonoDisplay,
+    nroPedido: pedido.id,
+    fecha: pedido.creadoEn,
+    entrega: pedido.entregaDomicilio ? 'envio' : 'retira',
+    clienteNombre: pedido.clienteNombre ?? undefined,
+    clienteTelefono: pedido.clienteTelefono ?? undefined,
+    direccionEntrega: pedido.direccion ?? undefined,
+    notas: pedido.notas ?? undefined,
+    formaPago: FORMA_PAGO_LABEL[pedido.formaPago],
+    pagaConCentavos:
+      pedido.formaPago === 'efectivo' ? (pedido.pagaConCentavos ?? undefined) : undefined,
+  };
+  const comanda = armarComanda(pedidoArmado, datosTicket);
+  const comprobante = armarComprobante(pedidoArmado, datosTicket);
 
   // Hora en que el pedido alcanzó cada paso (VO-25), o null si todavía no.
   const horaDePaso = (estado: EstadoPedido): Date | null => {
@@ -81,17 +122,20 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
             </p>
           </div>
         </div>
-        {puedeEditar(pedido.estado) ? (
-          <Link
-            href={`/admin/pedidos/${pedido.id}/editar`}
-            className="flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold"
-          >
-            <svg className="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-              <path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z" />
-            </svg>
-            Editar
-          </Link>
-        ) : null}
+        <div className="flex items-center gap-2">
+          <ImpresionTicket comanda={comanda} comprobante={comprobante} />
+          {puedeEditar(pedido.estado) ? (
+            <Link
+              href={`/admin/pedidos/${pedido.id}/editar`}
+              className="flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold"
+            >
+              <svg className="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+                <path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z" />
+              </svg>
+              Editar
+            </Link>
+          ) : null}
+        </div>
       </header>
 
       <div className="grid flex-1 grid-cols-[1fr_360px] gap-5 overflow-y-auto px-7 pb-7">

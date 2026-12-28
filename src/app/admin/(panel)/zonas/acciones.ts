@@ -1,14 +1,16 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import { auth } from '@/auth';
 import { pesosACentavos } from '@/lib/dinero';
 import { zonaInputSchema } from '@/lib/validaciones/zona';
+import { actualizarZona, borrarZona, crearZona } from '@/lib/db/zonas';
 
-// Resultado de guardar una zona. Sin DB todavía (VO-1): la acción VALIDA el input
-// pero NO persiste; devuelve `pendiente` para que la UI avise con claridad en vez
-// de simular que guardó. La baja real también se habilita con VO-1.
+// Resultado de una acción de zona. `ok` = guardó/borró bien (la UI limpia el
+// form); `error` = problemas de validación o de permisos (por campo).
 export type ResultadoZona =
   | { estado: 'inicial' }
-  | { estado: 'pendiente'; mensaje: string }
+  | { estado: 'ok' }
   | { estado: 'error'; errores: Record<string, string> };
 
 function erroresPorCampo(
@@ -23,14 +25,26 @@ function erroresPorCampo(
 }
 
 /**
- * Alta/edición de zona de envío. Valida con el schema de dominio
- * (src/lib/validaciones/zona.ts). TODO (VO-1): con la capa de datos, verificar
- * `auth()` y hacer el insert/update real + revalidatePath('/admin/zonas').
+ * Alta/edición de zona de envío. Verifica la sesión DENTRO de la acción (una
+ * Server Action es un endpoint POST sin la sesión de la página), valida con el
+ * schema de dominio y persiste vía la capa de datos. El campo oculto `id`
+ * distingue alta (vacío) de edición.
  */
 export async function guardarZona(
   _prev: ResultadoZona,
   formData: FormData,
 ): Promise<ResultadoZona> {
+  const session = await auth();
+  if (!session) {
+    return { estado: 'error', errores: { form: 'Tenés que iniciar sesión.' } };
+  }
+
+  const idRaw = String(formData.get('id') ?? '').trim();
+  const id = idRaw === '' ? null : Number(idRaw);
+  if (id !== null && !Number.isInteger(id)) {
+    return { estado: 'error', errores: { form: 'Zona inválida.' } };
+  }
+
   const costoRaw = String(formData.get('costo') ?? '').trim();
   let costoEnvioCentavos: number;
   try {
@@ -44,14 +58,51 @@ export async function guardarZona(
     costoEnvioCentavos,
     activa: true,
   });
-
   if (!parsed.success) {
     return { estado: 'error', errores: erroresPorCampo(parsed.error.issues) };
   }
 
-  // Sin DB: no se persiste. La conexión real a la base es VO-1.
-  return {
-    estado: 'pendiente',
-    mensaje: 'La zona se validó correctamente. Se guardará cuando se conecte la base (VO-1).',
-  };
+  if (id === null) {
+    await crearZona(parsed.data);
+  } else {
+    const actualizada = await actualizarZona(id, parsed.data);
+    if (!actualizada) {
+      return { estado: 'error', errores: { form: 'No se encontró la zona.' } };
+    }
+  }
+
+  revalidatePath('/admin/zonas');
+  return { estado: 'ok' };
+}
+
+/**
+ * Baja de zona. Verifica la sesión y bloquea si la zona tiene pedidos asociados
+ * (ver `borrarZona`): en ese caso se avisa en vez de romper el histórico.
+ */
+export async function eliminarZona(
+  _prev: ResultadoZona,
+  formData: FormData,
+): Promise<ResultadoZona> {
+  const session = await auth();
+  if (!session) {
+    return { estado: 'error', errores: { form: 'Tenés que iniciar sesión.' } };
+  }
+
+  const id = Number(formData.get('id'));
+  if (!Number.isInteger(id)) {
+    return { estado: 'error', errores: { form: 'Zona inválida.' } };
+  }
+
+  const resultado = await borrarZona(id);
+  if (!resultado.ok) {
+    return {
+      estado: 'error',
+      errores: {
+        form: 'No se puede borrar: la zona tiene pedidos asociados. Desactivala en vez de borrarla.',
+      },
+    };
+  }
+
+  revalidatePath('/admin/zonas');
+  return { estado: 'ok' };
 }

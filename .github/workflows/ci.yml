@@ -1,0 +1,49 @@
+name: CI
+
+# Corre los chequeos que Railway NO corre en el deploy. Railway solo type-chequea
+# y buildea al desplegar; esto agrega lint + la suite de tests como gate antes de
+# que algo llegue a producción. Dispara en los push a development y en los PR
+# hacia production o development.
+on:
+  push:
+    branches: [development]
+  pull_request:
+    branches: [production, development]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      # Las páginas difieren la DB a runtime (connection() + Suspense), así que el
+      # build no toca la base. Estos valores son dummy, solo para que las libs que
+      # esperan la env var no fallen al cargar el módulo. No se conecta a nada.
+      DATABASE_URL: postgres://ci:ci@localhost:5432/ci
+      AUTH_SECRET: ci-dummy-secret-no-se-usa
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      # tsc necesita los tipos que Next genera para rutas/pages/layouts (p. ej.
+      # LayoutProps, PageProps). En local existen porque ya se corrió dev/build;
+      # en un checkout limpio de CI no, así que hay que generarlos antes del tsc.
+      - name: Generar tipos de rutas de Next
+        run: npx next typegen
+
+      - name: Type check
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
