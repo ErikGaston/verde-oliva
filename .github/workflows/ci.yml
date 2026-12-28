@@ -30,6 +30,12 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      # tsc necesita los tipos que Next genera para rutas/pages/layouts (p. ej.
+      # LayoutProps, PageProps). En local existen porque ya se corrió dev/build;
+      # en un checkout limpio de CI no, así que hay que generarlos antes del tsc.
+      - name: Generar tipos de rutas de Next
+        run: npx next typegen
+
       - name: Type check
         run: npx tsc --noEmit
 
