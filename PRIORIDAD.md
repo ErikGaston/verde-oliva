@@ -154,11 +154,11 @@ avisá y corregilo, no improvises.
     Sesión [ce3654]. ✅ **VO-29 (empleados) y VO-30 (fichaje) persisten + verificados en Chrome (28/12,
     [eefc99]):** VO-29 con bcrypt en el PIN y baja bloqueada si tiene fichajes; VO-30 verifica el PIN con
     `bcrypt.compare`, el servidor decide entrada/salida por la última marca, y hay rate-limit (5 fallos →
-    bloqueo 1 min). **VO-31 parte (a) ✅:** `/admin/horas` lee los fichajes reales (`marcasDelMes` +
-    `reporteDeHoras`), con **navegación de mes por URL**. **Falta VO-31 parte (b):** el export `.xlsx`,
-    frenado en una **decisión de dependencia pendiente con Erik** (exceljs vs CSV). Carpetas
-    `019`/`021`/`022`. El link "Horas" en el rail ya está (lo agregó [a18b1f]). **Dev tiene al empleado
-    "Gabi" con una jornada del 28/12 como dato de prueba.**
+    bloqueo 1 min). **VO-31 ✅:** `/admin/horas` lee los fichajes reales (`marcasDelMes` + `reporteDeHoras`)
+    con navegación de mes por URL, y el **export `.xlsx` real** (exceljs) sale de un route handler
+    `/admin/horas/export` con `auth()`+rol admin. **Con esto la Fase 1.c (RRHH) queda cerrada.** Carpetas
+    `019`/`021`/`022`. **Pendiente de limpieza: en Neon-dev quedó el empleado "Gabi" con una jornada del
+    28/12 (datos de prueba de VO-30/31).**
 - **Próximo paso del camino crítico:** **VO-20 desplegado el 23/12** — `somosverdeoliva.com.ar` sirve el
   **menú real desde la base** (94 productos) y el **admin funciona** (login OK). Migraciones + seed corren
   solas en el **pre-deploy command** de Railway (`npm run db:migrate && npm run db:seed`). VO-1 (entorno
@@ -231,7 +231,7 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 |---|---|---|---|---|---|
 | **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | ✅ [eefc99] persistencia real + **verificada en Chrome** (28/12): capa `db/empleados.ts` (nunca expone `pinHash`, join a usuarios), Server Actions con `auth()` + rol admin, **PIN hasheado con bcrypt** (opcional en edición), baja bloqueada si tiene fichajes. Entidad+ABM+migración 0004 por [ce3654]. **Patrón VO-13.** · [feat](docs/features/019-empleados-abm/00-encuadre.md) |
 | **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ✅ [eefc99] persiste + **verificado en Chrome** (28/12): capa `db/fichajes.ts` (última marca por `DISTINCT ON`), **PIN verificado con `bcrypt.compare`**, el **servidor decide entrada/salida** por la última marca (no confía en el cliente), **rate-limit** en memoria (5 fallos/empleado → bloqueo 1 min), error genérico sin filtrar. Kiosco `/fichaje` (fuera de `/admin`) + dominio `derivarJornadas` por [ce3654] · [feat](docs/features/021-fichaje-pos/00-encuadre.md) |
-| **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | 🟡 [eefc99] reporte **conectado a datos reales** + verificado en Chrome (28/12): `marcasDelMes()` + `reporteDeHoras`, **navegación de mes por URL** (`?anio&mes`, cada mes lee sus marcas server-side). **Falta el export `.xlsx`** (decisión de dependencia pendiente con Erik). Dominio `reporteDeHoras` por [ce3654] · [feat](docs/features/022-reporte-horas/00-encuadre.md) |
+| **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ✅ [eefc99] reporte conectado a datos reales + **export `.xlsx` real** (exceljs), verificado en Chrome (28/12): `marcasDelMes()` + `reporteDeHoras`, **navegación de mes por URL**; export vía **route handler `/admin/horas/export`** (con `auth()`+rol admin, hojas Resumen+Detalle). Dominio `reporteDeHoras` por [ce3654] · [feat](docs/features/022-reporte-horas/00-encuadre.md) |
 
 ## Fase 2 — Cara pública (el diferencial)
 
@@ -417,3 +417,12 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   Se borraron `horas/_datos-muestra.ts` y el array/función muertos de `empleados/_datos-muestra.ts` (queda
   solo el tipo `EmpleadoMuestra`). Verificado en Chrome (Gabi, 28/12, detalle 18:40–18:41; Nov → vacío).
   **Falta parte (b): export `.xlsx`** — pendiente la decisión de dependencia (exceljs vs CSV). `tsc`/`lint`/`build` ✓ (0/0), 175 tests.
+- **2026-12-28** — **VO-31 parte (b) ✅ (export `.xlsx`)** [eefc99]: Erik eligió **exceljs** (xlsx real,
+  no CSV). Se agregó la dependencia `exceljs` (corre solo en el servidor, no pesa en la POS). El export
+  es un **route handler** `GET /admin/horas/export?anio&mes` que verifica `auth()`+rol admin adentro
+  (un endpoint de admin sin chequeo es alcanzable directo), arma el reporte y devuelve un `.xlsx` con dos
+  hojas (Resumen por empleado + Detalle por jornada) y `Content-Disposition: attachment`. En el panel el
+  botón pasó a ser un `<a download>` directo (se sacó la Server Action stub `horas/acciones.ts` y su
+  bloque de estado). Verificado en Chrome: la descarga da 200, mime `spreadsheetml`, firma ZIP `PK`.
+  **Con VO-31 cierra la Fase 1.c (RRHH): VO-29/30/31 persistidos y verificados.** `tsc`/`lint`/`build` ✓
+  (0/0), 175 tests.
