@@ -1,12 +1,16 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
+import { crearPedido } from '@/lib/db/pedidos';
 import { precioCorto } from '@/lib/dinero';
 import { armarPedido } from '@/lib/pedidos/armado';
 import { pedidoInputSchema } from '@/lib/validaciones/pedido';
 
-// Sin DB todavía (VO-1): valida el pedido y calcula el total EN EL SERVIDOR
-// (nunca se confía en el total del cliente), pero no persiste ni imprime.
+// El alta (`cerrarPedido`) persiste el pedido (VO-8). La edición (`editarPedido`)
+// sigue en stub hasta VO-10. En ambos el total se calcula EN EL SERVIDOR (nunca se
+// confía en el total ni en el costo de envío que manda el cliente).
 export type ResultadoPedido =
   | { estado: 'inicial' }
   | { estado: 'pendiente'; mensaje: string }
@@ -43,9 +47,10 @@ function leerPago(formData: FormData, esAdmin: boolean) {
 }
 
 /**
- * Cierra el pedido tomado en el admin. TODO (VO-1): `auth()`, buscar el costo de
- * envío real por `zonaEnvioId` (no confiar en el cliente), persistir pedido +
- * detalles e imprimir los tickets (VO-11).
+ * Cierra el pedido tomado en el admin (VO-8): valida, persiste pedido + detalles +
+ * adicionales (el costo de envío y el total se calculan en el servidor) y redirige
+ * al detalle, desde donde se imprime (VO-11). El responsable (`usuario_id`) lo
+ * persiste VO-25.
  */
 export async function cerrarPedido(
   _prev: ResultadoPedido,
@@ -83,20 +88,21 @@ export async function cerrarPedido(
     };
   }
 
-  // Stub: el costo de envío real lo resolverá el servidor por zona en VO-1. Por
-  // ahora se toma el que calculó la UI (solo para mostrar el total validado).
-  const costoEnvioCentavos = entregaDomicilio ? Number(formData.get('costoEnvioCentavos') ?? 0) || 0 : 0;
-  const armado = armarPedido(parsed.data.lineas, costoEnvioCentavos, {
-    descuentoCentavos: parsed.data.descuentoCentavos,
-    recargoCentavos: parsed.data.recargoCentavos,
-  });
+  let id: number;
+  try {
+    id = await crearPedido(parsed.data);
+  } catch {
+    return {
+      estado: 'error',
+      errores: { form: 'No se pudo guardar el pedido. Revisá la zona de envío e intentá de nuevo.' },
+      mensaje: 'No se pudo guardar el pedido.',
+    };
+  }
 
-  return {
-    estado: 'pendiente',
-    mensaje: `Pedido validado: ${parsed.data.lineas.length} ítem(s), total ${precioCorto(
-      armado.totalCentavos,
-    )}. Se guardará e imprimirá cuando se conecte la base (VO-1).`,
-  };
+  // La cola se revalida para que el pedido nuevo aparezca al volver a la lista.
+  revalidatePath('/admin/pedidos');
+  // Al detalle del pedido guardado, donde se imprimen las dos copias (VO-11).
+  redirect(`/admin/pedidos/${id}`);
 }
 
 /**

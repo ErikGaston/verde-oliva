@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 import { auth } from '@/auth';
+import { listarAdicionalesActivos } from '@/lib/db/adicionales';
+import { obtenerPedido } from '@/lib/db/pedidos';
+import { listarProductos } from '@/lib/db/productos';
+import { listarRubros } from '@/lib/db/rubros';
+import { listarZonas } from '@/lib/db/zonas';
 import { puedeEditar } from '@/lib/pedidos/estado';
-import { ADICIONALES_MUESTRA } from '../../../adicionales/_datos-muestra';
-import { PRODUCTOS_MUESTRA, RUBROS_MUESTRA } from '../../../productos/_datos-muestra';
-import { pedidoMuestraPorId, ZONAS_MUESTRA } from '../../_datos-muestra';
 import { LIBRETA_MUESTRA } from '../../nuevo/_libreta-muestra';
 import {
   type PedidoInicial,
@@ -25,9 +29,35 @@ export default async function EditarPedidoPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const idNum = Number(id);
+  if (!Number.isInteger(idNum) || idNum <= 0) notFound();
+
+  // La lectura (dinámica) va dentro de un límite de Suspense para no bloquear el
+  // prerender bajo cacheComponents (patrón de productos).
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando pedido…
+        </div>
+      }
+    >
+      <ContenidoEditar idNum={idNum} />
+    </Suspense>
+  );
+}
+
+async function ContenidoEditar({ idNum }: { idNum: number }) {
+  await connection();
   const session = await auth();
   const esAdmin = session?.user?.rol === 'admin';
-  const pedido = pedidoMuestraPorId(Number(id));
+  const [pedido, productos, rubros, zonas, adicionales] = await Promise.all([
+    obtenerPedido(idNum),
+    listarProductos(),
+    listarRubros(),
+    listarZonas(),
+    listarAdicionalesActivos(),
+  ]);
   if (!pedido) notFound();
 
   // No se edita un pedido ya entregado o cancelado (regla de estado.ts).
@@ -52,7 +82,7 @@ export default async function EditarPedidoPage({
   // sintético para que la línea viva igual (snapshot de un producto que cambió).
   const inicial: PedidoInicial = {
     items: pedido.detalles.map((d, i) => {
-      const prod = PRODUCTOS_MUESTRA.find((p) => p.nombre === d.nombreProducto);
+      const prod = productos.find((p) => p.nombre === d.nombreProducto);
       return {
         id: prod?.id ?? 100_000 + i,
         nombre: d.nombreProducto,
@@ -86,10 +116,10 @@ export default async function EditarPedidoPage({
 
   return (
     <TomarPedido
-      productos={PRODUCTOS_MUESTRA}
-      rubros={RUBROS_MUESTRA}
-      zonas={ZONAS_MUESTRA}
-      adicionalesDisponibles={ADICIONALES_MUESTRA.filter((a) => a.activo)}
+      productos={productos}
+      rubros={rubros}
+      zonas={zonas}
+      adicionalesDisponibles={adicionales}
       libreta={LIBRETA_MUESTRA}
       modo="editar"
       pedidoId={pedido.id}
