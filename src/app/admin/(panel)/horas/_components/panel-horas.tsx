@@ -1,12 +1,9 @@
 'use client';
 
+import Link from 'next/link';
 import { useActionState, useState } from 'react';
-import { diaCordoba, formatearFechaHoraCordoba } from '@/lib/fechas';
-import {
-  formatearHoras,
-  type MarcaEmpleado,
-  reporteDeHoras,
-} from '@/lib/rrhh/reporte-horas';
+import { formatearFechaHoraCordoba } from '@/lib/fechas';
+import { formatearHoras, type ReporteEmpleado } from '@/lib/rrhh/reporte-horas';
 import { exportarHoras, type ResultadoExportHoras } from '../acciones';
 
 const MESES = [
@@ -15,6 +12,8 @@ const MESES = [
 ];
 
 const INICIAL: ResultadoExportHoras = { estado: 'inicial' };
+
+type Mes = { anio: number; mes: number };
 
 // "HH:mm" en zona Córdoba a partir del instante.
 function hora(d: Date): string {
@@ -27,41 +26,37 @@ function diaCorto(dia: string): string {
   return `${d}/${m}`;
 }
 
-interface Props {
-  empleados: { id: number; nombre: string }[];
-  marcas: MarcaEmpleado[];
-  mesInicial: { anio: number; mes: number };
+// Mes vecino (delta ±1), con el año rotando en los bordes.
+function moverMes({ anio, mes }: Mes, delta: number): Mes {
+  let m = mes + delta;
+  let a = anio;
+  if (m < 1) {
+    m = 12;
+    a -= 1;
+  } else if (m > 12) {
+    m = 1;
+    a += 1;
+  }
+  return { anio: a, mes: m };
 }
 
-export function PanelHoras({ empleados, marcas, mesInicial }: Props) {
-  const [mes, setMes] = useState(mesInicial);
+function hrefMes({ anio, mes }: Mes): string {
+  return `/admin/horas?anio=${anio}&mes=${mes}`;
+}
+
+interface Props {
+  reporte: ReporteEmpleado[];
+  mes: Mes;
+  mesActual: Mes;
+}
+
+// El mes lo maneja la URL (?anio&mes): así cada mes lee sus propias marcas del
+// servidor y queda enlazable. El reporte ya viene calculado desde la page.
+export function PanelHoras({ reporte, mes, mesActual }: Props) {
   const [expandido, setExpandido] = useState<number | null>(null);
   const [resultado, exportar, exportando] = useActionState(exportarHoras, INICIAL);
 
-  const reporte = reporteDeHoras(marcas, empleados, mes.anio, mes.mes);
   const hayDatos = reporte.some((r) => r.dias.length > 0);
-
-  function mover(delta: number) {
-    setExpandido(null);
-    setMes(({ anio, mes }) => {
-      let m = mes + delta;
-      let a = anio;
-      if (m < 1) {
-        m = 12;
-        a -= 1;
-      } else if (m > 12) {
-        m = 1;
-        a += 1;
-      }
-      return { anio: a, mes: m };
-    });
-  }
-
-  function irEsteMes() {
-    setExpandido(null);
-    const [a, m] = diaCordoba(new Date()).split('-');
-    setMes({ anio: Number(a), mes: Number(m) });
-  }
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -72,39 +67,36 @@ export function PanelHoras({ empleados, marcas, mesInicial }: Props) {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Navegador de mes */}
+          {/* Navegador de mes (por URL) */}
           <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1">
-            <button
-              type="button"
-              onClick={() => mover(-1)}
+            <Link
+              href={hrefMes(moverMes(mes, -1))}
               aria-label="Mes anterior"
               className="grid h-11 w-11 place-items-center rounded-lg hover:bg-cream"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M15 18l-6-6 6-6" />
               </svg>
-            </button>
+            </Link>
             <span className="min-w-[150px] text-center font-display text-[16px] font-bold">
               {MESES[mes.mes - 1]} {mes.anio}
             </span>
-            <button
-              type="button"
-              onClick={() => mover(1)}
+            <Link
+              href={hrefMes(moverMes(mes, 1))}
               aria-label="Mes siguiente"
               className="grid h-11 w-11 place-items-center rounded-lg hover:bg-cream"
             >
               <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                 <path d="M9 18l6-6-6-6" />
               </svg>
-            </button>
+            </Link>
           </div>
-          <button
-            type="button"
-            onClick={irEsteMes}
-            className="h-12 rounded-xl border border-line bg-surface px-4 font-display text-[14px] font-bold hover:bg-cream"
+          <Link
+            href={hrefMes(mesActual)}
+            className="grid h-12 place-items-center rounded-xl border border-line bg-surface px-4 font-display text-[14px] font-bold hover:bg-cream"
           >
             Este mes
-          </button>
+          </Link>
 
           {/* Export (stub hasta VO-1) */}
           <form action={exportar}>

@@ -1,7 +1,8 @@
-import { asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt } from 'drizzle-orm';
 import { db } from '.';
 import { empleados, fichajes } from './schema';
 import type { Marca, TipoMarca } from '@/lib/rrhh/fichaje';
+import type { MarcaEmpleado } from '@/lib/rrhh/reporte-horas';
 
 // Capa de acceso a `fichajes` (RRHH, VO-30). El kiosco /fichaje vive FUERA de
 // /admin (sin login): el PIN es la única credencial, así que el `pinHash` se lee
@@ -74,4 +75,20 @@ export async function ultimaMarca(empleadoId: number): Promise<Marca | null> {
 /** Inserta una marca cruda. El `momento` lo pone la base (defaultNow). */
 export async function registrarMarca(empleadoId: number, tipo: TipoMarca): Promise<void> {
   await db.insert(fichajes).values({ empleadoId, tipo });
+}
+
+/**
+ * Marcas de un mes de Córdoba, para el reporte de horas (VO-31). El mes local
+ * (anio, mes 1-12) va de `anio-mes-01 00:00 -03:00` al mismo día del mes siguiente:
+ * como Córdoba es UTC-3 fijo (sin horario de verano), ese arranque es las 03:00 UTC.
+ * Se traen todas las marcas del mes y el dominio las empareja en jornadas.
+ */
+export async function marcasDelMes(anio: number, mes: number): Promise<MarcaEmpleado[]> {
+  const desde = new Date(Date.UTC(anio, mes - 1, 1, 3, 0, 0));
+  const hasta = new Date(Date.UTC(anio, mes, 1, 3, 0, 0));
+  return db
+    .select({ empleadoId: fichajes.empleadoId, tipo: fichajes.tipo, momento: fichajes.momento })
+    .from(fichajes)
+    .where(and(gte(fichajes.momento, desde), lt(fichajes.momento, hasta)))
+    .orderBy(asc(fichajes.momento));
 }
