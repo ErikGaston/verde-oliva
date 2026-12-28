@@ -3,7 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
-import { actualizarPedido, crearPedido, obtenerEstadoPedido } from '@/lib/db/pedidos';
+import {
+  actualizarPedido,
+  crearPedido,
+  obtenerEstadoPedido,
+  obtenerUsuarioIdPorEmail,
+} from '@/lib/db/pedidos';
 import { puedeEditar } from '@/lib/pedidos/estado';
 import { pedidoInputSchema } from '@/lib/validaciones/pedido';
 
@@ -87,9 +92,14 @@ export async function cerrarPedido(
     };
   }
 
+  // Responsable del pedido (VO-25): el usuario de la sesión, resuelto por email.
+  const usuarioId = session?.user?.email
+    ? await obtenerUsuarioIdPorEmail(session.user.email)
+    : null;
+
   let id: number;
   try {
-    id = await crearPedido(parsed.data);
+    id = await crearPedido(parsed.data, usuarioId);
   } catch {
     return {
       estado: 'error',

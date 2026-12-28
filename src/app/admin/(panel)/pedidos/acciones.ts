@@ -8,6 +8,7 @@ import {
   borrarPedido,
   marcarCancelado,
   obtenerEstadoPedido,
+  obtenerUsuarioIdPorEmail,
 } from '@/lib/db/pedidos';
 import { estadoPedido } from '@/lib/db/schema';
 import {
@@ -95,8 +96,11 @@ export async function cancelarPedido(
     return { estado: 'error', mensaje: 'Este pedido ya no se puede cancelar.' };
   }
 
-  // Quién cancela (`cancelado_por`) lo persiste VO-25; acá se sella cancelado_en.
-  await marcarCancelado(id);
+  // Quién cancela (`cancelado_por`, VO-25): el usuario de la sesión, por email.
+  const canceladoPor = session.user.email
+    ? await obtenerUsuarioIdPorEmail(session.user.email)
+    : null;
+  await marcarCancelado(id, canceladoPor);
   revalidatePath('/admin/pedidos');
   revalidatePath(`/admin/pedidos/${id}`);
   const porQuien = session.user.name ? ` por ${session.user.name}` : '';

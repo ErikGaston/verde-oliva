@@ -1,6 +1,6 @@
-import { asc, desc, eq } from 'drizzle-orm';
+import { asc, desc, eq, inArray } from 'drizzle-orm';
 import { db } from '.';
-import { detalleAdicionales, detallesPedido, pedidos, zonasEnvio } from './schema';
+import { detalleAdicionales, detallesPedido, pedidos, usuarios, zonasEnvio } from './schema';
 import { armarPedido, type PedidoArmado } from '@/lib/pedidos/armado';
 import type { EstadoPedido } from '@/lib/pedidos/estado';
 import type { PedidoInput } from '@/lib/validaciones/pedido';
@@ -46,8 +46,9 @@ export type PedidoConDetalles = Pick<
   | 'creadoEn'
 > & {
   detalles: DetalleDb[];
-  // Nombres del responsable y de quien canceló (join con `usuarios`): los llena
-  // VO-25, que persiste `usuario_id`/`cancelado_por`. Hasta entonces, null.
+  // Nombres del responsable (quién tomó el pedido) y de quién lo canceló,
+  // resueltos desde `usuarios` por `usuario_id`/`cancelado_por` (VO-25). `null` si
+  // el pedido no tiene responsable registrado o el usuario fue borrado.
   responsable: string | null;
   canceladoPorNombre: string | null;
 };
@@ -67,7 +68,10 @@ type FilaConDetalles = typeof pedidos.$inferSelect & {
   })[];
 };
 
-function aPedidoConDetalles(fila: FilaConDetalles): PedidoConDetalles {
+function aPedidoConDetalles(
+  fila: FilaConDetalles,
+  nombrePorId: Map<number, string>,
+): PedidoConDetalles {
   return {
     id: fila.id,
     estado: fila.estado,
@@ -99,9 +103,25 @@ function aPedidoConDetalles(fila: FilaConDetalles): PedidoConDetalles {
         precioCentavos: a.precioCentavos,
       })),
     })),
-    responsable: null,
-    canceladoPorNombre: null,
+    responsable: fila.usuarioId != null ? (nombrePorId.get(fila.usuarioId) ?? null) : null,
+    canceladoPorNombre: fila.canceladoPor != null ? (nombrePorId.get(fila.canceladoPor) ?? null) : null,
   };
+}
+
+// Resuelve en una sola consulta los nombres de los usuarios referenciados por los
+// pedidos (responsable y quién canceló), para no hacer un join por fila.
+async function nombresDeUsuarios(filas: FilaConDetalles[]): Promise<Map<number, string>> {
+  const ids = new Set<number>();
+  for (const f of filas) {
+    if (f.usuarioId != null) ids.add(f.usuarioId);
+    if (f.canceladoPor != null) ids.add(f.canceladoPor);
+  }
+  if (ids.size === 0) return new Map();
+  const filasU = await db
+    .select({ id: usuarios.id, nombre: usuarios.nombre })
+    .from(usuarios)
+    .where(inArray(usuarios.id, [...ids]));
+  return new Map(filasU.map((u) => [u.id, u.nombre]));
 }
 
 // Lista de pedidos (más nuevos primero), con líneas y adicionales. Es la cola del
@@ -111,7 +131,8 @@ export async function listarPedidos(): Promise<PedidoConDetalles[]> {
     with: { detalles: { orderBy: [asc(detallesPedido.id)], with: { adicionales: true } } },
     orderBy: [desc(pedidos.creadoEn), desc(pedidos.id)],
   });
-  return filas.map(aPedidoConDetalles);
+  const nombrePorId = await nombresDeUsuarios(filas);
+  return filas.map((f) => aPedidoConDetalles(f, nombrePorId));
 }
 
 export async function obtenerPedido(id: number): Promise<PedidoConDetalles | undefined> {
@@ -119,7 +140,9 @@ export async function obtenerPedido(id: number): Promise<PedidoConDetalles | und
     where: eq(pedidos.id, id),
     with: { detalles: { orderBy: [asc(detallesPedido.id)], with: { adicionales: true } } },
   });
-  return fila ? aPedidoConDetalles(fila) : undefined;
+  if (!fila) return undefined;
+  const nombrePorId = await nombresDeUsuarios([fila]);
+  return aPedidoConDetalles(fila, nombrePorId);
 }
 
 // Tipo de la transacción de Drizzle (el primer argumento del callback). Se usa
@@ -199,10 +222,25 @@ async function insertarLineas(
   }
 }
 
+// Resuelve el id del usuario de la sesión por su email. `session.user.id` no está
+// poblado (el callback de Auth.js solo expone el rol), así que el responsable se
+// identifica por email (mismo criterio que VO-13). `null` si no se encuentra.
+export async function obtenerUsuarioIdPorEmail(email: string): Promise<number | null> {
+  const [u] = await db
+    .select({ id: usuarios.id })
+    .from(usuarios)
+    .where(eq(usuarios.email, email))
+    .limit(1);
+  return u?.id ?? null;
+}
+
 // Alta del pedido (VO-8): inserta pedido + líneas + adicionales en una sola
-// transacción. El total y el envío se calculan en el servidor. El responsable
-// (`usuario_id`) lo persiste VO-25.
-export async function crearPedido(input: PedidoInput): Promise<number> {
+// transacción. El total y el envío se calculan en el servidor. `usuarioId` es el
+// responsable que tomó el pedido (VO-25); `null` si no se pudo resolver.
+export async function crearPedido(
+  input: PedidoInput,
+  usuarioId: number | null = null,
+): Promise<number> {
   const costoEnvioCentavos = await resolverCostoEnvio(input);
   const armado = armarPedido(input.lineas, costoEnvioCentavos, {
     descuentoCentavos: input.descuentoCentavos,
@@ -211,7 +249,7 @@ export async function crearPedido(input: PedidoInput): Promise<number> {
   return db.transaction(async (tx) => {
     const [pedido] = await tx
       .insert(pedidos)
-      .values(camposPedido(input, armado))
+      .values({ ...camposPedido(input, armado), usuarioId })
       .returning({ id: pedidos.id });
     await insertarLineas(tx, pedido.id, armado, input);
     return pedido.id;
@@ -269,12 +307,20 @@ export async function actualizarEstado(id: number, nuevo: EstadoPedido): Promise
     .where(eq(pedidos.id, id));
 }
 
-// Marca el pedido como cancelado y sella `cancelado_en`. Quién canceló
-// (`cancelado_por`) lo persiste VO-25.
-export async function marcarCancelado(id: number): Promise<void> {
+// Marca el pedido como cancelado, sella `cancelado_en` y registra quién lo canceló
+// (`cancelado_por`, VO-25). `canceladoPor` es `null` si no se pudo resolver.
+export async function marcarCancelado(
+  id: number,
+  canceladoPor: number | null = null,
+): Promise<void> {
   await db
     .update(pedidos)
-    .set({ estado: 'cancelado', canceladoEn: new Date(), actualizadoEn: new Date() })
+    .set({
+      estado: 'cancelado',
+      canceladoPor,
+      canceladoEn: new Date(),
+      actualizadoEn: new Date(),
+    })
     .where(eq(pedidos.id, id));
 }
 
