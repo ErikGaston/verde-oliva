@@ -46,11 +46,31 @@ function momentoCordoba(d: Date): { dia: DiaSemana; min: number } {
   return { dia: MAPA_DIA[wd] ?? 0, min: hora * 60 + minuto };
 }
 
-function hhmm(min: number): string {
+/** "HH:MM" (24h) a partir de minutos desde la medianoche. */
+export function minutosAHora(min: number): string {
   const h = Math.floor(min / 60) % 24;
-  const m = min % 60;
+  const m = ((min % 60) + 60) % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }
+
+/** Minutos desde la medianoche a partir de "HH:MM"/"H:MM", o null si no es válido. */
+export function horaAMinutos(hhmm: string): number | null {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2]);
+  if (h > 23 || min > 59) return null;
+  return h * 60 + min;
+}
+
+/** Un tramo es válido si abre y cierra caen dentro del día (0-1439) y no son iguales. */
+export function tramoValido(t: Tramo): boolean {
+  const ok = (n: number) => Number.isInteger(n) && n >= 0 && n <= 1439;
+  return ok(t.abreMin) && ok(t.cierraMin) && t.abreMin !== t.cierraMin;
+}
+
+// Alias interno (los helpers de abajo ya usaban este nombre).
+const hhmm = minutosAHora;
 
 const diaAnterior = (d: DiaSemana): DiaSemana => (((d + 6) % 7) as DiaSemana);
 

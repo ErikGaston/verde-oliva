@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { horaAMinutos, minutosAHora } from '@/lib/horarios';
 import type { ConfigLocalInput } from '@/lib/validaciones/config';
 import { guardarConfig, type ResultadoConfig } from '../acciones';
 
@@ -11,11 +12,54 @@ const campo =
 const etiqueta = 'text-[13px] font-semibold text-muted';
 const errorTxt = 'mt-1 text-[13px] text-terra';
 
+// Índice 0=domingo … 6=sábado (igual que el dominio de horarios).
+const DIAS_NOMBRE = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] as const;
+
+// Tramo en el editor: horas como "HH:MM" (lo que entra/sale de <input type="time">).
+type TramoStr = { abre: string; cierra: string };
+
+function tramosDesdeConfig(horarios: ConfigLocalInput['horarios']): TramoStr[][] {
+  return horarios.map((dia) =>
+    dia.map((t) => ({ abre: minutosAHora(t.abreMin), cierra: minutosAHora(t.cierraMin) })),
+  );
+}
+
+// Serializa el editor al formato del schema (minutos), descartando tramos
+// incompletos (alguna hora vacía). Lo lee el server action vía el input oculto.
+function serializar(horarios: TramoStr[][]): string {
+  const payload = horarios.map((dia) =>
+    dia
+      .map((t) => ({ abreMin: horaAMinutos(t.abre), cierraMin: horaAMinutos(t.cierra) }))
+      .filter(
+        (t): t is { abreMin: number; cierraMin: number } => t.abreMin !== null && t.cierraMin !== null,
+      ),
+  );
+  return JSON.stringify(payload);
+}
+
 export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
   const [estado, action, pendiente] = useActionState(guardarConfig, estadoInicial);
   const [cerrado, setCerrado] = useState(config.cerradoHoy);
+  const [horarios, setHorarios] = useState<TramoStr[][]>(() => tramosDesdeConfig(config.horarios));
 
   const errores = estado.estado === 'error' ? estado.errores : {};
+
+  // Edición inmutable del horario de un día.
+  const editarDia = (dia: number, fn: (tramos: TramoStr[]) => TramoStr[]) =>
+    setHorarios((prev) => prev.map((d, i) => (i === dia ? fn(d) : d)));
+
+  const setHora = (dia: number, idx: number, campoHora: 'abre' | 'cierra', valor: string) =>
+    editarDia(dia, (tramos) => tramos.map((t, i) => (i === idx ? { ...t, [campoHora]: valor } : t)));
+
+  const agregarTramo = (dia: number) =>
+    editarDia(dia, (tramos) => [...tramos, { abre: '20:00', cierra: '00:30' }]);
+
+  const quitarTramo = (dia: number, idx: number) =>
+    editarDia(dia, (tramos) => tramos.filter((_, i) => i !== idx));
+
+  // Copia los tramos de un día a los otros seis (caso común: todos iguales).
+  const aplicarATodos = (dia: number) =>
+    setHorarios((prev) => prev.map(() => prev[dia].map((t) => ({ ...t }))));
 
   return (
     <div className="no-sb flex-1 overflow-y-auto px-7 pb-7">
@@ -79,6 +123,80 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
             </div>
           </section>
         </div>
+
+        {/* Horarios de atención (VO-23) */}
+        <section className="rounded-2xl border border-line bg-surface p-6">
+          <h2 className="font-display text-[16px] font-bold tracking-tight">Horarios de atención</h2>
+          <p className="mt-0.5 text-[13px] text-muted">
+            Los tramos en que el local abre, por día. Un día sin tramos = cerrado. Si el cierre es
+            menor que la apertura, el tramo cruza la medianoche (ej. 20:00 a 00:30).
+          </p>
+          {errores.horarios && <p className={errorTxt}>{errores.horarios}</p>}
+
+          <div className="mt-4 space-y-2.5">
+            {DIAS_NOMBRE.map((nombre, dia) => (
+              <div
+                key={dia}
+                className="flex items-start gap-4 rounded-xl border border-line bg-cream px-4 py-3"
+              >
+                <span className="w-24 shrink-0 pt-2 text-[15px] font-semibold">{nombre}</span>
+                <div className="flex flex-1 flex-wrap items-center gap-2.5">
+                  {horarios[dia].length === 0 && (
+                    <span className="py-2 text-[14px] text-muted">Cerrado</span>
+                  )}
+                  {horarios[dia].map((t, idx) => (
+                    <div
+                      key={idx}
+                      className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5"
+                    >
+                      <input
+                        type="time"
+                        value={t.abre}
+                        onChange={(e) => setHora(dia, idx, 'abre', e.target.value)}
+                        aria-label={`${nombre}: hora de apertura`}
+                        className="h-10 rounded-md border border-line bg-cream px-2 text-[15px] outline-none focus:border-olive-400"
+                      />
+                      <span className="text-[14px] text-muted">a</span>
+                      <input
+                        type="time"
+                        value={t.cierra}
+                        onChange={(e) => setHora(dia, idx, 'cierra', e.target.value)}
+                        aria-label={`${nombre}: hora de cierre`}
+                        className="h-10 rounded-md border border-line bg-cream px-2 text-[15px] outline-none focus:border-olive-400"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => quitarTramo(dia, idx)}
+                        aria-label={`Quitar este tramo de ${nombre}`}
+                        className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-md bg-cream text-[20px] leading-none text-terra"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => agregarTramo(dia)}
+                    className="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] font-semibold text-olive-700"
+                  >
+                    + tramo
+                  </button>
+                  {horarios[dia].length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => aplicarATodos(dia)}
+                      className="h-10 rounded-lg px-3 text-[13px] font-semibold text-muted"
+                    >
+                      Aplicar a todos
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <input type="hidden" name="horarios" value={serializar(horarios)} />
+        </section>
 
         {/* Estado de hoy */}
         <section className="rounded-2xl border border-line bg-surface p-6">
