@@ -157,8 +157,7 @@ avisá y corregilo, no improvises.
     bloqueo 1 min). **VO-31 ✅:** `/admin/horas` lee los fichajes reales (`marcasDelMes` + `reporteDeHoras`)
     con navegación de mes por URL, y el **export `.xlsx` real** (exceljs) sale de un route handler
     `/admin/horas/export` con `auth()`+rol admin. **Con esto la Fase 1.c (RRHH) queda cerrada.** Carpetas
-    `019`/`021`/`022`. **Pendiente de limpieza: en Neon-dev quedó el empleado "Gabi" con una jornada del
-    28/12 (datos de prueba de VO-30/31).**
+    `019`/`021`/`022`. (Neon-dev quedó limpio: se borró el empleado de prueba "Gabi" y sus fichajes.)
 - **Próximo paso del camino crítico:** **VO-20 desplegado el 23/12** — `somosverdeoliva.com.ar` sirve el
   **menú real desde la base** (94 productos) y el **admin funciona** (login OK). Migraciones + seed corren
   solas en el **pre-deploy command** de Railway (`npm run db:migrate && npm run db:seed`). VO-1 (entorno
