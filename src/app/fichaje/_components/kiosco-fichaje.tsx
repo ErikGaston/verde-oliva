@@ -47,7 +47,6 @@ export function KioscoFichaje({ empleados }: { empleados: EmpleadoConProxima[] }
             {resultado.tipo === 'entrada' ? 'Entrada registrada' : 'Salida registrada'}
           </p>
           <p className="mt-2 text-[18px] text-cream/80">{seleccionado?.nombre}</p>
-          <p className="mt-1 text-[13px] text-cream/50">Se guardará cuando se conecte la base (VO-1).</p>
         </div>
         <button
           type="button"
@@ -97,7 +96,6 @@ export function KioscoFichaje({ empleados }: { empleados: EmpleadoConProxima[] }
 
         <form action={accion} className="flex flex-col items-center gap-5">
           <input type="hidden" name="empleadoId" value={seleccionado.id} readOnly />
-          <input type="hidden" name="tipo" value={seleccionado.proxima} readOnly />
           <input type="hidden" name="pin" value={pin} readOnly />
 
           {/* Teclado numérico */}
