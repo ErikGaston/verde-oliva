@@ -39,6 +39,7 @@ export function FormProducto({
       )}
 
       <form id="form-producto" action={accionGuardar} className="space-y-5">
+        {esEdicion && <input type="hidden" name="id" value={producto.id} readOnly />}
         <div>
           <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">
             Nombre del producto
@@ -125,14 +126,14 @@ export function FormProducto({
         </label>
       </form>
 
-      {guardado.estado === 'pendiente' && (
-        <p role="status" className="mt-5 rounded-xl border border-olive-200 bg-olive-50 px-4 py-3 text-[14px] text-olive-700">
-          {guardado.mensaje}
+      {err('form') && (
+        <p role="alert" className="mt-5 rounded-xl border border-line bg-cream px-4 py-3 text-[14px] text-terra">
+          {err('form')}
         </p>
       )}
-      {borrado.estado === 'pendiente' && (
-        <p role="status" className="mt-5 rounded-xl border border-line bg-cream px-4 py-3 text-[14px] text-amber">
-          {borrado.mensaje}
+      {borrado.estado === 'error' && (
+        <p role="alert" className="mt-5 rounded-xl border border-line bg-cream px-4 py-3 text-[14px] text-terra">
+          {borrado.errores.form ?? 'No se pudo eliminar el producto.'}
         </p>
       )}
 

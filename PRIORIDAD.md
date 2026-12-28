@@ -1,6 +1,6 @@
 # PRIORIDAD — Verde Oliva
 
-> **Última revisión:** 2026-12-23
+> **Última revisión:** 2026-12-28
 
 La **lista única** de qué se hace y en qué orden (regla `.claude/rules/04-prioridad.md`). No hay otra.
 Se lee al empezar una sesión de trabajo y se actualiza antes de terminar.
@@ -18,7 +18,7 @@ para navegarlos). Los tickets sin pantalla (entorno, seed, impresión, deploy) n
 
 ---
 
-## ▶ Empezá por acá — estado al 2026-12-23
+## ▶ Empezá por acá — estado al 2026-12-28
 
 **Si abrís una sesión de Verde Oliva, leé este bloque primero.** Es la única fuente de "qué sigue":
 no deduzcas el próximo paso del código ni de otro doc. Si algo acá quedó viejo, es un bug de proceso —
@@ -49,9 +49,13 @@ avisá y corregilo, no improvises.
     `lint`/`build` ✓ y render verificado. Sesión [5b6865]. **No está terminado**: stats/pedidos reales
     necesitan VO-1 + VO-9. Reutiliza `src/lib/dinero.ts` y `fechas.ts`.
   - **VO-5** — productos del admin: listado (búsqueda + filtro por rubro) + form de alta/edición/baja
-    (A6/A7). Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión [5b6865]. **No está terminado**: la
-    persistencia está en **stub** (valida pero no guarda) hasta VO-1; sin login real no se pudo
-    verificar en navegador. Reutiliza `src/lib/validaciones/producto.ts` y `dinero.ts`.
+    (A6/A7). ✅ **Persistencia real conectada y verificada end-to-end (28/12, [ce3654]):** capa de datos
+    nueva `src/lib/db/productos.ts` + `rubros.ts`, Server Actions con `auth()` adentro de cada una,
+    páginas con `connection()`+`Suspense`, revalidación de `/admin/productos` **y** `/menu`. Probado en
+    Chrome (alta/edición/baja) contra una base **Neon de dev**, con el menú público reflejando los datos.
+    De paso se arregló un bug: la lista no refrescaba tras guardar/borrar (estado local no sincronizado
+    con el prop del server). `tsc`/`lint`/`build` ✓. **Es el patrón de capa de datos que copian los
+    demás tickets con persistencia en stub.** Reutiliza `src/lib/validaciones/producto.ts` y `dinero.ts`.
   - **VO-6** — aumento de precio por rubro (A8): panel + vista previa en vivo del antes→después.
     Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión [5b6865]. **No está terminado**: aplicar es
     **stub** hasta VO-1. Reutiliza `src/lib/precios/aumento.ts`.
@@ -163,7 +167,7 @@ avisá y corregilo, no improvises.
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-1** | Entorno ejecutable: `.env` (`DATABASE_URL`, `AUTH_SECRET`), Postgres de dev (Neon/Railway), aplicar migración. *(El `.env` lo crea Erik; no se abre.)* | 1-2 h | scaffold ✅ | — (sin pantalla) | ⬜ |
+| **VO-1** | Entorno ejecutable: `.env` (`DATABASE_URL`, `AUTH_SECRET`), Postgres de dev (Neon/Railway), aplicar migración. *(El `.env` lo crea Erik; no se abre.)* | 1-2 h | scaffold ✅ | — (sin pantalla) | ✅ [ce3654] Local ejecutable (28/12): base **Neon de dev** (`verde-oliva-dev`), 8 migraciones aplicadas + seed (admin + carta 94 prod.), app corriendo. Producción ya cubierta (VO-18/20). |
 | **VO-2** | Seed: usuario admin (hash) + catálogo mínimo de prueba. | 1 h | VO-1 | — (sin pantalla) | ⬜ |
 | **VO-3** | Login del admin (pantalla + flujo Auth.js) y layout protegido de `/admin`. | 3-4 h | VO-2 | [A1 login](docs/benchmark/mockups/diseno-final/admin-login.html) | 🟡 [5b6865] UI+build ✓; QA login pend. VO-1 · [feat](docs/features/001-login-admin/00-plan.md) |
 | **VO-4** | Shell del admin: navegación táctil 1366×768, layout base, tokens de UI (skill `ui-ux`). | ~0.5 día | VO-3 | [A2 inicio](docs/benchmark/mockups/diseno-final/admin-home.html) | 🟡 [5b6865] UI+build ✓; datos reales pend. VO-1 · [feat](docs/features/002-shell-admin/00-plan.md) |
@@ -172,7 +176,7 @@ avisá y corregilo, no improvises.
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | 🟡 [5b6865] UI+build ✓; persistencia en stub pend. VO-1 · [feat](docs/features/003-productos-admin/00-plan.md) |
+| **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); capa de datos `db/productos.ts`+`rubros.ts`, actions con `auth()`, refresco en vivo de la lista arreglado — **patrón para los demás tickets** · [feat](docs/features/003-productos-admin/00-plan.md) |
 | **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | 🟡 [5b6865] UI+build ✓; aplicar en stub pend. VO-1 · [feat](docs/features/004-aumento-rubro/00-plan.md) |
 | **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | 🟡 [8d8703] UI+build ✓; persistencia/baja en stub pend. VO-1 · [feat](docs/features/005-zonas-envio/00-encuadre.md) |
 | **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/008-tomar-pedido/00-plan.md) |
@@ -299,3 +303,10 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   Reconciliado el estado real: la **cara pública (VO-14/15/16)** la adelantó la sesión [6ecea9] con
   **datos de muestra, sin enganche a la DB** (Erik dio OK a commitearla a `development`); VO-17 en curso
   por [8d8703]. Siguen **sin terminar** hasta engancharse a datos reales (post VO-1).
+- **2026-12-28** — **VO-1 local + VO-5 persistencia** [ce3654]: se montó el entorno local ejecutable
+  (base **Neon de dev** `verde-oliva-dev`, migraciones + seed) y se conectó la **persistencia real del
+  ABM de productos** (capa de datos `src/lib/db/productos.ts`+`rubros.ts`, Server Actions con `auth()`,
+  `connection()`+`Suspense`, revalidación de `/admin/productos` y `/menu`). Verificado end-to-end en
+  Chrome (alta/edición/baja + menú público). Arreglado un bug de la lista que no refrescaba tras
+  guardar/borrar (estado local no sincronizado con el prop del server). **VO-5 es el patrón de capa de
+  datos** que replican los tickets con persistencia en stub (VO-6/7/8/9/10/13/22/24/25/27/28/29-31).

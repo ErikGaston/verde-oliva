@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { listarRubros } from '@/lib/db/rubros';
 import { FormProducto } from '../_components/form-producto';
-import { RUBROS_MUESTRA } from '../_datos-muestra';
 
 export const metadata: Metadata = { title: 'Nuevo producto · Verde Oliva' };
 
@@ -25,8 +27,16 @@ export default function NuevoProductoPage() {
       </header>
 
       <div className="no-sb flex-1 overflow-y-auto px-7 pb-7">
-        <FormProducto rubros={RUBROS_MUESTRA} />
+        <Suspense fallback={<p className="text-[14px] text-muted">Cargando…</p>}>
+          <ContenidoNuevo />
+        </Suspense>
       </div>
     </div>
   );
+}
+
+async function ContenidoNuevo() {
+  await connection();
+  const rubros = await listarRubros();
+  return <FormProducto rubros={rubros} />;
 }

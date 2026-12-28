@@ -1,12 +1,34 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { listarProductos } from '@/lib/db/productos';
+import { listarRubros } from '@/lib/db/rubros';
 import { ListaProductos } from './_components/lista-productos';
-import { PRODUCTOS_MUESTRA, RUBROS_MUESTRA } from './_datos-muestra';
 
 export const metadata: Metadata = { title: 'Productos · Verde Oliva' };
 
 export default function ProductosPage() {
-  const productos = PRODUCTOS_MUESTRA;
+  // La lista se arma con los productos reales de la base en cada request. Bajo
+  // cacheComponents la lectura dinámica va dentro de un límite de Suspense.
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando productos…
+        </div>
+      }
+    >
+      <ContenidoProductos />
+    </Suspense>
+  );
+}
+
+async function ContenidoProductos() {
+  // `connection()` marca la lectura como dependiente del request (reemplaza a
+  // `export const dynamic`, incompatible con cacheComponents).
+  await connection();
+  const [productos, rubros] = await Promise.all([listarProductos(), listarRubros()]);
   const rubrosConProductos = new Set(
     productos.map((p) => p.rubroId).filter((id): id is number => id !== null),
   ).size;
@@ -42,8 +64,7 @@ export default function ProductosPage() {
         </div>
       </header>
 
-      {/* ⚠️ Datos de muestra — hasta la capa de datos real (VO-1). */}
-      <ListaProductos productos={productos} rubros={RUBROS_MUESTRA} />
+      <ListaProductos productos={productos} rubros={rubros} />
     </div>
   );
 }

@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { obtenerProducto } from '@/lib/db/productos';
+import { listarRubros } from '@/lib/db/rubros';
 import { FormProducto } from '../_components/form-producto';
-import { RUBROS_MUESTRA, nombreRubro, productoMuestraPorId } from '../_datos-muestra';
 
 export const metadata: Metadata = { title: 'Editar producto · Verde Oliva' };
 
@@ -12,8 +15,31 @@ export default async function EditarProductoPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const producto = productoMuestraPorId(Number(id));
+  const idNum = Number(id);
+  if (!Number.isInteger(idNum) || idNum <= 0) notFound();
+
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando producto…
+        </div>
+      }
+    >
+      <ContenidoEditar id={idNum} />
+    </Suspense>
+  );
+}
+
+async function ContenidoEditar({ id }: { id: number }) {
+  await connection();
+  const [producto, rubros] = await Promise.all([obtenerProducto(id), listarRubros()]);
   if (!producto) notFound();
+
+  const nombreRubro =
+    producto.rubroId === null
+      ? 'Sin rubro'
+      : (rubros.find((r) => r.id === producto.rubroId)?.nombre ?? 'Sin rubro');
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -30,13 +56,13 @@ export default async function EditarProductoPage({
         <div>
           <h1 className="font-display text-[26px] font-extrabold tracking-tight">Editar producto</h1>
           <p className="text-[13px] text-muted">
-            {nombreRubro(producto.rubroId)} · {producto.nombre}
+            {nombreRubro} · {producto.nombre}
           </p>
         </div>
       </header>
 
       <div className="no-sb flex-1 overflow-y-auto px-7 pb-7">
-        <FormProducto producto={producto} rubros={RUBROS_MUESTRA} />
+        <FormProducto producto={producto} rubros={rubros} />
       </div>
     </div>
   );
