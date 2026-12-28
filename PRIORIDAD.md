@@ -59,14 +59,20 @@ avisá y corregilo, no improvises.
   - **VO-6** — aumento de precio por rubro (A8): panel + vista previa en vivo del antes→después.
     Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión [5b6865]. **No está terminado**: aplicar es
     **stub** hasta VO-1. Reutiliza `src/lib/precios/aumento.ts`.
-  - **VO-7** — zonas de envío del admin (A9): listado + form de alta/edición, validación real con
-    `zona.ts`. Datos de muestra, `tsc`/`lint`/`build` ✓ (0/0). Sesión [8d8703]. **No está terminado**:
-    persistencia y baja en **stub** hasta VO-1; sin login real no se verificó en navegador. Reutiliza
-    `src/lib/validaciones/zona.ts` y `dinero.ts`.
+  - **VO-7** — zonas de envío del admin (A9): listado + form de alta/edición/baja. ✅ **Persistencia
+    real conectada y verificada end-to-end (28/12, [ce3654]):** capa de datos `src/lib/db/zonas.ts`,
+    Server Actions con `auth()` adentro, páginas con `connection()`+`Suspense`, revalidación de
+    `/admin/zonas`. La baja **bloquea** si la zona tiene pedidos (preserva el historial; se desactiva en
+    vez de borrar). Probado en Chrome (alta/edición/baja con refresco en vivo) contra la base Neon de
+    dev. `tsc`/`lint`/`build` ✓ (0/0). **Patrón VO-5.** Reutiliza `src/lib/validaciones/zona.ts` y `dinero.ts`.
   - **VO-13** — usuarios/staff del admin: lista + form de alta/edición/baja, ítem "Usuarios" en el
-    rail **solo para rol admin**. **Primer ticket sin mockup**: se diseñaron 2 mockups (aprobados por
-    Erik) + feedback "ocupar 100% de la pantalla". Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión
-    [5b6865]. **No está terminado**: persistencia en **stub** hasta VO-1 (auth + rol admin + bcrypt).
+    rail **solo para rol admin**. ✅ **Persistencia real conectada y verificada end-to-end (28/12,
+    [ce3654]):** capa de datos `src/lib/db/usuarios.ts` (**nunca expone el hash**), Server Actions con
+    `auth()` + **chequeo de rol admin** adentro de cada una, **contraseña hasheada con bcrypt** (opcional
+    en edición: en blanco no la cambia), email único (error de campo si se repite), páginas con
+    `connection()`+`Suspense` + guard de rol a nivel página. Guardas de negocio: **no borrarse a sí
+    mismo, no borrar ni degradar al último admin**. Probado en Chrome (alta/edición/baja + las tres
+    guardas + email duplicado) contra la base Neon de dev. `tsc`/`lint`/`build` ✓ (0/0). **Patrón VO-5.**
     Reutiliza `src/lib/validaciones/usuario.ts`.
   - **VO-12** — reportes de ventas del admin (A10): rango de fechas + atajos (Hoy/Este mes/Mes
     pasado), totales (total vendido, pedidos, ticket promedio), barras por día y tabla del período.
@@ -168,7 +174,7 @@ avisá y corregilo, no improvises.
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
 | **VO-1** | Entorno ejecutable: `.env` (`DATABASE_URL`, `AUTH_SECRET`), Postgres de dev (Neon/Railway), aplicar migración. *(El `.env` lo crea Erik; no se abre.)* | 1-2 h | scaffold ✅ | — (sin pantalla) | ✅ [ce3654] Local ejecutable (28/12): base **Neon de dev** (`verde-oliva-dev`), 8 migraciones aplicadas + seed (admin + carta 94 prod.), app corriendo. Producción ya cubierta (VO-18/20). |
-| **VO-2** | Seed: usuario admin (hash) + catálogo mínimo de prueba. | 1 h | VO-1 | — (sin pantalla) | ⬜ |
+| **VO-2** | Seed: usuario admin (hash) + catálogo mínimo de prueba. | 1 h | VO-1 | — (sin pantalla) | ✅ Corre en el **pre-deploy de Railway** (prod) y en local (28/12, [ce3654]): `scripts/seed.ts` siembra admin + carta real (94 prod.) + adicionales. |
 | **VO-3** | Login del admin (pantalla + flujo Auth.js) y layout protegido de `/admin`. | 3-4 h | VO-2 | [A1 login](docs/benchmark/mockups/diseno-final/admin-login.html) | 🟡 [5b6865] UI+build ✓; QA login pend. VO-1 · [feat](docs/features/001-login-admin/00-plan.md) |
 | **VO-4** | Shell del admin: navegación táctil 1366×768, layout base, tokens de UI (skill `ui-ux`). | ~0.5 día | VO-3 | [A2 inicio](docs/benchmark/mockups/diseno-final/admin-home.html) | 🟡 [5b6865] UI+build ✓; datos reales pend. VO-1 · [feat](docs/features/002-shell-admin/00-plan.md) |
 
@@ -178,13 +184,13 @@ avisá y corregilo, no improvises.
 |---|---|---|---|---|---|
 | **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); capa de datos `db/productos.ts`+`rubros.ts`, actions con `auth()`, refresco en vivo de la lista arreglado — **patrón para los demás tickets** · [feat](docs/features/003-productos-admin/00-plan.md) |
 | **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | 🟡 [5b6865] UI+build ✓; aplicar en stub pend. VO-1 · [feat](docs/features/004-aumento-rubro/00-plan.md) |
-| **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | 🟡 [8d8703] UI+build ✓; persistencia/baja en stub pend. VO-1 · [feat](docs/features/005-zonas-envio/00-encuadre.md) |
+| **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); `db/zonas.ts`, actions con `auth()`, baja bloqueada si la zona tiene pedidos · [feat](docs/features/005-zonas-envio/00-encuadre.md) |
 | **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/008-tomar-pedido/00-plan.md) |
 | **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome (read-only); estado/editar/imprimir pend. VO-10/VO-11 · [feat](docs/features/009-pedidos-lista/00-plan.md) |
 | **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | 🟡 [5b6865] UI+build ✓ (0/0), verificado en Chrome; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/012-pedidos-estado-edicion/00-plan.md) |
 | **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | 🟡 [8d8703] *cómo* técnico resuelto (spike): Chrome `--kiosk-printing` + fallback QZ Tray · [doc](docs/tecnico/impresion-termica.md). Implementación pend. VO-1/VO-8 |
 | **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | 🟡 [8d8703] UI+build ✓; datos reales pend. VO-1/VO-9 · [feat](docs/features/007-reportes/00-encuadre.md) |
-| **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | [A11 lista](docs/benchmark/mockups/diseno-final/admin-usuarios.html) · [A12 form](docs/benchmark/mockups/diseno-final/admin-usuario-form.html) | 🟡 [5b6865] UI+build ✓; stub pend. VO-1 · [feat](docs/features/006-usuarios-admin/00-plan.md) |
+| **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | [A11 lista](docs/benchmark/mockups/diseno-final/admin-usuarios.html) · [A12 form](docs/benchmark/mockups/diseno-final/admin-usuario-form.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); `db/usuarios.ts`, bcrypt, rol admin, email único, guardas (no borrarse / último admin) · [feat](docs/features/006-usuarios-admin/00-plan.md) |
 
 ## Fase 1.b — Ampliación de alcance (decidida 21/12/2026)
 
@@ -197,11 +203,11 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 |---|---|---|---|---|---|
 | **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | 🟡 [a18b1f] entidad+ABM+dominio+build ✓ (0/0, 138 tests), verificado en Chrome; migración 0005/0006 borrador; persistir pend. VO-1 · [feat](docs/features/020-rubros-entidad/00-encuadre.md) |
 | **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñado sin mockup) | 🟡 [8d8703] UI+build ✓ (0/0), 73 tests; stub pend. VO-1; link del rail ✓ [5b6865] · [feat](docs/features/010-configuracion-local/00-encuadre.md) |
-| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | 🟡 [8d8703] dominio+banner, build ✓ (0/0), 80 tests, **verificado en Chrome**; edición admin de 7 días = follow-up · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
+| **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | 🟡 [8d8703] dominio+banner, build ✓ (0/0), 80 tests, **verificado en Chrome**; edición admin de 7 días = follow-up; **[3e2440] en curso (28/12)** · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
 | **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 21 tests), verificado en Chrome; migración borrador; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/013-pedido-pago/00-encuadre.md) |
 | **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | 🟡 [5b6865] dominio+UI+build ✓ (0/0, 98 tests), verificado en Chrome; migración borrador; persistir pend. VO-1 · [feat](docs/features/014-pedido-en-camino/00-encuadre.md) |
 | **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 111 tests), verificado en Chrome; libreta derivada (sin schema); datos reales pend. VO-1 · [feat](docs/features/018-libreta-clientes/00-encuadre.md) |
-| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] dominio + ABM `/adicionales` + schema/migración 0003 + UI cableada en admin (tomar/editar/detalle, selector por línea) ✓ (111 tests); falta menú público (pisa carrito [6ecea9]) + persistir VO-1 |
+| **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] dominio + ABM `/adicionales` + schema/migración 0003 + UI cableada en admin (tomar/editar/detalle, selector por línea) ✓ (111 tests); falta menú público (pisa carrito [6ecea9]) + persistir VO-1; **menú público [3e2440] en curso (28/12)** |
 | **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 106 tests), verificado en Chrome; sin migración; export pend. VO-1 · [feat](docs/features/016-reportes-ampliados/00-encuadre.md) |
 | **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | 🟡 [a18b1f] toggle + bip Web Audio (persistido por POS) en el header de la cola + dominio `hayPedidoNuevo`, build ✓ (0/0, 155 tests), **verificado en Chrome**; disparo real pend. VO-1 · [feat](docs/features/023-aviso-sonoro/00-encuadre.md) |
 
@@ -310,3 +316,12 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   Chrome (alta/edición/baja + menú público). Arreglado un bug de la lista que no refrescaba tras
   guardar/borrar (estado local no sincronizado con el prop del server). **VO-5 es el patrón de capa de
   datos** que replican los tickets con persistencia en stub (VO-6/7/8/9/10/13/22/24/25/27/28/29-31).
+- **2026-12-28** — **VO-7 (zonas) + VO-13 (usuarios) persistencia** [ce3654]: se conectó la
+  persistencia real de los dos ABM siguiendo el patrón VO-5. **Zonas** (`src/lib/db/zonas.ts`): la baja
+  bloquea si la zona tiene pedidos asociados (preserva historial). **Usuarios** (`src/lib/db/usuarios.ts`,
+  sin exponer el hash): `auth()` + rol admin dentro de cada action, contraseña con **bcrypt** (opcional
+  en edición), email único con error de campo, y guardas de **no borrarse a sí mismo ni al último admin**.
+  Dos bugs de implementación encontrados y arreglados en el testeo: el chequeo de "soy yo mismo" usaba
+  `session.user.id` (no poblado — el callback solo expone `rol`), se cambió a comparar por email; y la
+  detección de email duplicado no cachaba el `23505` porque Drizzle lo envuelve en `.cause`. Ambos
+  tickets verificados end-to-end en Chrome contra la base Neon de dev; `tsc`/`lint`/`build` ✓.

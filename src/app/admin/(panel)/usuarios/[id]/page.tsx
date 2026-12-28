@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 import { FormUsuario } from '../_components/form-usuario';
-import { ROL_LABEL, usuarioMuestraPorId } from '../_datos-muestra';
+import { ROL_LABEL } from '../_datos-muestra';
+import { obtenerUsuario } from '@/lib/db/usuarios';
 
 export const metadata: Metadata = { title: 'Editar usuario · Verde Oliva' };
 
@@ -12,7 +15,25 @@ export default async function EditarUsuarioPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const usuario = usuarioMuestraPorId(Number(id));
+  const idNum = Number(id);
+  if (!Number.isInteger(idNum)) notFound();
+
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando usuario…
+        </div>
+      }
+    >
+      <ContenidoEditar id={idNum} />
+    </Suspense>
+  );
+}
+
+async function ContenidoEditar({ id }: { id: number }) {
+  await connection();
+  const usuario = await obtenerUsuario(id);
   if (!usuario) notFound();
 
   return (
