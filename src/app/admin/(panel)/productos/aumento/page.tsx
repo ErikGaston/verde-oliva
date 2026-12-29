@@ -1,11 +1,35 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { listarProductos } from '@/lib/db/productos';
+import { listarRubros } from '@/lib/db/rubros';
 import { AumentoRubro } from '../_components/aumento-rubro';
-import { PRODUCTOS_MUESTRA, RUBROS_MUESTRA } from '../_datos-muestra';
 
 export const metadata: Metadata = { title: 'Aumento por rubro · Verde Oliva' };
 
 export default function AumentoPage() {
+  // Lee los productos y rubros reales en cada request. Bajo cacheComponents la
+  // lectura dinámica va dentro de un límite de Suspense.
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando…
+        </div>
+      }
+    >
+      <ContenidoAumento />
+    </Suspense>
+  );
+}
+
+async function ContenidoAumento() {
+  // `connection()` marca la lectura como dependiente del request (reemplaza a
+  // `export const dynamic`, incompatible con cacheComponents).
+  await connection();
+  const [productos, rubros] = await Promise.all([listarProductos(), listarRubros()]);
+
   return (
     <div className="flex h-full flex-col overflow-hidden">
       <header className="flex items-center gap-3 px-7 pb-4 pt-6">
@@ -24,9 +48,8 @@ export default function AumentoPage() {
         </div>
       </header>
 
-      {/* ⚠️ Datos de muestra — hasta la capa de datos real (VO-1). */}
       <div className="no-sb flex-1 overflow-y-auto px-7 pb-7">
-        <AumentoRubro productos={PRODUCTOS_MUESTRA} rubros={RUBROS_MUESTRA} />
+        <AumentoRubro productos={productos} rubros={rubros} />
       </div>
     </div>
   );

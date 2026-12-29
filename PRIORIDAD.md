@@ -57,8 +57,12 @@ avisá y corregilo, no improvises.
     con el prop del server). `tsc`/`lint`/`build` ✓. **Es el patrón de capa de datos que copian los
     demás tickets con persistencia en stub.** Reutiliza `src/lib/validaciones/producto.ts` y `dinero.ts`.
   - **VO-6** — aumento de precio por rubro (A8): panel + vista previa en vivo del antes→después.
-    Datos de muestra, `tsc`/`lint`/`build` ✓. Sesión [5b6865]. **No está terminado**: aplicar es
-    **stub** hasta VO-1. Reutiliza `src/lib/precios/aumento.ts`.
+    ✅ **Persistencia real conectada y verificada end-to-end (28/12, [eefc99]):** `aumentarPreciosDeRubro`
+    en `db/productos.ts` reusa el dominio puro `aplicarAumento` (mismo cálculo que la previa, redondeo al
+    centavo) y actualiza en transacción; Server Action con `auth()`, aplica en vivo (no redirige), limpia
+    el valor y revalida `/admin/productos` + `/menu`. Probado en Chrome (+10% a Lomos → 6 productos
+    subidos, confirmado en la lista) contra Neon-dev. `tsc`/`lint`/`build` ✓ (0/0), 175 tests. **Patrón
+    VO-5.** Reutiliza `src/lib/precios/aumento.ts`.
   - **VO-7** — zonas de envío del admin (A9): listado + form de alta/edición/baja. ✅ **Persistencia
     real conectada y verificada end-to-end (28/12, [ce3654]):** capa de datos `src/lib/db/zonas.ts`,
     Server Actions con `auth()` adentro, páginas con `connection()`+`Suspense`, revalidación de
@@ -146,10 +150,14 @@ avisá y corregilo, no improvises.
     kiosco de fichaje `/fichaje` **fuera de `/admin`** con PIN por empleado (VO-30), reporte de horas
     mensual `/admin/horas` con total + detalle por día y export a Excel en stub (VO-31). Dominio nuevo
     `src/lib/rrhh/` (`derivarJornadas` + `reporteDeHoras`, maneja turnos que cruzan medianoche) con
-    tests; tabla `fichajes` + migración **0007 borrador**. `tsc`/`lint`/`build` ✓ (0/0, 149 tests).
-    Sesión [ce3654]. **No está terminado**: verificar el PIN (bcrypt), persistir, generar el `.xlsx` y
-    rate-limit del fichaje = pend. VO-1. Carpetas `019`/`021`/`022`. El link "Horas" en el rail ya está
-    (lo agregó [a18b1f]).
+    tests; tabla `fichajes` + migración **0007 borrador**. `tsc`/`lint`/`build` ✓ (0/0, 175 tests).
+    Sesión [ce3654]. ✅ **VO-29 (empleados) y VO-30 (fichaje) persisten + verificados en Chrome (28/12,
+    [eefc99]):** VO-29 con bcrypt en el PIN y baja bloqueada si tiene fichajes; VO-30 verifica el PIN con
+    `bcrypt.compare`, el servidor decide entrada/salida por la última marca, y hay rate-limit (5 fallos →
+    bloqueo 1 min). **VO-31 ✅:** `/admin/horas` lee los fichajes reales (`marcasDelMes` + `reporteDeHoras`)
+    con navegación de mes por URL, y el **export `.xlsx` real** (exceljs) sale de un route handler
+    `/admin/horas/export` con `auth()`+rol admin. **Con esto la Fase 1.c (RRHH) queda cerrada.** Carpetas
+    `019`/`021`/`022`. (Neon-dev quedó limpio: se borró el empleado de prueba "Gabi" y sus fichajes.)
 - **Próximo paso del camino crítico:** **VO-20 desplegado el 23/12** — `somosverdeoliva.com.ar` sirve el
   **menú real desde la base** (94 productos) y el **admin funciona** (login OK). Migraciones + seed corren
   solas en el **pre-deploy command** de Railway (`npm run db:migrate && npm run db:seed`). VO-1 (entorno
@@ -184,12 +192,12 @@ avisá y corregilo, no improvises.
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
 | **VO-5** | Productos: listado + ABM (alta/edición/baja, disponibilidad). | ~1 día | VO-4 | [A6 listado](docs/benchmark/mockups/diseno-final/admin-productos.html) · [A7 form](docs/benchmark/mockups/diseno-final/admin-producto-form.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); capa de datos `db/productos.ts`+`rubros.ts`, actions con `auth()`, refresco en vivo de la lista arreglado — **patrón para los demás tickets** · [feat](docs/features/003-productos-admin/00-plan.md) |
-| **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | 🟡 [5b6865] UI+build ✓; aplicar en stub pend. VO-1 · [feat](docs/features/004-aumento-rubro/00-plan.md) |
+| **VO-6** | Productos: aumento de precio por rubro. | 2-3 h | VO-5 | [A8 aumento](docs/benchmark/mockups/diseno-final/admin-aumento-rubro.html) | ✅ [eefc99] persistencia real (28/12): `aumentarPreciosDeRubro` en `db/productos.ts` (reusa el dominio puro `aplicarAumento`, en transacción) + Server Action con `auth()`; aplica en vivo, limpia el valor y revalida `/admin/productos` + `/menu`. Round-trip +10% verificado en Neon-dev + Chrome. UI por [5b6865] · [feat](docs/features/004-aumento-rubro/00-plan.md) |
 | **VO-7** | Zonas de envío: ABM (nombre + costo). | 2-3 h | VO-4 | [A9 zonas](docs/benchmark/mockups/diseno-final/admin-zonas.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); `db/zonas.ts`, actions con `auth()`, baja bloqueada si la zona tiene pedidos · [feat](docs/features/005-zonas-envio/00-encuadre.md) |
-| **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/008-tomar-pedido/00-plan.md) |
-| **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | 🟡 [5b6865] UI+build ✓, verificado en Chrome (read-only); estado/editar/imprimir pend. VO-10/VO-11 · [feat](docs/features/009-pedidos-lista/00-plan.md) |
-| **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | 🟡 [5b6865] UI+build ✓ (0/0), verificado en Chrome; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/012-pedidos-estado-edicion/00-plan.md) |
-| **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | 🟡 [8d8703] *cómo* técnico resuelto (spike): Chrome `--kiosk-printing` + fallback QZ Tray · [doc](docs/tecnico/impresion-termica.md). Implementación pend. VO-1/VO-8 |
+| **VO-8** | Pedidos — alta: carga (productos, cantidades, entrega+zona, datos, notas); **total calculado en el servidor** (lógica pura con test). | 1.5-2 días | VO-5, VO-7 | [A3 tomar pedido](docs/benchmark/mockups/diseno-final/admin.html) | ✅ [3e2440] persistencia real (28/12, `545158e`): `db/pedidos.ts`, `crearPedido` transaccional con envío + total server-side, patrón VO-5; round-trip contra Neon-dev + Chrome. UI por [5b6865] · [feat](docs/features/008-tomar-pedido/00-plan.md) |
+| **VO-9** | Pedidos — lista + búsqueda/filtro (fecha, estado, origen) + detalle. | ~1 día | VO-8 | [A4 lista](docs/benchmark/mockups/diseno-final/admin-pedidos.html) · [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ✅ [3e2440] persistencia real (28/12, `545158e`): `listarPedidos`/`obtenerPedido` relacionales + `db/adicionales.ts` (lectura), pages con `connection()`+`Suspense`; Neon-dev + Chrome. UI por [5b6865] · [feat](docs/features/009-pedidos-lista/00-plan.md) |
+| **VO-10** | Pedidos — editar + cambiar estado (`en_preparacion→listo→entregado`) + cancelar. | ~1 día | VO-9 | [A5 detalle](docs/benchmark/mockups/diseno-final/admin-pedido-detalle.html) | ✅ [3e2440] persistencia real (28/12, `926d3bf`): mutaciones en `db/pedidos.ts` (editar/estado/cancelar/eliminar) + 4 Server Actions con `auth` + guardas puras (puedeEditar/puedeTransicionar/puedeCancelar/esEstadoFinal); round-trip Neon-dev. UI por [5b6865] · [feat](docs/features/012-pedidos-estado-edicion/00-plan.md) |
+| **VO-11** | Tickets: armado de las 2 copias (comanda + comprobante) + impresión desde el dashboard. **Incluye resolver el *cómo* técnico** (riesgo N1). | 1-2 días | VO-8 | — (salida impresa, sin pantalla) | ✅ [8d8703] slice de contenido pusheado (28/12, `2d6fdf8`): módulo puro `ticket.ts` (comanda + comprobante, 40 col) + botón Imprimir + vista previa en el detalle del pedido. *Cómo* técnico resuelto (spike): Chrome `--kiosk-printing` + fallback QZ Tray · [doc](docs/tecnico/impresion-termica.md). **Transporte/hardware real → VO-19** (con Gabi e impresora real). |
 | **VO-12** | Reportes: listado por rango de fechas + total vendido (zona Córdoba). | 0.5-1 día | VO-9 | [A10 reporte](docs/benchmark/mockups/diseno-final/admin-reporte.html) | 🟡 [8d8703] UI+build ✓; datos reales pend. VO-1/VO-9 · [feat](docs/features/007-reportes/00-encuadre.md) |
 | **VO-13** | Usuarios: ABM del staff (rol `admin`/`operador`). *(Puede ir más tarde; el seed cubre el arranque.)* | ~0.5 día | VO-4 | [A11 lista](docs/benchmark/mockups/diseno-final/admin-usuarios.html) · [A12 form](docs/benchmark/mockups/diseno-final/admin-usuario-form.html) | ✅ [ce3654] Persistencia real + **verificada en Chrome** (28/12); `db/usuarios.ts`, bcrypt, rol admin, email único, guardas (no borrarse / último admin) · [feat](docs/features/006-usuarios-admin/00-plan.md) |
 
@@ -205,9 +213,9 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-21** | Rubros como entidad (ordenables, `activo`) + orden del menú (`posicion` en productos); migrar `categoria`→`rubro_id`. **Va antes de VO-6.** | ~1 día | VO-5 | — (diseñar con `/feature`) | 🟡 [a18b1f] entidad+ABM+dominio+build ✓ (0/0, 138 tests), verificado en Chrome; migración 0005/0006 borrador; persistir pend. VO-1 · [feat](docs/features/020-rubros-entidad/00-encuadre.md) |
 | **VO-22** | Configuración del local: fila única (nombre, **nº de WhatsApp destino**, dirección, **mínimo de pedido** global solo-envío, toggle **"cerrado hoy"**) + pantalla admin. | 2-3 h | VO-4 | — (diseñado sin mockup) | 🟡 [8d8703] UI+build ✓ (0/0), 73 tests; stub pend. VO-1; link del rail ✓ [5b6865] · [feat](docs/features/010-configuracion-local/00-encuadre.md) |
 | **VO-23** | Horarios de atención + aviso "cerrado" en la cara pública (**avisa, no bloquea**). | 3-4 h | VO-22, VO-14 | — (diseñado sin mockup) | ✅ [3e2440] dominio+banner+**editor admin de los 7 días** en `/admin/configuracion`, pusheado (28/12, `500f576`): tsc/lint ✓, 163 tests, build ✓, **verificado en Chrome**; persiste con VO-1 · [feat](docs/features/011-horarios-cerrado/00-encuadre.md) |
-| **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 21 tests), verificado en Chrome; migración borrador; persistir+imprimir pend. VO-1/VO-11 · [feat](docs/features/013-pedido-pago/00-encuadre.md) |
-| **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | 🟡 [5b6865] dominio+UI+build ✓ (0/0, 98 tests), verificado en Chrome; migración borrador; persistir pend. VO-1 · [feat](docs/features/014-pedido-en-camino/00-encuadre.md) |
-| **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 111 tests), verificado en Chrome; libreta derivada (sin schema); datos reales pend. VO-1 · [feat](docs/features/018-libreta-clientes/00-encuadre.md) |
+| **VO-24** | Pedido — forma de pago (`efectivo`/`transferencia`/`tarjeta`) + vuelto (efectivo); descuentos/recargos manuales. | 3-4 h | VO-8 | — (ajusta A3/A5) | ✅ [3e2440] ya persistía vía VO-8/10 (los 4 campos de pago caen de `camposPedido`; `leerPago` fuerza descuento/recargo a 0 para no-admin), verificado end-to-end contra Neon-dev (28/12), **sin cambios de código**. UI+dominio por [5b6865] (Gate 1 22/12) · [feat](docs/features/013-pedido-pago/00-encuadre.md) |
+| **VO-25** | Pedido — `usuario_id` responsable + estado **`en_camino`** (solo envíos) + timestamps por transición. | 3-4 h | VO-10 | — (ajusta A5) | ✅ [3e2440] persistencia real (28/12, `35fc0b5`): responsable (usuario_id al crear, cancelado_por al cancelar) resuelto por email (`obtenerUsuarioIdPorEmail`); lista/detalle muestran responsable y canceladoPorNombre (join). `en_camino` + timestamps ya venían de VO-10. Round-trip Neon-dev. UI por [5b6865] · [feat](docs/features/014-pedido-en-camino/00-encuadre.md) |
+| **VO-26** | Libreta de clientes: autocaptura por teléfono + autocompletar en el alta (solo para tomar pedidos). | ~0.5-1 día | VO-8 | — (diseñar con `/feature`) | ✅ [3e2440] libreta derivada de pedidos reales: `listarClientesLibreta()` (dominio `armarLibreta`), cableada en nuevo/editar pedido; `_libreta-muestra.ts` borrado. Verificado contra Neon-dev (commit 5a0b4f5) · [feat](docs/features/018-libreta-clientes/00-encuadre.md) |
 | **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] **admin** hecho: dominio + ABM `/adicionales` + schema/migración 0003 + UI cableada (tomar/editar/detalle, selector por línea) ✓ (111 tests), persistir pend. VO-1. **Menú público DIFERIDO a VO-14** (decisión Erik 28/12): se arma fiel y una sola vez cuando el menú lea datos reales; sumarlo ahora obliga a reescribir `carrito.ts`+tests sobre datos de muestra. |
 | **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 106 tests), verificado en Chrome; sin migración; export pend. VO-1 · [feat](docs/features/016-reportes-ampliados/00-encuadre.md) |
 | **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | 🟡 [a18b1f] toggle + bip Web Audio (persistido por POS) en el header de la cola + dominio `hayPedidoNuevo`, build ✓ (0/0, 155 tests), **verificado en Chrome**; disparo real pend. VO-1 · [feat](docs/features/023-aviso-sonoro/00-encuadre.md) |
@@ -220,9 +228,9 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 
 | Ticket | Qué | Esf. | Dep. | Prototipo | Estado |
 |---|---|---|---|---|---|
-| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | 🟡 [ce3654] entidad+ABM `/admin/empleados`+migración 0004+validación, build ✓ (0/0, 117 tests); persistir+bcrypt pend. VO-1; link del rail ✓ [a18b1f] · [feat](docs/features/019-empleados-abm/00-encuadre.md) |
-| **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | 🟡 [ce3654] kiosco `/fichaje` (fuera de `/admin`, PIN) + dominio `derivarJornadas` + tabla `fichajes`/migración 0007, build ✓ (0/0, 10 tests); verificar PIN+persistir+rate-limit pend. VO-1 · [feat](docs/features/021-fichaje-pos/00-encuadre.md) |
-| **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | 🟡 [ce3654] `/admin/horas` (navegador de mes, total+detalle por día) + dominio `reporteDeHoras`, build ✓ (0/0, 149 tests); export `.xlsx` en stub, datos reales pend. VO-1 · [feat](docs/features/022-reporte-horas/00-encuadre.md) |
+| **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | ✅ [eefc99] persistencia real + **verificada en Chrome** (28/12): capa `db/empleados.ts` (nunca expone `pinHash`, join a usuarios), Server Actions con `auth()` + rol admin, **PIN hasheado con bcrypt** (opcional en edición), baja bloqueada si tiene fichajes. Entidad+ABM+migración 0004 por [ce3654]. **Patrón VO-13.** · [feat](docs/features/019-empleados-abm/00-encuadre.md) |
+| **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ✅ [eefc99] persiste + **verificado en Chrome** (28/12): capa `db/fichajes.ts` (última marca por `DISTINCT ON`), **PIN verificado con `bcrypt.compare`**, el **servidor decide entrada/salida** por la última marca (no confía en el cliente), **rate-limit** en memoria (5 fallos/empleado → bloqueo 1 min), error genérico sin filtrar. Kiosco `/fichaje` (fuera de `/admin`) + dominio `derivarJornadas` por [ce3654] · [feat](docs/features/021-fichaje-pos/00-encuadre.md) |
+| **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ✅ [eefc99] reporte conectado a datos reales + **export `.xlsx` real** (exceljs), verificado en Chrome (28/12): `marcasDelMes()` + `reporteDeHoras`, **navegación de mes por URL**; export vía **route handler `/admin/horas/export`** (con `auth()`+rol admin, hojas Resumen+Detalle). Dominio `reporteDeHoras` por [ce3654] · [feat](docs/features/022-reporte-horas/00-encuadre.md) |
 
 ## Fase 2 — Cara pública (el diferencial)
 
@@ -334,3 +342,86 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
 - **2026-12-28** — **CI de GitHub Actions** [ce3654]: se agrega `.github/workflows/ci.yml` que corre
   `tsc` + `lint` + `test` + `build` en los push a `development` y en los PR a `production`/`development`.
   Cubre el hueco: Railway solo type-chequea y buildea en el deploy, no corre los tests ni el lint.
+  **Fix (`9416bfb`):** el `tsc` rompía en CI (`Cannot find name 'LayoutProps'`) porque los tipos de
+  rutas que genera Next (`.next/types`) no existen en un checkout limpio; se agrega `npx next typegen`
+  antes del type check.
+- **2026-12-28** — **VO-11 ✅ (slice de contenido)** [8d8703], `2d6fdf8`: módulo puro `ticket.ts`
+  (comanda + comprobante, 40 col) + botón Imprimir + vista previa en el detalle del pedido. El
+  transporte/hardware real de impresión queda en **VO-19** (con Gabi e impresora real). Sale de "en curso".
+- **2026-12-28** — **VO-8 + VO-9 ✅** [3e2440], `545158e`: persistencia real de pedidos (patrón VO-5).
+  `db/pedidos.ts` (`crearPedido` transaccional con envío + total calculado en el servidor;
+  `listarPedidos`/`obtenerPedido` relacionales) + `db/adicionales.ts` (lectura); pages de tomar/lista/
+  detalle/editar con `connection()`+`Suspense`. Verificado round-trip contra Neon-dev y en Chrome.
+  **VO-10 sigue 🟡 [3e2440]** (estado/editar/cancelar). **Dato de dev:** la tabla `zonas_envio` está
+  **vacía** en la base Neon de dev (el seed no siembra zonas), así que el camino de **envío** necesita
+  cargar zonas por el ABM (VO-7) antes de probarse; el round-trip de VO-8 se verificó con **retira**.
+- **2026-12-28** — **VO-10 ✅** [3e2440], `926d3bf`: cierra el ciclo de pedidos persistido
+  (tomar → listar → ver → imprimir → editar → avanzar estado con timestamps → cancelar → eliminar).
+  Mutaciones en `db/pedidos.ts` + 4 Server Actions con `auth`, re-lectura del estado real de la base y
+  guardas puras. `usuario_id`/`cancelado_por` quedan null (pend. VO-25). **VO-6 (aumento por rubro)
+  tomado por [eefc99]** para conectar su persistencia con el patrón VO-5.
+- **2026-12-28** — **VO-6 ✅** [eefc99]: persistencia del aumento de precio por rubro (patrón VO-5).
+  `aumentarPreciosDeRubro` en `db/productos.ts` reusa el dominio puro `aplicarAumento` (con test) para
+  que el precio guardado sea idéntico al de la vista previa, y actualiza en transacción (suben todos o
+  ninguno). La Server Action `aplicarAumentoARubro` dejó de ser stub: `auth()` adentro, arma el `Aumento`,
+  persiste, revalida `/admin/productos` + `/menu` y vuelve con el resumen (no redirige). El estado
+  `pendiente` del resultado pasó a `aplicado`; la pantalla limpia el valor tras aplicar (patrón "ajustar
+  en render", sin setState en useEffect). La página de aumento lee datos reales con `connection()`+
+  `Suspense`. Verificado en Chrome: +10% a Lomos subió los 6 productos y se confirmó en la lista, contra
+  la base Neon de dev. `tsc`/`lint`/`build` ✓ (0/0), 175 tests.
+- **2026-12-28** — **VO-25 ✅** [3e2440], `35fc0b5`: responsable del pedido persistido (usuario_id al
+  crear, cancelado_por al cancelar), resuelto por email de la sesión (`obtenerUsuarioIdPorEmail`, mismo
+  criterio que VO-13 porque `session.user.id` no está poblado); lista y detalle muestran responsable y
+  `canceladoPorNombre` con join a usuarios. `en_camino` + timestamps ya habían quedado en VO-10. **VO-29
+  (empleados) tomado por [eefc99]** para conectar su persistencia con el patrón VO-13.
+- **2026-12-28** — **VO-24 ✅ (sin código)** [3e2440]: la persistencia de la forma de pago ya caía de
+  VO-8/10 (los 4 campos `formaPago`/`pagaConCentavos`/`descuentoCentavos`/`recargoCentavos` + total con
+  ajuste salen de `camposPedido`; `leerPago` fuerza descuento/recargo a 0 para no-admin). Verificado
+  end-to-end contra Neon-dev. UI+dominio por [5b6865] (Gate 1 22/12). **VO-26 (libreta) tomado por [3e2440].**
+- **2026-12-28** — **VO-29 ✅** [eefc99]: persistencia del ABM de empleados (patrón VO-13). Capa nueva
+  `src/lib/db/empleados.ts` (**nunca expone `pinHash`**; `listarEmpleados`/`obtenerEmpleado` con left join
+  a usuarios para el nombre vinculado), Server Actions con `auth()` + **rol admin** adentro, **PIN de 4
+  dígitos hasheado con bcrypt** (opcional en edición: en blanco no lo cambia), baja **bloqueada si el
+  empleado tiene fichajes** (preserva el historial de liquidación; se desactiva en vez de borrar). Páginas
+  con `connection()`+`Suspense`, leyendo usuarios reales con `listarUsuarios()`. Se eliminó `USUARIOS_MUESTRA`
+  (ya sin importadores). Verificado end-to-end en Chrome contra Neon-dev (alta con PIN + link a usuario,
+  lista con join, edición sin tocar el PIN, baja). `tsc`/`lint`/`build` ✓ (0/0), 175 tests.
+- **2026-12-28** — **Hallazgo (pre-existente, patrón de forms admin):** al editar un registro, volver a la
+  lista y **reabrir el mismo form de edición**, el input muestra el valor **viejo** (el header del server sí
+  sale fresco). Es el Router Cache del cliente + `defaultValue` de inputs no-controlados que React no resetea
+  al reusar el componente. **Afecta a todos los ABM del admin** (productos, usuarios, zonas, empleados), no
+  es de VO-29. Riesgo: guardar sobre el form viejo revertiría. La base siempre queda bien (se confirma con
+  F5). **Pend.: fix uniforme** (keyear el form para forzar remount, o ajustar el caché) — ver con Erik.
+  **28/12: Erik eligió seguir con RRHH (VO-30/31) y dejar este fix para después.**
+- **2026-12-28** — **VO-26 ✅** [3e2440]: libreta de clientes derivada de pedidos reales
+  (`listarClientesLibreta()` + dominio `armarLibreta`), cableada en tomar/editar pedido; se borró
+  `_libreta-muestra.ts`. Con esto el peer cierra su lane de pedidos (VO-8/9/10/11/24/25/26, todos
+  persistidos y verificados). Commit 5a0b4f5.
+- **2026-12-28** — **VO-30 ✅** [eefc99]: persistencia del fichaje (kiosco público `/fichaje`, sin
+  login). Capa nueva `src/lib/db/fichajes.ts`: estado del kiosco = empleados activos + su última marca
+  vía `DISTINCT ON` (no trae el histórico), lectura del `pinHash` **solo** para verificar (nunca sale
+  del server), e inserción de la marca. Server Action con tres defensas, porque el kiosco no tiene
+  sesión: (1) **PIN con `bcrypt.compare`**; (2) el **tipo lo decide el servidor** por la última marca
+  real, no el cliente (se sacó el input oculto `tipo`); (3) **rate-limit** en memoria por empleado (5
+  fallos → bloqueo 1 min) y **un solo mensaje de error** para no filtrar qué falló. `page.tsx` con
+  `connection()`+`Suspense` leyendo datos reales; se borró `fichaje/_datos-muestra.ts` (muerto).
+  Verificado end-to-end en Chrome contra Neon-dev: alta de "Gabi", entrada → relee "Marcar salida" →
+  salida, PIN incorrecto → error genérico, 5 fallos → bloqueo. `tsc`/`lint`/`build` ✓ (0/0), 175 tests.
+- **2026-12-28** — **VO-31 parte (a) 🟡→✅ (reporte)** [eefc99]: `/admin/horas` dejó los datos de muestra
+  y lee los fichajes reales. `marcasDelMes(anio, mes)` en `db/fichajes.ts` (rango UTC del mes de Córdoba)
+  → `reporteDeHoras` (dominio [ce3654]) calculado **en el servidor**. La navegación de mes pasó de estado
+  de cliente a **URL (`?anio&mes`)**: antes el panel recalculaba sobre un prop de un solo mes, así que con
+  datos reales solo andaba ese mes; ahora cada mes lee sus propias marcas server-side y queda enlazable.
+  Al reporte entran los activos y cualquiera con marcas en el mes (un baja con horas igual se liquida).
+  Se borraron `horas/_datos-muestra.ts` y el array/función muertos de `empleados/_datos-muestra.ts` (queda
+  solo el tipo `EmpleadoMuestra`). Verificado en Chrome (Gabi, 28/12, detalle 18:40–18:41; Nov → vacío).
+  **Falta parte (b): export `.xlsx`** — pendiente la decisión de dependencia (exceljs vs CSV). `tsc`/`lint`/`build` ✓ (0/0), 175 tests.
+- **2026-12-28** — **VO-31 parte (b) ✅ (export `.xlsx`)** [eefc99]: Erik eligió **exceljs** (xlsx real,
+  no CSV). Se agregó la dependencia `exceljs` (corre solo en el servidor, no pesa en la POS). El export
+  es un **route handler** `GET /admin/horas/export?anio&mes` que verifica `auth()`+rol admin adentro
+  (un endpoint de admin sin chequeo es alcanzable directo), arma el reporte y devuelve un `.xlsx` con dos
+  hojas (Resumen por empleado + Detalle por jornada) y `Content-Disposition: attachment`. En el panel el
+  botón pasó a ser un `<a download>` directo (se sacó la Server Action stub `horas/acciones.ts` y su
+  bloque de estado). Verificado en Chrome: la descarga da 200, mime `spreadsheetml`, firma ZIP `PK`.
+  **Con VO-31 cierra la Fase 1.c (RRHH): VO-29/30/31 persistidos y verificados.** `tsc`/`lint`/`build` ✓
+  (0/0), 175 tests.

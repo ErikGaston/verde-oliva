@@ -1,14 +1,16 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { listarPedidos } from '@/lib/db/pedidos';
 import { ZONA_LOCAL } from '@/lib/fechas';
-import { PEDIDOS_MUESTRA } from './_datos-muestra';
 import { ListaPedidos } from './_components/lista-pedidos';
 
 export const metadata: Metadata = {
   title: 'Pedidos · Verde Oliva',
 };
 
-// Fecha del día de los pedidos de muestra (fija, no `new Date`): con la base real
-// (VO-1) pasará a ser el día consultado. "Jueves 22 de diciembre".
+// Día del pedido más reciente, para el encabezado de la cola ("Jueves 22 de
+// diciembre"). Con la base real es el día del último pedido cargado.
 function fechaLarga(d: Date): string {
   const texto = new Intl.DateTimeFormat('es-AR', {
     weekday: 'long',
@@ -20,6 +22,24 @@ function fechaLarga(d: Date): string {
 }
 
 export default function PedidosPage() {
-  const fecha = PEDIDOS_MUESTRA.length > 0 ? fechaLarga(PEDIDOS_MUESTRA[0].creadoEn) : '';
-  return <ListaPedidos pedidos={PEDIDOS_MUESTRA} fecha={fecha} />;
+  // La cola se arma con los pedidos reales de la base en cada request. Bajo
+  // cacheComponents la lectura dinámica va dentro de un límite de Suspense.
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando pedidos…
+        </div>
+      }
+    >
+      <ContenidoPedidos />
+    </Suspense>
+  );
+}
+
+async function ContenidoPedidos() {
+  await connection();
+  const pedidos = await listarPedidos();
+  const fecha = pedidos.length > 0 ? fechaLarga(pedidos[0].creadoEn) : '';
+  return <ListaPedidos pedidos={pedidos} fecha={fecha} />;
 }

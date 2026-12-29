@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 import { auth } from '@/auth';
-import { pedidoMuestraPorId } from '../_datos-muestra';
+import { obtenerPedido } from '@/lib/db/pedidos';
 import { DetallePedido } from '../_components/detalle-pedido';
 
 export const metadata: Metadata = {
@@ -17,7 +19,27 @@ export default async function DetallePedidoPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const pedido = pedidoMuestraPorId(Number(id));
+  const idNum = Number(id);
+  if (!Number.isInteger(idNum) || idNum <= 0) notFound();
+
+  // La lectura del pedido (dinámica) va dentro de un límite de Suspense para no
+  // bloquear el prerender bajo cacheComponents (patrón de productos).
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando pedido…
+        </div>
+      }
+    >
+      <ContenidoDetalle idNum={idNum} />
+    </Suspense>
+  );
+}
+
+async function ContenidoDetalle({ idNum }: { idNum: number }) {
+  await connection();
+  const pedido = await obtenerPedido(idNum);
   if (!pedido) notFound();
 
   const session = await auth();

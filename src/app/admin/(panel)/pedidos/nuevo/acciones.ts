@@ -1,12 +1,20 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { auth } from '@/auth';
-import { precioCorto } from '@/lib/dinero';
-import { armarPedido } from '@/lib/pedidos/armado';
+import {
+  actualizarPedido,
+  crearPedido,
+  obtenerEstadoPedido,
+  obtenerUsuarioIdPorEmail,
+} from '@/lib/db/pedidos';
+import { puedeEditar } from '@/lib/pedidos/estado';
 import { pedidoInputSchema } from '@/lib/validaciones/pedido';
 
-// Sin DB todavía (VO-1): valida el pedido y calcula el total EN EL SERVIDOR
-// (nunca se confía en el total del cliente), pero no persiste ni imprime.
+// El alta (`cerrarPedido`) persiste el pedido (VO-8). La edición (`editarPedido`)
+// sigue en stub hasta VO-10. En ambos el total se calcula EN EL SERVIDOR (nunca se
+// confía en el total ni en el costo de envío que manda el cliente).
 export type ResultadoPedido =
   | { estado: 'inicial' }
   | { estado: 'pendiente'; mensaje: string }
@@ -43,9 +51,10 @@ function leerPago(formData: FormData, esAdmin: boolean) {
 }
 
 /**
- * Cierra el pedido tomado en el admin. TODO (VO-1): `auth()`, buscar el costo de
- * envío real por `zonaEnvioId` (no confiar en el cliente), persistir pedido +
- * detalles e imprimir los tickets (VO-11).
+ * Cierra el pedido tomado en el admin (VO-8): valida, persiste pedido + detalles +
+ * adicionales (el costo de envío y el total se calculan en el servidor) y redirige
+ * al detalle, desde donde se imprime (VO-11). El responsable (`usuario_id`) lo
+ * persiste VO-25.
  */
 export async function cerrarPedido(
   _prev: ResultadoPedido,
@@ -83,27 +92,33 @@ export async function cerrarPedido(
     };
   }
 
-  // Stub: el costo de envío real lo resolverá el servidor por zona en VO-1. Por
-  // ahora se toma el que calculó la UI (solo para mostrar el total validado).
-  const costoEnvioCentavos = entregaDomicilio ? Number(formData.get('costoEnvioCentavos') ?? 0) || 0 : 0;
-  const armado = armarPedido(parsed.data.lineas, costoEnvioCentavos, {
-    descuentoCentavos: parsed.data.descuentoCentavos,
-    recargoCentavos: parsed.data.recargoCentavos,
-  });
+  // Responsable del pedido (VO-25): el usuario de la sesión, resuelto por email.
+  const usuarioId = session?.user?.email
+    ? await obtenerUsuarioIdPorEmail(session.user.email)
+    : null;
 
-  return {
-    estado: 'pendiente',
-    mensaje: `Pedido validado: ${parsed.data.lineas.length} ítem(s), total ${precioCorto(
-      armado.totalCentavos,
-    )}. Se guardará e imprimirá cuando se conecte la base (VO-1).`,
-  };
+  let id: number;
+  try {
+    id = await crearPedido(parsed.data, usuarioId);
+  } catch {
+    return {
+      estado: 'error',
+      errores: { form: 'No se pudo guardar el pedido. Revisá la zona de envío e intentá de nuevo.' },
+      mensaje: 'No se pudo guardar el pedido.',
+    };
+  }
+
+  // La cola se revalida para que el pedido nuevo aparezca al volver a la lista.
+  revalidatePath('/admin/pedidos');
+  // Al detalle del pedido guardado, donde se imprimen las dos copias (VO-11).
+  redirect(`/admin/pedidos/${id}`);
 }
 
 /**
- * Guarda los cambios de un pedido existente (VO-10). Misma validación que
- * `cerrarPedido`, con el `pedidoId`. TODO (VO-1): `auth()`, re-leer el pedido de
- * la base y verificar que `puedeEditar(estado)` (no editar uno ya entregado o
- * cancelado), recalcular el envío real por zona y persistir pedido + detalles.
+ * Guarda los cambios de un pedido existente (VO-10): re-lee el estado real de la
+ * base (no edita uno ya entregado/cancelado, ni confía en el estado del cliente),
+ * recalcula el envío y el total en el servidor, reemplaza las líneas y redirige al
+ * detalle.
  */
 export async function editarPedido(
   _prev: ResultadoPedido,
@@ -146,16 +161,31 @@ export async function editarPedido(
     };
   }
 
-  const costoEnvioCentavos = entregaDomicilio ? Number(formData.get('costoEnvioCentavos') ?? 0) || 0 : 0;
-  const armado = armarPedido(parsed.data.lineas, costoEnvioCentavos, {
-    descuentoCentavos: parsed.data.descuentoCentavos,
-    recargoCentavos: parsed.data.recargoCentavos,
-  });
+  // Estado real del pedido: no se edita uno ya entregado o cancelado (regla de
+  // estado.ts), y no se confía en el estado que venga del cliente.
+  const actual = await obtenerEstadoPedido(id);
+  if (!actual) {
+    return { estado: 'error', errores: { form: 'El pedido no existe.' }, mensaje: 'No se encontró el pedido.' };
+  }
+  if (!puedeEditar(actual.estado)) {
+    return {
+      estado: 'error',
+      errores: { form: 'El pedido ya no se puede editar (está entregado o cancelado).' },
+      mensaje: 'El pedido ya no se puede editar.',
+    };
+  }
 
-  return {
-    estado: 'pendiente',
-    mensaje: `Cambios validados para el pedido #${id}: ${parsed.data.lineas.length} ítem(s), total ${precioCorto(
-      armado.totalCentavos,
-    )}. Se guardará cuando se conecte la base (VO-1).`,
-  };
+  try {
+    await actualizarPedido(id, parsed.data);
+  } catch {
+    return {
+      estado: 'error',
+      errores: { form: 'No se pudieron guardar los cambios. Revisá la zona de envío e intentá de nuevo.' },
+      mensaje: 'No se pudieron guardar los cambios.',
+    };
+  }
+
+  revalidatePath('/admin/pedidos');
+  revalidatePath(`/admin/pedidos/${id}`);
+  redirect(`/admin/pedidos/${id}`);
 }

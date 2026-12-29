@@ -1,11 +1,30 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { EMPLEADOS_MUESTRA } from './_datos-muestra';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
+import { listarEmpleados } from '@/lib/db/empleados';
 
 export const metadata: Metadata = { title: 'Empleados · Verde Oliva' };
 
 export default function EmpleadosPage() {
-  const empleados = EMPLEADOS_MUESTRA;
+  return (
+    <Suspense
+      fallback={
+        <div className="grid h-full place-items-center text-[14px] text-muted">
+          Cargando empleados…
+        </div>
+      }
+    >
+      <ContenidoEmpleados />
+    </Suspense>
+  );
+}
+
+async function ContenidoEmpleados() {
+  // `connection()` marca la lectura como dependiente del request (reemplaza a
+  // `export const dynamic`, incompatible con cacheComponents).
+  await connection();
+  const empleados = await listarEmpleados();
   const activos = empleados.filter((e) => e.activo).length;
 
   return (
@@ -29,7 +48,6 @@ export default function EmpleadosPage() {
       </header>
 
       <div className="flex flex-1 flex-col px-7 pb-6">
-        {/* ⚠️ Datos de muestra — hasta la capa de datos real (VO-1 + seed). */}
         <div className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-line bg-surface">
           <div className="grid grid-cols-[1fr_1fr_140px_90px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted">
             <span>Nombre</span>
@@ -39,42 +57,48 @@ export default function EmpleadosPage() {
           </div>
 
           <div className="flex-1 overflow-y-auto">
-            {empleados.map((e, i) => (
-              <div
-                key={e.id}
-                className={`grid grid-cols-[1fr_1fr_140px_90px] items-center gap-2 px-5 py-3.5 text-[14px] hover:bg-cream ${
-                  i < empleados.length - 1 ? 'border-b border-line' : ''
-                }`}
-              >
-                <span className="flex items-center gap-3 font-semibold">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-olive-100 font-bold text-olive-700">
-                    {e.nombre.trim().charAt(0).toUpperCase()}
+            {empleados.length === 0 ? (
+              <p className="px-5 py-10 text-center text-[14px] text-muted">
+                Todavía no hay empleados. Sumá al primero con “Nuevo empleado”.
+              </p>
+            ) : (
+              empleados.map((e, i) => (
+                <div
+                  key={e.id}
+                  className={`grid grid-cols-[1fr_1fr_140px_90px] items-center gap-2 px-5 py-3.5 text-[14px] hover:bg-cream ${
+                    i < empleados.length - 1 ? 'border-b border-line' : ''
+                  }`}
+                >
+                  <span className="flex items-center gap-3 font-semibold">
+                    <span className="grid h-9 w-9 place-items-center rounded-full bg-olive-100 font-bold text-olive-700">
+                      {e.nombre.trim().charAt(0).toUpperCase()}
+                    </span>
+                    {e.nombre}
                   </span>
-                  {e.nombre}
-                </span>
-                <span className="text-muted">{e.usuarioNombre ?? '—'}</span>
-                <span>
-                  <span
-                    className={`inline-flex items-center rounded-full px-3 py-1 text-[12.5px] font-semibold ${
-                      e.activo ? 'bg-olive-600 text-cream' : 'bg-olive-100 text-muted'
-                    }`}
-                  >
-                    {e.activo ? 'Activo' : 'Inactivo'}
+                  <span className="text-muted">{e.usuarioNombre ?? '—'}</span>
+                  <span>
+                    <span
+                      className={`inline-flex items-center rounded-full px-3 py-1 text-[12.5px] font-semibold ${
+                        e.activo ? 'bg-olive-600 text-cream' : 'bg-olive-100 text-muted'
+                      }`}
+                    >
+                      {e.activo ? 'Activo' : 'Inactivo'}
+                    </span>
                   </span>
-                </span>
-                <span className="text-right">
-                  <Link
-                    href={`/admin/empleados/${e.id}`}
-                    aria-label={`Editar ${e.nombre}`}
-                    className="inline-grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream"
-                  >
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                      <path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z" />
-                    </svg>
-                  </Link>
-                </span>
-              </div>
-            ))}
+                  <span className="text-right">
+                    <Link
+                      href={`/admin/empleados/${e.id}`}
+                      aria-label={`Editar ${e.nombre}`}
+                      className="inline-grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream"
+                    >
+                      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                        <path d="M12 20h9M16 4l4 4L8 20H4v-4L16 4Z" />
+                      </svg>
+                    </Link>
+                  </span>
+                </div>
+              ))
+            )}
           </div>
 
           <p className="border-t border-line px-5 py-3 text-[12.5px] text-muted">

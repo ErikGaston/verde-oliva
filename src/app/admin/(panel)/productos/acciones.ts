@@ -6,18 +6,21 @@ import { auth } from '@/auth';
 import { pesosACentavos } from '@/lib/dinero';
 import {
   actualizarProducto,
+  aumentarPreciosDeRubro,
   borrarProducto,
   crearProducto,
 } from '@/lib/db/productos';
+import type { Aumento } from '@/lib/precios/aumento';
 import { productoInputSchema } from '@/lib/validaciones/producto';
 
-// Resultado de las acciones de producto. En éxito la acción redirige al listado
-// (no hay estado de éxito que mostrar); solo vuelve con `error` para pintar los
-// mensajes por campo. `pendiente` lo usa todavía el aumento por rubro (VO-6),
-// que no persiste hasta que se conecte su propia lógica.
+// Resultado de las acciones de producto. En el alta/baja/edición la acción
+// redirige al listado en éxito (no hay estado que mostrar) y solo vuelve con
+// `error` para pintar los mensajes por campo. `aplicado` lo usa el aumento por
+// rubro (VO-6), que no redirige: se queda en la pantalla mostrando cuántos
+// productos subieron.
 export type ResultadoProducto =
   | { estado: 'inicial' }
-  | { estado: 'pendiente'; mensaje: string }
+  | { estado: 'aplicado'; mensaje: string }
   | { estado: 'error'; errores: Record<string, string> };
 
 function erroresPorCampo(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
@@ -115,25 +118,30 @@ export async function eliminarProducto(
 }
 
 /**
- * Aumento de precio a todos los productos de un rubro (VO-6). Valida el input;
- * el cálculo por producto es `aplicarAumento` (src/lib/precios). Stub hasta VO-1:
- * no persiste. TODO (VO-1): `auth()` + update masivo del rubro.
+ * Aumento de precio a todos los productos de un rubro (VO-6). `auth()` dentro de
+ * la acción (compila a un endpoint POST sin la sesión de la página). Valida el
+ * input, arma el `Aumento` y persiste el update masivo; el cálculo por producto
+ * lo hace el dominio puro `aplicarAumento`. No redirige: vuelve con el resumen.
  */
 export async function aplicarAumentoARubro(
   _prev: ResultadoProducto,
   formData: FormData,
 ): Promise<ResultadoProducto> {
-  const rubro = String(formData.get('rubro') ?? '').trim();
-  const tipo = String(formData.get('tipo') ?? '');
-  const valorRaw = String(formData.get('valor') ?? '').trim();
+  const session = await auth();
+  if (!session?.user) return SIN_SESION;
 
-  if (!rubro) {
+  const rubroIdRaw = String(formData.get('rubroId') ?? '').trim();
+  const rubroId = rubroIdRaw ? Number(rubroIdRaw) : NaN;
+  if (!Number.isInteger(rubroId) || rubroId <= 0) {
     return { estado: 'error', errores: { rubro: 'Elegí un rubro.' } };
   }
+
+  const tipo = String(formData.get('tipo') ?? '');
   if (tipo !== 'porcentaje' && tipo !== 'monto') {
     return { estado: 'error', errores: { tipo: 'Tipo de aumento inválido.' } };
   }
 
+  const valorRaw = String(formData.get('valor') ?? '').trim();
   let valorNumero: number;
   try {
     valorNumero = tipo === 'monto' ? pesosACentavos(valorRaw) : Number(valorRaw.replace(',', '.'));
@@ -144,9 +152,22 @@ export async function aplicarAumentoARubro(
     return { estado: 'error', errores: { valor: 'El valor debe ser mayor a cero.' } };
   }
 
+  const aumento: Aumento =
+    tipo === 'monto'
+      ? { tipo: 'monto', montoCentavos: valorNumero }
+      : { tipo: 'porcentaje', porcentaje: valorNumero };
+
+  const cantidad = await aumentarPreciosDeRubro(rubroId, aumento);
+
+  revalidarProductos();
+  revalidatePath('/admin/productos/aumento');
+
   const detalle = tipo === 'porcentaje' ? `+${valorRaw}%` : `+$${valorRaw}`;
   return {
-    estado: 'pendiente',
-    mensaje: `Se aplicaría ${detalle} a los productos de ${rubro}. Se guardará cuando se conecte la base (VO-1).`,
+    estado: 'aplicado',
+    mensaje:
+      cantidad === 0
+        ? 'Ese rubro no tiene productos para actualizar.'
+        : `Listo: ${detalle} aplicado a ${cantidad} ${cantidad === 1 ? 'producto' : 'productos'}. Los precios ya quedaron actualizados.`,
   };
 }
