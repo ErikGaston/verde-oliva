@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
+import { auth } from '@/auth';
 import { listarProductos } from '@/lib/db/productos';
 import { listarRubros } from '@/lib/db/rubros';
 import { DatoEnLinea, EsqueletoProductos } from '../_components/esqueletos';
@@ -14,6 +16,9 @@ export const metadata: Metadata = { title: 'Productos · Verde Oliva' };
 // cacheComponents).
 async function cargar() {
   await connection();
+  // El catálogo es solo del administrador (decisión D2).
+  const session = await auth();
+  if (session?.user?.rol !== 'admin') redirect('/admin');
   const [productos, rubros] = await Promise.all([listarProductos(), listarRubros()]);
   return { productos, rubros };
 }

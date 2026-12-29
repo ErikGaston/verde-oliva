@@ -45,6 +45,13 @@ const SIN_SESION: ResultadoProducto = {
   errores: { form: 'Se cerró la sesión. Iniciá sesión de nuevo.' },
 };
 
+// El catálogo (productos, precios, aumentos por rubro) es SOLO del administrador
+// (decisión D2): un operador no da de alta/baja ni cambia precios.
+const NO_ADMIN: ResultadoProducto = {
+  estado: 'error',
+  errores: { form: 'Solo un administrador puede gestionar productos.' },
+};
+
 /**
  * Alta (sin `id`) o edición (con `id`) de producto. `auth()` va DENTRO de la
  * acción: una Server Action compila a un endpoint POST sin la sesión de la
@@ -57,6 +64,7 @@ export async function guardarProducto(
 ): Promise<ResultadoProducto> {
   const session = await auth();
   if (!session?.user) return SIN_SESION;
+  if (session.user.rol !== 'admin') return NO_ADMIN;
 
   const idRaw = String(formData.get('id') ?? '').trim();
   const id = idRaw ? Number(idRaw) : null;
@@ -107,6 +115,7 @@ export async function eliminarProducto(
 ): Promise<ResultadoProducto> {
   const session = await auth();
   if (!session?.user) return SIN_SESION;
+  if (session.user.rol !== 'admin') return NO_ADMIN;
 
   const id = Number(formData.get('id'));
   if (!Number.isInteger(id) || id <= 0) {
@@ -128,6 +137,7 @@ export async function ordenarProducto(
 ): Promise<string | null> {
   const session = await auth();
   if (!session?.user) return 'Se cerró la sesión. Iniciá sesión de nuevo.';
+  if (session.user.rol !== 'admin') return 'Solo un administrador puede gestionar productos.';
 
   // Los argumentos de una Server Action los puede mandar cualquiera: se validan.
   if (!Number.isInteger(id) || id <= 0 || (direccion !== 'subir' && direccion !== 'bajar')) {
@@ -150,6 +160,7 @@ export async function aplicarAumentoARubro(
 ): Promise<ResultadoProducto> {
   const session = await auth();
   if (!session?.user) return SIN_SESION;
+  if (session.user.rol !== 'admin') return NO_ADMIN;
 
   const rubroIdRaw = String(formData.get('rubroId') ?? '').trim();
   const rubroId = rubroIdRaw ? Number(rubroIdRaw) : NaN;

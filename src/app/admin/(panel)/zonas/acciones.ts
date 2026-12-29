@@ -38,6 +38,10 @@ export async function guardarZona(
   if (!session) {
     return { estado: 'error', errores: { form: 'Tenés que iniciar sesión.' } };
   }
+  // Las zonas de envío (y su costo) son solo del administrador (decisión D2).
+  if (session.user?.rol !== 'admin') {
+    return { estado: 'error', errores: { form: 'Solo un administrador puede gestionar zonas.' } };
+  }
 
   const idRaw = String(formData.get('id') ?? '').trim();
   const id = idRaw === '' ? null : Number(idRaw);
@@ -90,6 +94,10 @@ export async function cambiarActivaZona(
   if (!session) {
     return { estado: 'error', errores: { form: 'Tenés que iniciar sesión.' } };
   }
+  // Las zonas de envío (y su costo) son solo del administrador (decisión D2).
+  if (session.user?.rol !== 'admin') {
+    return { estado: 'error', errores: { form: 'Solo un administrador puede gestionar zonas.' } };
+  }
 
   const id = Number(formData.get('id'));
   if (!Number.isInteger(id)) {
@@ -115,6 +123,10 @@ export async function eliminarZona(
   const session = await auth();
   if (!session) {
     return { estado: 'error', errores: { form: 'Tenés que iniciar sesión.' } };
+  }
+  // Las zonas de envío (y su costo) son solo del administrador (decisión D2).
+  if (session.user?.rol !== 'admin') {
+    return { estado: 'error', errores: { form: 'Solo un administrador puede gestionar zonas.' } };
   }
 
   const id = Number(formData.get('id'));
