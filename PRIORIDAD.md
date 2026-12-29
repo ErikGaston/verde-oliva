@@ -37,10 +37,10 @@ avisá y corregilo, no improvises.
   1. **Ver el admin y el menú en un celular y en la POS reales** (VO-33 y lo del 29/12): se probó la lógica
      de cada pantalla, no cómo se ve ni el sonido en un equipo real.
   2. **VO-18:** fijar el tope de gasto de Railway (~USD 15-20). *(Erik — sin tarjeta cargada no hay riesgo de factura; el trial pausa la web, no cobra.)*
-  3. **DNSSEC:** cargar el registro DS en nic.ar (ya habilitado en Cloudflare). *(Erik — ver [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md))*
-  4. **VO-19:** instalar la tickeadora y probar la impresión real. *(con Gabi)*
-  5. **VO-20:** cortar el sistema viejo. *(con Gabi)*
+  3. **VO-19:** instalar la tickeadora y probar la impresión real. *(con Gabi)*
+  4. **VO-20:** cortar el sistema viejo. *(con Gabi)*
   - ✅ Publicar los fixes de seguridad en `production` — hecho (29/12, PR #30, deploy ACTIVE, smoke test OK).
+  - ✅ DNSSEC — descartado (29/12): nic.ar no permite cargar DS para `.com.ar`; se apagó en Cloudflare.
 - **Datos reales que faltan (los cargan Erik/Gabi desde el admin; no se inventan):**
   - **Zonas de envío con su costo** (`/admin/zonas`). Sin zonas, el menú público toma el envío "a confirmar".
   - **Monto mínimo de pedido** (`/admin/configuracion`). En 0 = sin mínimo.
@@ -52,7 +52,7 @@ avisá y corregilo, no improvises.
   - **ALTO** (`2827112`): `cerrarPedido`/`editarPedido` no exigían sesión → sin login se podían crear/editar pedidos. Corregido.
   - **MEDIO / D2** (`96e8751`): Productos (y aumento por rubro) y Zonas ahora exigen rol `admin` en server, como el resto del admin.
   - Detalle y el BAJO aceptado (rate-limit del fichaje) en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md).
-- **Dominio (29/12):** `www.somosverdeoliva.com.ar` ahora redirige al dominio pelado (regla en Cloudflare); email con SPF+DKIM+DMARC. Falta DNSSEC en nic.ar (ver "Qué sigue").
+- **Dominio (29/12):** `www.somosverdeoliva.com.ar` ahora redirige al dominio pelado (regla en Cloudflare); email con SPF+DKIM+DMARC. DNSSEC se descartó (nic.ar no lo soporta para `.com.ar`) y se apagó en Cloudflare.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). La impresión en el equipo real es VO-19.
 
 ### Reglas para no pisarnos (varias sesiones a la vez)
