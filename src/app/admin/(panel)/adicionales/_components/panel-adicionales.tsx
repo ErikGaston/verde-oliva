@@ -212,7 +212,7 @@ export function PanelAdicionales({ adicionales: guardados }: { adicionales: Adic
               className="mt-1.5 h-[52px] w-full rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
             />
             {errores.nombre && (
-              <p className="mt-1 text-[13px] text-terra">{errores.nombre}</p>
+              <p role="alert" className="mt-1 text-[13px] text-terra">{errores.nombre}</p>
             )}
           </div>
 
@@ -233,7 +233,7 @@ export function PanelAdicionales({ adicionales: guardados }: { adicionales: Adic
               />
             </div>
             {errores.precioCentavos && (
-              <p className="mt-1 text-[13px] text-terra">{errores.precioCentavos}</p>
+              <p role="alert" className="mt-1 text-[13px] text-terra">{errores.precioCentavos}</p>
             )}
           </div>
 
@@ -242,7 +242,9 @@ export function PanelAdicionales({ adicionales: guardados }: { adicionales: Adic
             disabled={pendiente}
             className="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-olive-600 font-display text-[15px] font-bold text-cream disabled:opacity-60"
           >
-            {editando ? (
+            {pendiente ? (
+              'Guardando…'
+            ) : editando ? (
               'Guardar cambios'
             ) : (
               <>

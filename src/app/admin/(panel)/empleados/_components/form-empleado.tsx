@@ -124,7 +124,7 @@ export function FormEmpleado({
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13" />
             </svg>
-            Eliminar empleado
+            {eliminando ? 'Eliminando…' : 'Eliminar empleado'}
           </button>
         ) : (
           <span className="celular:hidden" />

@@ -123,7 +123,7 @@ export function PanelConfiguracion({
                   placeholder="Verde Oliva"
                   className={campo}
                 />
-                {errores.nombre && <p className={errorTxt}>{errores.nombre}</p>}
+                {errores.nombre && <p role="alert" className={errorTxt}>{errores.nombre}</p>}
               </div>
               <div>
                 <label htmlFor="direccion" className={etiqueta}>Dirección</label>
@@ -136,7 +136,7 @@ export function PanelConfiguracion({
                   className={campo}
                 />
                 <p className="mt-1 text-[12.5px] text-muted">Sale en la web y en los tickets. El mapa no cambia.</p>
-                {errores.direccion && <p className={errorTxt}>{errores.direccion}</p>}
+                {errores.direccion && <p role="alert" className={errorTxt}>{errores.direccion}</p>}
               </div>
             </div>
           </section>
@@ -157,7 +157,7 @@ export function PanelConfiguracion({
                   className={campo}
                 />
                 <p className="mt-1 text-[12.5px] text-muted">Formato internacional: 54 9 + área + número.</p>
-                {errores.whatsapp && <p className={errorTxt}>{errores.whatsapp}</p>}
+                {errores.whatsapp && <p role="alert" className={errorTxt}>{errores.whatsapp}</p>}
               </div>
               <div>
                 <label htmlFor="minimo" className={etiqueta}>Mínimo de pedido (envíos)</label>
@@ -174,7 +174,7 @@ export function PanelConfiguracion({
                   />
                 </div>
                 <p className="mt-1 text-[12.5px] text-muted">0 = sin mínimo. Aplica solo a pedidos con envío.</p>
-                {errores.minimoPedidoCentavos && <p className={errorTxt}>{errores.minimoPedidoCentavos}</p>}
+                {errores.minimoPedidoCentavos && <p role="alert" className={errorTxt}>{errores.minimoPedidoCentavos}</p>}
               </div>
             </div>
           </section>
@@ -187,7 +187,7 @@ export function PanelConfiguracion({
             Los tramos en que el local abre, por día. Un día sin tramos = cerrado. Si el cierre es
             menor que la apertura, el tramo cruza la medianoche (ej. 20:00 a 00:30).
           </p>
-          {errores.horarios && <p className={errorTxt}>{errores.horarios}</p>}
+          {errores.horarios && <p role="alert" className={errorTxt}>{errores.horarios}</p>}
 
           <div className="mt-4 space-y-2.5">
             {DIAS_NOMBRE.map((nombre, dia) => (

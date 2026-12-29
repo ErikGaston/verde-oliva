@@ -1,6 +1,7 @@
 'use client';
 
 import { useActionState, useState } from 'react';
+import { Girando } from '@/components/girando';
 import type { TipoMarca } from '@/lib/rrhh/fichaje';
 import { registrarFichaje, type ResultadoFichaje } from '../acciones';
 
@@ -169,12 +170,16 @@ function FichajeEmpleado({
           <button
             type="submit"
             disabled={pin.length !== 4 || enviando}
-            aria-label="Confirmar fichaje"
+            aria-label={enviando ? 'Registrando…' : 'Confirmar fichaje'}
             className="grid h-[72px] w-[72px] place-items-center rounded-2xl bg-olive-600 text-cream active:scale-95 disabled:opacity-40"
           >
-            <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-              <path d="M5 12l4 4L19 7" />
-            </svg>
+            {enviando ? (
+              <Girando className="h-8 w-8" />
+            ) : (
+              <svg className="h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M5 12l4 4L19 7" />
+              </svg>
+            )}
           </button>
         </div>
       </form>

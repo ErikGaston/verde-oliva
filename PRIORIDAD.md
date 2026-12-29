@@ -491,3 +491,6 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
     la flecha avisa que está cargando.
   - **Cara pública y fichaje**: skeleton en el menú y en el kiosco. "Abierto" o "Cerrado" ya viene en la página, en
     vez de aparecer después y correr todo para abajo. El menú hace sus cinco consultas juntas, no de a una.
+  - **Avisos de espera**: guardar una zona o un adicional, eliminar desde un form, salir y confirmar un fichaje
+    dicen que están trabajando. Los errores de Zonas, Adicionales y Configuración se anuncian a los lectores de
+    pantalla, como en los demás forms.
