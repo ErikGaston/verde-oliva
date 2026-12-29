@@ -12,20 +12,20 @@ slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin
 |---|---|---|---|
 | [001](001-login-admin/00-plan.md) | Login del admin | VO-3 | 🚀 publicada (23/12) |
 | [002](002-shell-admin/00-plan.md) | Shell del admin + Inicio | VO-4 | 🧪 terminado con datos reales (29/12), en `development` |
-| [003](003-productos-admin/00-plan.md) | Productos (ABM) del admin | VO-5 | 🧪 terminado con datos reales (28/12), en `development` |
-| [004](004-aumento-rubro/00-plan.md) | Aumento de precio por rubro | VO-6 | 🧪 terminado con datos reales (28/12), en `development` |
-| [005](005-zonas-envio/00-encuadre.md) | Zonas de envío (ABM) | VO-7 | 🧪 terminado con datos reales (28/12), en `development` · activar/desactivar desde la lista (29/12) |
-| [006](006-usuarios-admin/00-plan.md) | Usuarios / staff del admin | VO-13 | 🧪 terminado con datos reales (28/12), en `development` |
+| [003](003-productos-admin/00-plan.md) | Productos (ABM) del admin | VO-5 | 🚀 publicada, con datos reales (28/12) |
+| [004](004-aumento-rubro/00-plan.md) | Aumento de precio por rubro | VO-6 | 🚀 publicada, con datos reales (28/12) |
+| [005](005-zonas-envio/00-encuadre.md) | Zonas de envío (ABM) | VO-7 | 🚀 publicada, con datos reales (28/12) · activar/desactivar desde la lista: 29/12, en `development` |
+| [006](006-usuarios-admin/00-plan.md) | Usuarios / staff del admin | VO-13 | 🚀 publicada, con datos reales (28/12) |
 | [007](007-reportes/00-encuadre.md) | Reportes de ventas | VO-12 | 🧪 terminado con datos reales (29/12), en `development`, con export a Excel |
-| [008](008-tomar-pedido/00-plan.md) | Tomar pedido (admin) | VO-8 | 🧪 terminado con datos reales (28/12), en `development` |
-| [009](009-pedidos-lista/00-plan.md) | Pedidos: lista + detalle | VO-9 | 🧪 terminado con datos reales (28/12), en `development` |
+| [008](008-tomar-pedido/00-plan.md) | Tomar pedido (admin) | VO-8 | 🚀 publicada, con datos reales (28/12) |
+| [009](009-pedidos-lista/00-plan.md) | Pedidos: lista + detalle | VO-9 | 🚀 publicada, con datos reales (28/12) |
 | [010](010-configuracion-local/00-encuadre.md) | Configuración del local | VO-22 | 🧪 terminado con datos reales (29/12), en `development` · migración 0008 |
 | [011](011-horarios-cerrado/00-encuadre.md) | Horarios + aviso "cerrado" público | VO-23 | 🧪 terminado con datos reales (29/12), en `development` |
-| [012](012-pedidos-estado-edicion/00-plan.md) | Pedidos: cambiar estado + editar | VO-10 | 🧪 terminado con datos reales (28/12), en `development` |
-| [013](013-pedido-pago/00-encuadre.md) | Pedido: forma de pago + vuelto + ajuste | VO-24 | 🧪 terminado con datos reales (28/12), en `development` |
-| [014](014-pedido-en-camino/00-encuadre.md) | Pedido: responsable + "en camino" + timestamps | VO-25 | 🧪 terminado con datos reales (28/12), en `development` |
+| [012](012-pedidos-estado-edicion/00-plan.md) | Pedidos: cambiar estado + editar | VO-10 | 🚀 publicada, con datos reales (28/12) |
+| [013](013-pedido-pago/00-encuadre.md) | Pedido: forma de pago + vuelto + ajuste | VO-24 | 🚀 publicada, con datos reales (28/12) |
+| [014](014-pedido-en-camino/00-encuadre.md) | Pedido: responsable + "en camino" + timestamps | VO-25 | 🚀 publicada, con datos reales (28/12) |
 | [016](016-reportes-ampliados/00-encuadre.md) | Reportes ampliados: % cancelados, horas pico, top productos, cortes rubro/origen/zona | VO-28 | 🧪 terminado con datos reales (29/12), en `development` |
-| [018](018-libreta-clientes/00-encuadre.md) | Libreta de clientes: autocompletar nombre/dirección por teléfono al tomar el pedido | VO-26 | 🧪 terminado con datos reales (28/12), en `development` |
+| [018](018-libreta-clientes/00-encuadre.md) | Libreta de clientes: autocompletar nombre/dirección por teléfono al tomar el pedido | VO-26 | 🚀 publicada, con datos reales (28/12) |
 | [020](020-rubros-entidad/00-encuadre.md) | Rubros como entidad: ordenables + activo, ABM, `categoria`→`rubroId`, orden del menú | VO-21 | 🧪 terminado con datos reales (29/12), en `development` |
 | [023](023-aviso-sonoro/00-encuadre.md) | Aviso sonoro de pedidos nuevos: toggle + bip Web Audio, persistido por POS | VO-32 | 🧪 terminado con datos reales (29/12), en `development` · falta oírlo en la POS |
 
