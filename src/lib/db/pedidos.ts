@@ -1,6 +1,14 @@
 import { asc, count, desc, eq, inArray, max } from 'drizzle-orm';
 import { db } from '.';
-import { detalleAdicionales, detallesPedido, pedidos, usuarios, zonasEnvio } from './schema';
+import {
+  adicionales,
+  detalleAdicionales,
+  detallesPedido,
+  pedidos,
+  productos,
+  usuarios,
+  zonasEnvio,
+} from './schema';
 import { armarLibreta, type ClienteLibreta } from '@/lib/clientes/libreta';
 import { armarPedido, type PedidoArmado } from '@/lib/pedidos/armado';
 import type { EstadoPedido } from '@/lib/pedidos/estado';
@@ -239,13 +247,38 @@ async function insertarLineas(
   armado: PedidoArmado,
   input: PedidoInput,
 ): Promise<void> {
+  // Un producto o un adicional se puede haber borrado (o renombrado) mientras se
+  // cargaba o editaba el pedido. La línea guarda nombre y precio, así que vale igual:
+  // solo se descarta el id que ya no existe, en vez de rechazar todo el pedido.
+  const idsProducto = input.lineas.flatMap((l) => l.productoId ?? []);
+  const idsAdicional = armado.detalles.flatMap((d) => d.adicionales.flatMap((a) => a.adicionalId ?? []));
+  const productosQueExisten = new Set(
+    idsProducto.length === 0
+      ? []
+      : (
+          await tx.select({ id: productos.id }).from(productos).where(inArray(productos.id, idsProducto))
+        ).map((p) => p.id),
+  );
+  const adicionalesQueExisten = new Set(
+    idsAdicional.length === 0
+      ? []
+      : (
+          await tx
+            .select({ id: adicionales.id })
+            .from(adicionales)
+            .where(inArray(adicionales.id, idsAdicional))
+        ).map((a) => a.id),
+  );
+  const siExiste = (id: number | undefined, existentes: Set<number>) =>
+    id !== undefined && existentes.has(id) ? id : null;
+
   for (let i = 0; i < armado.detalles.length; i++) {
     const d = armado.detalles[i];
     const [detalle] = await tx
       .insert(detallesPedido)
       .values({
         pedidoId,
-        productoId: input.lineas[i].productoId ?? null,
+        productoId: siExiste(input.lineas[i].productoId, productosQueExisten),
         nombreProducto: d.nombreProducto,
         cantidad: d.cantidad,
         precioUnitarioCentavos: d.precioUnitarioCentavos,
@@ -257,7 +290,7 @@ async function insertarLineas(
       await tx.insert(detalleAdicionales).values(
         d.adicionales.map((a) => ({
           detalleId: detalle.id,
-          adicionalId: a.adicionalId ?? null,
+          adicionalId: siExiste(a.adicionalId, adicionalesQueExisten),
           nombre: a.nombre,
           precioCentavos: a.precioCentavos,
         })),
