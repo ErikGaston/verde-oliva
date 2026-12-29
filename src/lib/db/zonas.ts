@@ -54,19 +54,15 @@ export async function crearZona(data: ZonaInput): Promise<ZonaAdmin> {
   return zona;
 }
 
-// Edición. Devuelve `undefined` si el id no existe (la acción avisa en vez de
-// simular que guardó).
+// Edición: cambia solo los campos que recibe. Devuelve `undefined` si el id no
+// existe (la acción avisa en vez de simular que guardó).
 export async function actualizarZona(
   id: number,
-  data: ZonaInput,
+  cambios: Partial<ZonaInput>,
 ): Promise<ZonaAdmin | undefined> {
   const [zona] = await db
     .update(zonasEnvio)
-    .set({
-      nombre: data.nombre,
-      costoEnvioCentavos: data.costoEnvioCentavos,
-      activa: data.activa,
-    })
+    .set(cambios)
     .where(eq(zonasEnvio.id, id))
     .returning(COLUMNAS);
   return zona;

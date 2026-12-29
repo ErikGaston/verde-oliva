@@ -120,6 +120,8 @@ export function TomarPedido({
   }, [disponibles, rubroActivo, busqueda]);
 
   const zona = zonas.find((z) => z.id === zonaId);
+  // Se ofrecen las zonas activas y, al editar, la que el pedido ya tenía.
+  const zonasOfrecidas = zonas.filter((z) => z.activa || z.id === inicial?.zonaId);
   const costoEnvio = entregaDomicilio && zona ? zona.costoEnvioCentavos : 0;
   const lineasCalc = items.map((i) => ({
     cantidad: i.cantidad,
@@ -455,7 +457,7 @@ export function TomarPedido({
                 className="h-12 w-full appearance-none rounded-xl border border-line bg-surface px-4 text-[14px] outline-none focus:border-olive-400 celular:text-[16px]"
               >
                 <option value="">Elegí la zona de envío…</option>
-                {zonas.map((z) => (
+                {zonasOfrecidas.map((z) => (
                   <option key={z.id} value={z.id}>
                     {z.nombre} · {precioCorto(z.costoEnvioCentavos)}
                   </option>
