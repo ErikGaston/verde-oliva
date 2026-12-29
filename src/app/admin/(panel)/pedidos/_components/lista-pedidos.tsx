@@ -7,6 +7,7 @@ import type { EstadoPedido } from '@/lib/pedidos/estado';
 import type { PedidoConDetalles } from '@/lib/db/pedidos';
 import { ESTADO_BADGE, ESTADO_LABEL, horaCorta, ORIGEN_LABEL, textoEntrega } from '../_presentacion';
 import { AvisoSonoro } from './aviso-sonoro';
+import { useColaAlDia } from './use-cola-al-dia';
 
 type FiltroEstado = 'todos' | EstadoPedido;
 type FiltroEntrega = 'todos' | 'envio' | 'retira';
@@ -34,13 +35,23 @@ function nombreMostrado(p: PedidoConDetalles): string {
   return p.clienteNombre ?? 'Mostrador';
 }
 
-export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoConDetalles[]; fecha: string }) {
+export function ListaPedidos({
+  pedidos,
+  fecha,
+  firma,
+}: {
+  pedidos: PedidoConDetalles[];
+  fecha: string;
+  // Estado de la cola al leerla: con esto se sabe si después cambió algo.
+  firma: string;
+}) {
   const [busqueda, setBusqueda] = useState('');
   const [estado, setEstado] = useState<FiltroEstado>('todos');
   const [entrega, setEntrega] = useState<FiltroEntrega>('todos');
   const [origen, setOrigen] = useState<FiltroOrigen>('todos');
 
   const ids = useMemo(() => pedidos.map((p) => p.id), [pedidos]);
+  const conectado = useColaAlDia(ids, firma);
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase().replace(/^#/, '');
@@ -64,11 +75,17 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoConDetalles[];
         <div>
           <h1 className="font-display text-[26px] font-extrabold tracking-tight">Pedidos</h1>
           <p className="text-[14px] text-muted">
-            {fecha} · {pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'}
+            {fecha ? `${fecha} · ` : ''}
+            {pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'}
           </p>
+          {conectado ? null : (
+            <p role="status" className="text-[13px] font-semibold text-terra">
+              Sin conexión: la lista puede estar desactualizada.
+            </p>
+          )}
         </div>
         <div className="flex items-center gap-2.5 celular:grid celular:grid-cols-2">
-          <AvisoSonoro ids={ids} />
+          <AvisoSonoro />
           <Link
             href="/admin/pedidos/nuevo"
             className="flex h-12 items-center gap-2 rounded-xl bg-olive-600 px-5 font-display text-[15px] font-bold text-cream celular:justify-center celular:px-2 celular:whitespace-nowrap"

@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray } from 'drizzle-orm';
+import { asc, count, desc, eq, inArray, max } from 'drizzle-orm';
 import { db } from '.';
 import { detalleAdicionales, detallesPedido, pedidos, usuarios, zonasEnvio } from './schema';
 import { armarLibreta, type ClienteLibreta } from '@/lib/clientes/libreta';
@@ -152,6 +152,25 @@ export async function obtenerPedido(id: number): Promise<PedidoConDetalles | und
   if (!fila) return undefined;
   const nombrePorId = await nombresDeUsuarios([fila]);
   return aPedidoConDetalles(fila, nombrePorId);
+}
+
+// `firma` cambia si se crea, edita, avanza, cancela o borra cualquier pedido (todas
+// las mutaciones de este archivo sellan `actualizado_en`).
+export type NovedadesPedidos = { firma: string; ultimoId: number | null };
+
+/** Resumen barato del estado de la cola, para saber si hay que volver a leerla. */
+export async function novedadesPedidos(): Promise<NovedadesPedidos> {
+  const [fila] = await db
+    .select({
+      cantidad: count(),
+      ultimoId: max(pedidos.id),
+      ultimoCambio: max(pedidos.actualizadoEn),
+    })
+    .from(pedidos);
+  return {
+    firma: `${fila.cantidad}-${fila.ultimoId ?? 0}-${fila.ultimoCambio?.getTime() ?? 0}`,
+    ultimoId: fila.ultimoId,
+  };
 }
 
 // Libreta de clientes (VO-26): se DERIVA de los pedidos pasados (no hay tabla

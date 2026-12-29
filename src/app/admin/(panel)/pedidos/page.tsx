@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
-import { listarPedidos } from '@/lib/db/pedidos';
+import { listarPedidos, novedadesPedidos } from '@/lib/db/pedidos';
 import { ZONA_LOCAL } from '@/lib/fechas';
 import { ListaPedidos } from './_components/lista-pedidos';
 
@@ -39,7 +39,10 @@ export default function PedidosPage() {
 
 async function ContenidoPedidos() {
   await connection();
+  // La firma se lee antes que la lista: si entra un pedido en el medio, la próxima
+  // consulta lo detecta; al revés, quedaría sin mostrar.
+  const { firma } = await novedadesPedidos();
   const pedidos = await listarPedidos();
   const fecha = pedidos.length > 0 ? fechaLarga(pedidos[0].creadoEn) : '';
-  return <ListaPedidos pedidos={pedidos} fecha={fecha} />;
+  return <ListaPedidos pedidos={pedidos} fecha={fecha} firma={firma} />;
 }

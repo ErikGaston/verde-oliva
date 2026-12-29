@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { hayPedidoNuevo } from '@/lib/pedidos/aviso';
+import { useSyncExternalStore } from 'react';
 
 const CLAVE = 'vo-aviso-sonoro';
 const EVENTO = 'vo-aviso-sonoro-cambio';
@@ -61,16 +60,13 @@ function sonar(): void {
   }
 }
 
-export function AvisoSonoro({ ids }: { ids: readonly number[] }) {
-  const activo = useActivo();
-  const idsPrevios = useRef<readonly number[]>(ids);
+/** Suena si el operador dejó el aviso activado en esta terminal. Lo llama la cola. */
+export function sonarSiEstaActivo(): void {
+  if (leer()) sonar();
+}
 
-  // Suena cuando entra un pedido nuevo a la cola (un id que no estaba). No toca
-  // estado de React, así que no dispara renders en cascada.
-  useEffect(() => {
-    if (activo && hayPedidoNuevo(idsPrevios.current, ids)) sonar();
-    idsPrevios.current = ids;
-  }, [ids, activo]);
+export function AvisoSonoro() {
+  const activo = useActivo();
 
   function alternar(): void {
     const nuevo = !leer();
