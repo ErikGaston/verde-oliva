@@ -1,14 +1,15 @@
 'use server';
 
+import { revalidatePath } from 'next/cache';
+import { guardarConfiguracion } from '@/lib/db/configuracion';
 import { pesosACentavos } from '@/lib/dinero';
+import { errorSiNoEsAdmin } from '@/lib/solo-admin';
 import { configLocalInputSchema } from '@/lib/validaciones/config';
 
-// Resultado de guardar la configuración. Sin DB todavía (VO-1): la acción VALIDA
-// el input pero NO persiste; devuelve `pendiente` para que la UI avise con
-// claridad en vez de simular que guardó.
+// Resultado de guardar la configuración. Los errores van por campo.
 export type ResultadoConfig =
   | { estado: 'inicial' }
-  | { estado: 'pendiente'; mensaje: string }
+  | { estado: 'ok' }
   | { estado: 'error'; errores: Record<string, string> };
 
 function erroresPorCampo(
@@ -23,15 +24,16 @@ function erroresPorCampo(
 }
 
 /**
- * Guardar la configuración del local. Valida con el schema de dominio
- * (src/lib/validaciones/config.ts). TODO (VO-1): con la capa de datos, verificar
- * `auth()` y persistir la fila única + revalidar la cara pública (que hoy lee
- * src/lib/config-local.ts).
+ * Guardar la configuración del local (VO-22/23). Verifica sesión + rol admin acá
+ * adentro, valida con el schema de dominio y guarda la fila única.
  */
 export async function guardarConfig(
   _prev: ResultadoConfig,
   formData: FormData,
 ): Promise<ResultadoConfig> {
+  const sinPermiso = await errorSiNoEsAdmin();
+  if (sinPermiso) return { estado: 'error', errores: { form: sinPermiso } };
+
   const minimoRaw = String(formData.get('minimo') ?? '').trim();
   let minimoPedidoCentavos: number;
   try {
@@ -63,9 +65,11 @@ export async function guardarConfig(
     return { estado: 'error', errores: erroresPorCampo(parsed.error.issues) };
   }
 
-  // Sin DB: no se persiste. La conexión real a la base es VO-1.
-  return {
-    estado: 'pendiente',
-    mensaje: 'La configuración se validó correctamente. Se guardará cuando se conecte la base (VO-1).',
-  };
+  await guardarConfiguracion(parsed.data);
+
+  // La usan la landing, el menú, el inicio del admin y los tickets.
+  revalidatePath('/');
+  revalidatePath('/menu');
+  revalidatePath('/admin', 'layout');
+  return { estado: 'ok' };
 }

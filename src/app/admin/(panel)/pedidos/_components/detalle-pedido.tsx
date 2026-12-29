@@ -1,11 +1,12 @@
 import Link from 'next/link';
-import { LOCAL } from '@/lib/config-local';
 import { precioCorto } from '@/lib/dinero';
 import { formatearFechaHoraCordoba } from '@/lib/fechas';
 import type { PedidoArmado } from '@/lib/pedidos/armado';
 import { type EstadoPedido, puedeEditar } from '@/lib/pedidos/estado';
 import { armarComanda, armarComprobante, type DatosTicket } from '@/lib/pedidos/ticket';
 import { calcularVuelto } from '@/lib/pedidos/vuelto';
+import { telefonoLegible } from '@/lib/telefono';
+import type { ConfiguracionLocal } from '@/lib/db/configuracion';
 import type { PedidoConDetalles } from '@/lib/db/pedidos';
 import {
   envioPedido,
@@ -34,7 +35,15 @@ const PASOS_ENVIO: Paso[] = [
   { estado: 'entregado', label: 'Entregado' },
 ];
 
-export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoConDetalles; esAdmin: boolean }) {
+export function DetallePedido({
+  pedido,
+  local,
+  esAdmin,
+}: {
+  pedido: PedidoConDetalles;
+  local: Pick<ConfiguracionLocal, 'nombre' | 'direccion' | 'whatsapp'>;
+  esAdmin: boolean;
+}) {
   const subtotal = subtotalPedido(pedido);
   const envio = envioPedido(pedido);
   const pasos = pedido.entregaDomicilio ? PASOS_ENVIO : PASOS_RETIRA;
@@ -64,9 +73,9 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoConDetalles; 
     totalCentavos: pedido.totalCentavos,
   };
   const datosTicket: DatosTicket = {
-    nombreLocal: LOCAL.nombre,
-    direccionLocal: LOCAL.direccion,
-    telefonoLocal: LOCAL.telefonoDisplay,
+    nombreLocal: local.nombre,
+    direccionLocal: local.direccion,
+    telefonoLocal: telefonoLegible(local.whatsapp),
     nroPedido: pedido.id,
     fecha: pedido.creadoEn,
     entrega: pedido.entregaDomicilio ? 'envio' : 'retira',

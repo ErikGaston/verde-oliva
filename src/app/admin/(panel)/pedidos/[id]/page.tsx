@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { auth } from '@/auth';
+import { obtenerConfiguracion } from '@/lib/db/configuracion';
 import { obtenerPedido } from '@/lib/db/pedidos';
 import { DetallePedido } from '../_components/detalle-pedido';
 
@@ -39,11 +40,11 @@ export default async function DetallePedidoPage({
 
 async function ContenidoDetalle({ idNum }: { idNum: number }) {
   await connection();
-  const pedido = await obtenerPedido(idNum);
+  const [pedido, local] = await Promise.all([obtenerPedido(idNum), obtenerConfiguracion()]);
   if (!pedido) notFound();
 
   const session = await auth();
   const esAdmin = session?.user?.rol === 'admin';
 
-  return <DetallePedido pedido={pedido} esAdmin={esAdmin} />;
+  return <DetallePedido pedido={pedido} local={local} esAdmin={esAdmin} />;
 }

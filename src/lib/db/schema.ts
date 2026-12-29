@@ -1,7 +1,10 @@
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
   boolean,
+  check,
+  date,
   integer,
+  jsonb,
   pgEnum,
   pgTable,
   serial,
@@ -9,6 +12,7 @@ import {
   timestamp,
   varchar,
 } from 'drizzle-orm/pg-core';
+import type { Tramo } from '../horarios';
 
 // Dinero: SIEMPRE en centavos (enteros). Nunca float ni el `int` de pesos
 // enteros que usaba el legacy. Zona horaria de las fechas: Postgres guarda
@@ -187,6 +191,31 @@ export const fichajes = pgTable('fichajes', {
   tipo: tipoMarca('tipo').notNull(),
   momento: timestamp('momento', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// Configuración del local (VO-22/23): una sola fila, el CHECK lo garantiza. Si la
+// fila todavía no existe se usan los valores de src/lib/config-local.ts (ver
+// src/lib/db/configuracion.ts). Los horarios van como jsonb: se leen y se editan
+// enteros, 7 días (índice 0 = domingo) con sus tramos en minutos.
+export const configuracion = pgTable(
+  'configuracion',
+  {
+    id: integer('id').primaryKey().default(1),
+    nombre: varchar('nombre', { length: 120 }).notNull(),
+    direccion: varchar('direccion', { length: 200 }).notNull(),
+    whatsapp: varchar('whatsapp', { length: 15 }).notNull(),
+    // Solo para envíos; 0 = sin mínimo (decisión D1).
+    minimoPedidoCentavos: integer('minimo_pedido_centavos').notNull().default(0),
+    // Jornada en la que se marcó "cerrado hoy", no un booleano: así se apaga solo y
+    // el local no queda figurando cerrado si alguien se olvida de desactivarlo.
+    cerradoElDia: date('cerrado_el_dia', { mode: 'string' }),
+    horarios: jsonb('horarios').$type<Tramo[][]>().notNull(),
+    actualizadoEn: timestamp('actualizado_en', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    check('configuracion_fila_unica', sql`${t.id} = 1`),
+    check('configuracion_minimo_no_negativo', sql`${t.minimoPedidoCentavos} >= 0`),
+  ],
+);
 
 export const pedidosRelations = relations(pedidos, ({ one, many }) => ({
   zonaEnvio: one(zonasEnvio, {

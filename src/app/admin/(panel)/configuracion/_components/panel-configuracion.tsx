@@ -24,23 +24,60 @@ function tramosDesdeConfig(horarios: ConfigLocalInput['horarios']): TramoStr[][]
   );
 }
 
-// Serializa el editor al formato del schema (minutos), descartando tramos
-// incompletos (alguna hora vacía). Lo lee el server action vía el input oculto.
+// Serializa el editor al formato del schema (minutos). Una hora vacía viaja como
+// null, para que el servidor avise en vez de descartar el tramo en silencio.
 function serializar(horarios: TramoStr[][]): string {
   const payload = horarios.map((dia) =>
-    dia
-      .map((t) => ({ abreMin: horaAMinutos(t.abre), cierraMin: horaAMinutos(t.cierra) }))
-      .filter(
-        (t): t is { abreMin: number; cierraMin: number } => t.abreMin !== null && t.cierraMin !== null,
-      ),
+    dia.map((t) => ({ abreMin: horaAMinutos(t.abre), cierraMin: horaAMinutos(t.cierra) })),
   );
   return JSON.stringify(payload);
 }
 
-export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
+// Lo que se está escribiendo. Los campos son controlados a propósito: React limpia los
+// no controlados cuando termina la acción, y se perdería lo escrito si algo no valida.
+interface Borrador {
+  nombre: string;
+  direccion: string;
+  whatsapp: string;
+  minimo: string;
+  cerradoHoy: boolean;
+  horarios: TramoStr[][];
+}
+
+function borradorDesde(config: ConfigLocalInput): Borrador {
+  return {
+    nombre: config.nombre,
+    direccion: config.direccion,
+    whatsapp: config.whatsapp,
+    minimo: config.minimoPedidoCentavos ? String(Math.round(config.minimoPedidoCentavos / 100)) : '',
+    cerradoHoy: config.cerradoHoy,
+    horarios: tramosDesdeConfig(config.horarios),
+  };
+}
+
+export function PanelConfiguracion({
+  config,
+  version,
+}: {
+  config: ConfigLocalInput;
+  // Cuándo se guardó lo que llega en `config`; null si nunca se guardó.
+  version: string | null;
+}) {
   const [estado, action, pendiente] = useActionState(guardarConfig, estadoInicial);
-  const [cerrado, setCerrado] = useState(config.cerradoHoy);
-  const [horarios, setHorarios] = useState<TramoStr[][]>(() => tramosDesdeConfig(config.horarios));
+  const [borrador, setBorrador] = useState(() => borradorDesde(config));
+  // Al guardar (acá o en otra terminal) llega una versión nueva: el form pasa a
+  // mostrar lo que quedó guardado (ajuste en el render, sin useEffect).
+  const [versionPrevia, setVersionPrevia] = useState(version);
+  if (version !== versionPrevia) {
+    setVersionPrevia(version);
+    setBorrador(borradorDesde(config));
+  }
+  const sinGuardar = JSON.stringify(borrador) !== JSON.stringify(borradorDesde(config));
+  const { horarios, cerradoHoy: cerrado } = borrador;
+
+  const cambiar = (cambios: Partial<Borrador>) => setBorrador((prev) => ({ ...prev, ...cambios }));
+  const setHorarios = (fn: (prev: TramoStr[][]) => TramoStr[][]) =>
+    setBorrador((prev) => ({ ...prev, horarios: fn(prev.horarios) }));
 
   const errores = estado.estado === 'error' ? estado.errores : {};
 
@@ -64,10 +101,12 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
   return (
     <div className="no-sb flex-1 overflow-y-auto px-7 pb-7 celular:px-4 celular:pb-6">
       <form action={action} className="flex min-h-full flex-col gap-5">
-        <p className="rounded-xl border border-line bg-surface px-4 py-2.5 text-[13px] text-muted">
-          Estos datos los usa la cara pública (menú y pedido por WhatsApp). Mientras no se conecte la
-          base (VO-1) la pantalla valida pero no guarda.
-        </p>
+        {version === null ? (
+          <p className="rounded-xl border border-amber/30 bg-amber/10 px-4 py-2.5 text-[13px] text-amber">
+            Todavía no guardaste la configuración. El horario que ves es de ejemplo: revisalo antes de
+            guardar, porque es el que muestra la web.
+          </p>
+        ) : null}
 
         <div className="grid flex-1 grid-cols-2 gap-5 celular:flex-none celular:grid-cols-1">
           {/* Datos del local */}
@@ -76,12 +115,27 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
             <div className="mt-4 space-y-4">
               <div>
                 <label htmlFor="nombre" className={etiqueta}>Nombre del local</label>
-                <input id="nombre" name="nombre" defaultValue={config.nombre} placeholder="Verde Oliva" className={campo} />
+                <input
+                  id="nombre"
+                  name="nombre"
+                  value={borrador.nombre}
+                  onChange={(e) => cambiar({ nombre: e.target.value })}
+                  placeholder="Verde Oliva"
+                  className={campo}
+                />
                 {errores.nombre && <p className={errorTxt}>{errores.nombre}</p>}
               </div>
               <div>
-                <label htmlFor="direccion" className={etiqueta}>Dirección o zona</label>
-                <input id="direccion" name="direccion" defaultValue={config.direccion} placeholder="Barrio, ciudad" className={campo} />
+                <label htmlFor="direccion" className={etiqueta}>Dirección</label>
+                <input
+                  id="direccion"
+                  name="direccion"
+                  value={borrador.direccion}
+                  onChange={(e) => cambiar({ direccion: e.target.value })}
+                  placeholder="Calle y barrio"
+                  className={campo}
+                />
+                <p className="mt-1 text-[12.5px] text-muted">Sale en la web y en los tickets. El mapa no cambia.</p>
                 {errores.direccion && <p className={errorTxt}>{errores.direccion}</p>}
               </div>
             </div>
@@ -97,7 +151,8 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
                   id="whatsapp"
                   name="whatsapp"
                   inputMode="tel"
-                  defaultValue={config.whatsapp}
+                  value={borrador.whatsapp}
+                  onChange={(e) => cambiar({ whatsapp: e.target.value })}
                   placeholder="5493515550100"
                   className={campo}
                 />
@@ -112,7 +167,8 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
                     id="minimo"
                     name="minimo"
                     inputMode="numeric"
-                    defaultValue={config.minimoPedidoCentavos ? String(Math.round(config.minimoPedidoCentavos / 100)) : ''}
+                    value={borrador.minimo}
+                    onChange={(e) => cambiar({ minimo: e.target.value })}
                     placeholder="0"
                     className="flex-1 bg-transparent text-[16px] font-semibold outline-none celular:min-w-0"
                   />
@@ -204,7 +260,8 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
             <div>
               <h2 className="font-display text-[16px] font-bold tracking-tight">Cerrado hoy</h2>
               <p className="mt-0.5 text-[13px] text-muted">
-                Si lo activás, la cara pública avisa que hoy no se toman pedidos (no bloquea el menú).
+                Si lo activás, la web avisa que hoy está cerrado (el menú se sigue viendo). Se apaga solo
+                al día siguiente.
               </p>
             </div>
             <button
@@ -212,7 +269,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
               role="switch"
               aria-checked={cerrado}
               aria-label="Cerrado hoy"
-              onClick={() => setCerrado((v) => !v)}
+              onClick={() => cambiar({ cerradoHoy: !cerrado })}
               className={`relative h-9 w-16 shrink-0 rounded-full transition-colors ${cerrado ? 'bg-terra' : 'bg-line'}`}
             >
               <span
@@ -226,11 +283,18 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
         {/* Guardar */}
         <div className="flex items-center justify-between gap-4 celular:flex-col celular:items-stretch">
           <div aria-live="polite">
-            {estado.estado === 'pendiente' && (
-              <p className="text-[13px] font-semibold text-olive-700">{estado.mensaje}</p>
+            {estado.estado === 'ok' && !sinGuardar && !pendiente && (
+              <p className="text-[13px] font-semibold text-olive-700">
+                Listo, quedó guardado. La web ya muestra los datos nuevos.
+              </p>
             )}
-            {estado.estado === 'error' && errores.form && (
-              <p className="text-[13px] font-semibold text-terra">{errores.form}</p>
+            {estado.estado === 'error' && (
+              <p className="text-[13px] font-semibold text-terra">
+                {errores.form ?? 'No se guardó: revisá los campos marcados.'}
+              </p>
+            )}
+            {estado.estado !== 'error' && sinGuardar && !pendiente && (
+              <p className="text-[13px] text-muted">Hay cambios sin guardar.</p>
             )}
           </div>
           <button
@@ -238,7 +302,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
             disabled={pendiente}
             className="h-[52px] rounded-xl bg-olive-600 px-8 font-display text-[15px] font-bold text-cream disabled:opacity-60"
           >
-            Guardar cambios
+            {pendiente ? 'Guardando…' : 'Guardar cambios'}
           </button>
         </div>
       </form>

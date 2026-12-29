@@ -3,6 +3,7 @@ import MenuPublico from "@/components/publico/menu-publico";
 import { LOCAL } from "@/lib/config-local";
 import type { ProductoMenu } from "@/lib/datos-muestra";
 import { db } from "@/lib/db";
+import { obtenerConfiguracion } from "@/lib/db/configuracion";
 import { productos as productosTable, rubros } from "@/lib/db/schema";
 import { asc, eq } from "drizzle-orm";
 import { connection } from "next/server";
@@ -70,13 +71,14 @@ async function MenuContenido() {
     ];
   });
 
+  const config = await obtenerConfiguracion();
   const local = {
-    nombre: LOCAL.nombre,
+    nombre: config.nombre,
     zona: LOCAL.zona,
-    whatsapp: LOCAL.whatsapp,
+    whatsapp: config.whatsapp,
     costoEnvioCentavos: LOCAL.costoEnvioCentavos,
-    horarios: LOCAL.horarios,
-    cerradoHoy: LOCAL.cerradoHoy,
+    horarios: config.horarios,
+    cerradoHoy: config.cerradoHoy,
   };
 
   return (

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { auth } from '@/auth';
-import { LOCAL } from '@/lib/config-local';
+import { obtenerConfiguracion } from '@/lib/db/configuracion';
 import { contarEnPreparacion, resumenDe, ultimosPedidos } from '@/lib/db/reportes';
 import { precioCorto } from '@/lib/dinero';
 import { diaCordoba, ZONA_LOCAL } from '@/lib/fechas';
@@ -40,12 +40,13 @@ export default async function InicioAdmin() {
   const esAdmin = session?.user?.rol === 'admin';
 
   const ahora = new Date();
-  const [hoy, enPreparacion, ultimos] = await Promise.all([
+  const [hoy, enPreparacion, ultimos, config] = await Promise.all([
     resumenDe(diaCordoba(ahora)),
     contarEnPreparacion(),
     ultimosPedidos(),
+    obtenerConfiguracion(),
   ]);
-  const atencion = estadoDeAtencion(LOCAL.horarios, LOCAL.cerradoHoy, ahora);
+  const atencion = estadoDeAtencion(config.horarios, config.cerradoHoy, ahora);
   const accesos = ACCESOS.filter((a) => esAdmin || !a.soloAdmin);
 
   return (

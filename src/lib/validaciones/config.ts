@@ -2,19 +2,20 @@ import { z } from 'zod';
 
 // Validación de la configuración editable del local: nombre, WhatsApp destino,
 // dirección, mínimo de pedido (solo-envío), "cerrado hoy" y los horarios de los 7
-// días (VO-23). Hoy esos datos viven fijos en src/lib/config-local.ts; esta
-// pantalla (VO-22/VO-23) los vuelve editables. Sin DB todavía (VO-1): se valida en
-// el servidor; la persistencia real llega con la base. El mínimo llega en centavos
-// enteros (ver src/lib/dinero.ts).
+// días (VO-23). Se guarda en la fila única de `configuracion`. El mínimo llega en
+// centavos enteros (ver src/lib/dinero.ts).
 
 // Un tramo de atención, en minutos desde la medianoche (0-1439). Si cierra < abre,
 // el tramo cruza la medianoche (ej. 20:00 a 00:30). No puede abrir y cerrar a la
 // misma hora. Espeja el tipo Tramo de src/lib/horarios.ts.
+const minutoSchema = z
+  .number('Completá la hora de apertura y la de cierre de cada tramo')
+  .int()
+  .min(0)
+  .max(1439);
+
 const tramoSchema = z
-  .object({
-    abreMin: z.number().int().min(0).max(1439),
-    cierraMin: z.number().int().min(0).max(1439),
-  })
+  .object({ abreMin: minutoSchema, cierraMin: minutoSchema })
   .refine((t) => t.abreMin !== t.cierraMin, {
     message: 'Un tramo no puede abrir y cerrar a la misma hora',
   });

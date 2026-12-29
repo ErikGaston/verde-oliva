@@ -1,9 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  aHorarioSemanal,
   avisoCerrado,
   estadoDeAtencion,
   horaAMinutos,
+  horariosComoLista,
+  jornadaDe,
   minutosAHora,
   textoHorario,
   tramoValido,
@@ -91,4 +94,20 @@ test('tramoValido acepta tramos en rango (incluso cruzando medianoche) y rechaza
   assert.equal(tramoValido({ abreMin: -1, cierraMin: 600 }), false);
   assert.equal(tramoValido({ abreMin: 600, cierraMin: 1440 }), false);
   assert.equal(tramoValido({ abreMin: 600.5, cierraMin: 900 }), false); // no entero
+});
+
+test('la jornada sigue siendo la de ayer hasta las 05:00 de Córdoba', () => {
+  // 03:20 UTC = 00:20 en Córdoba del 23 → todavía es la noche del 22.
+  assert.equal(jornadaDe(new Date('2026-12-23T03:20:00Z')), '2026-12-22');
+  assert.equal(jornadaDe(new Date('2026-12-23T07:59:00Z')), '2026-12-22');
+  assert.equal(jornadaDe(new Date('2026-12-23T08:00:00Z')), '2026-12-23');
+  assert.equal(jornadaDe(new Date('2026-12-23T23:00:00Z')), '2026-12-23');
+});
+
+test('aHorarioSemanal completa los días que falten como cerrados', () => {
+  const h = aHorarioSemanal([[], [{ abreMin: 1200, cierraMin: 30 }]]);
+  assert.deepEqual(h[1], [{ abreMin: 1200, cierraMin: 30 }]);
+  assert.deepEqual(h[6], []);
+  assert.deepEqual(horariosComoLista(h)[1], [{ abreMin: 1200, cierraMin: 30 }]);
+  assert.equal(horariosComoLista(h).length, 7);
 });
