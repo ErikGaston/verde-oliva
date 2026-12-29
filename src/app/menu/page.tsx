@@ -3,6 +3,7 @@ import MenuPublico from "@/components/publico/menu-publico";
 import { LOCAL } from "@/lib/config-local";
 import type { ProductoMenu } from "@/lib/datos-muestra";
 import { db } from "@/lib/db";
+import { listarAdicionalesActivos } from "@/lib/db/adicionales";
 import { obtenerConfiguracion } from "@/lib/db/configuracion";
 import { productos as productosTable, rubros } from "@/lib/db/schema";
 import { asc, eq } from "drizzle-orm";
@@ -71,7 +72,10 @@ async function MenuContenido() {
     ];
   });
 
-  const config = await obtenerConfiguracion();
+  const [config, adicionales] = await Promise.all([
+    obtenerConfiguracion(),
+    listarAdicionalesActivos(),
+  ]);
   const local = {
     nombre: config.nombre,
     zona: LOCAL.zona,
@@ -82,6 +86,11 @@ async function MenuContenido() {
   };
 
   return (
-    <MenuPublico productos={productosMenu} categorias={categorias} local={local} />
+    <MenuPublico
+      productos={productosMenu}
+      categorias={categorias}
+      adicionales={adicionales}
+      local={local}
+    />
   );
 }

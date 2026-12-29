@@ -4,8 +4,11 @@ import Image from "next/image";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   agregarItem,
+  alternarAdicional,
   cambiarCantidad,
+  subtotalItemCentavos,
   totalCarritoCentavos,
+  type AdicionalCarrito,
   type ItemCarrito,
 } from "@/lib/carrito";
 import { precioCorto } from "@/lib/dinero";
@@ -28,10 +31,11 @@ interface LocalConfig {
 interface Props {
   productos: ProductoMenu[];
   categorias: readonly string[];
+  adicionales: AdicionalCarrito[];
   local: LocalConfig;
 }
 
-export default function MenuPublico({ productos, categorias, local }: Props) {
+export default function MenuPublico({ productos, categorias, adicionales, local }: Props) {
   const [carrito, setCarrito] = useState<ItemCarrito[]>([]);
   const [entrega, setEntrega] = useState<TipoEntrega>("envio");
   const [busqueda, setBusqueda] = useState("");
@@ -49,8 +53,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
   const costoEnvio = entrega === "envio" ? local.costoEnvioCentavos : 0;
   const total = totalCarritoCentavos(carrito, costoEnvio);
   const cantidadItems = carrito.reduce((acc, i) => acc + i.cantidad, 0);
-  const cantidadDe = (id: number) =>
-    carrito.find((i) => i.productoId === id)?.cantidad ?? 0;
+  const itemDe = (id: number) => carrito.find((i) => i.productoId === id);
 
   const telDigitos = telefono.replace(/\D/g, "");
   const faltaDireccion = entrega === "envio" && direccion.trim().length === 0;
@@ -79,6 +82,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
         nombre: i.nombre,
         cantidad: i.cantidad,
         precioUnitarioCentavos: i.precioUnitarioCentavos,
+        adicionales: i.adicionales,
       })),
       totalCentavos: total,
       entrega,
@@ -118,6 +122,8 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
     );
   const cambiar = (id: number, cantidad: number) =>
     setCarrito((c) => cambiarCantidad(c, id, cantidad));
+  const alternar = (id: number, adicional: AdicionalCarrito) =>
+    setCarrito((c) => alternarAdicional(c, id, adicional));
 
   return (
     <>
@@ -228,9 +234,11 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
                     <ProductoCard
                       key={p.id}
                       producto={p}
-                      cantidad={cantidadDe(p.id)}
+                      item={itemDe(p.id)}
+                      adicionales={adicionales}
                       onAgregar={() => agregar(p)}
                       onCambiar={(n) => cambiar(p.id, n)}
+                      onAdicional={(a) => alternar(p.id, a)}
                     />
                   ))}
                 </div>
@@ -271,22 +279,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
                 </p>
               ) : (
                 <>
-                  <ul className="mt-4 space-y-1.5">
-                    {carrito.map((i) => (
-                      <li
-                        key={i.productoId}
-                        className="flex items-baseline justify-between gap-3 text-[13px] text-ink"
-                      >
-                        <span className="min-w-0">
-                          <span className="font-semibold">{i.cantidad}x</span>{" "}
-                          {i.nombre}
-                        </span>
-                        <span className="shrink-0 font-display font-bold">
-                          {precioCorto(i.cantidad * i.precioUnitarioCentavos)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <ListaItems items={carrito} className="mt-4 text-[13px]" />
                   <div className="mt-3 space-y-0.5 border-t border-line pt-3 text-[13px]">
                     {costoEnvio > 0 ? (
                       <>
@@ -460,21 +453,7 @@ function CheckoutSheet({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <ul className="mb-4 space-y-1.5">
-            {items.map((i) => (
-              <li
-                key={i.productoId}
-                className="flex items-baseline justify-between gap-3 text-[13.5px] text-ink"
-              >
-                <span className="min-w-0">
-                  <span className="font-semibold">{i.cantidad}x</span> {i.nombre}
-                </span>
-                <span className="shrink-0 font-display font-bold">
-                  {precioCorto(i.cantidad * i.precioUnitarioCentavos)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ListaItems items={items} className="mb-4 text-[13.5px]" />
 
           <div
             role="tablist"
@@ -595,6 +574,33 @@ function CheckoutSheet({
   );
 }
 
+// Lo que lleva el pedido, con los adicionales debajo de cada ítem. La comparten el
+// panel de escritorio y la hoja de datos.
+function ListaItems({ items, className }: { items: ItemCarrito[]; className: string }) {
+  return (
+    <ul className={`space-y-1.5 ${className}`}>
+      {items.map((i) => (
+        <li
+          key={i.productoId}
+          className="flex items-baseline justify-between gap-3 text-ink"
+        >
+          <span className="min-w-0">
+            <span className="font-semibold">{i.cantidad}x</span> {i.nombre}
+            {i.adicionales.length > 0 ? (
+              <span className="block text-[12px] text-muted">
+                + {i.adicionales.map((a) => a.nombre).join(", ")}
+              </span>
+            ) : null}
+          </span>
+          <span className="shrink-0 font-display font-bold">
+            {precioCorto(subtotalItemCentavos(i))}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Field({
   id,
   label,
@@ -696,79 +702,157 @@ function Chip({
 
 function ProductoCard({
   producto,
-  cantidad,
+  item,
+  adicionales,
   onAgregar,
   onCambiar,
+  onAdicional,
 }: {
   producto: ProductoMenu;
-  cantidad: number;
+  item: ItemCarrito | undefined;
+  adicionales: AdicionalCarrito[];
   onAgregar: () => void;
   onCambiar: (cantidad: number) => void;
+  onAdicional: (adicional: AdicionalCarrito) => void;
 }) {
+  const cantidad = item?.cantidad ?? 0;
   const enCarrito = cantidad > 0;
   return (
     <article
-      className={`mb-3 flex gap-3 rounded-2xl bg-surface p-3 shadow-card ${
+      className={`mb-3 rounded-2xl bg-surface p-3 shadow-card ${
         enCarrito ? "border-2 border-olive-300" : "border border-line"
       }`}
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h3 className="font-display text-[15px] font-bold tracking-tight text-ink">
-            {producto.nombre}
-          </h3>
-          {producto.destacado ? (
-            <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
-              Más pedido
+      <div className="flex gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="font-display text-[15px] font-bold tracking-tight text-ink">
+              {producto.nombre}
+            </h3>
+            {producto.destacado ? (
+              <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+                Más pedido
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
+            {producto.descripcion}
+          </p>
+          <div className="mt-2 font-display text-[16px] font-extrabold text-ink">
+            {precioCorto(producto.precioCentavos)}
+          </div>
+        </div>
+
+        {enCarrito ? (
+          <div className="flex shrink-0 items-center gap-2 self-center rounded-full bg-olive-600 px-1.5 py-1 text-cream">
+            <button
+              type="button"
+              aria-label={`Quitar uno de ${producto.nombre}`}
+              onClick={() => onCambiar(cantidad - 1)}
+              className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
+            >
+              <IconMenos />
+            </button>
+            <span className="w-4 text-center font-bold" aria-live="polite">
+              {cantidad}
             </span>
-          ) : null}
-        </div>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
-          {producto.descripcion}
-        </p>
-        <div className="mt-2 font-display text-[16px] font-extrabold text-ink">
-          {precioCorto(producto.precioCentavos)}
-        </div>
+            <button
+              type="button"
+              aria-label={`Agregar uno de ${producto.nombre}`}
+              onClick={() => onCambiar(cantidad + 1)}
+              className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
+            >
+              <IconMas />
+            </button>
+          </div>
+        ) : (
+          <div className="relative shrink-0">
+            <div className="grid h-20 w-20 place-items-center rounded-xl bg-olive-100 text-olive-400">
+              <IconBolsa />
+            </div>
+            <button
+              type="button"
+              aria-label={`Agregar ${producto.nombre}`}
+              onClick={onAgregar}
+              className="absolute -bottom-2 -right-2 grid h-11 w-11 place-items-center rounded-full bg-olive-600 text-cream shadow-lg transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-800"
+            >
+              <IconMas />
+            </button>
+          </div>
+        )}
       </div>
 
-      {enCarrito ? (
-        <div className="flex shrink-0 items-center gap-2 self-center rounded-full bg-olive-600 px-1.5 py-1 text-cream">
-          <button
-            type="button"
-            aria-label={`Quitar uno de ${producto.nombre}`}
-            onClick={() => onCambiar(cantidad - 1)}
-            className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
-          >
-            <IconMenos />
-          </button>
-          <span className="w-4 text-center font-bold" aria-live="polite">
-            {cantidad}
-          </span>
-          <button
-            type="button"
-            aria-label={`Agregar uno de ${producto.nombre}`}
-            onClick={() => onCambiar(cantidad + 1)}
-            className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
-          >
-            <IconMas />
-          </button>
-        </div>
-      ) : (
-        <div className="relative shrink-0">
-          <div className="grid h-20 w-20 place-items-center rounded-xl bg-olive-100 text-olive-400">
-            <IconBolsa />
-          </div>
-          <button
-            type="button"
-            aria-label={`Agregar ${producto.nombre}`}
-            onClick={onAgregar}
-            className="absolute -bottom-2 -right-2 grid h-11 w-11 place-items-center rounded-full bg-olive-600 text-cream shadow-lg transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-800"
-          >
-            <IconMas />
-          </button>
-        </div>
-      )}
+      {item && adicionales.length > 0 ? (
+        <SelectorAdicionales
+          item={item}
+          adicionales={adicionales}
+          onAdicional={onAdicional}
+        />
+      ) : null}
     </article>
+  );
+}
+
+// Aparece recién cuando el producto está en el pedido: así la carta queda limpia.
+function SelectorAdicionales({
+  item,
+  adicionales,
+  onAdicional,
+}: {
+  item: ItemCarrito;
+  adicionales: AdicionalCarrito[];
+  onAdicional: (adicional: AdicionalCarrito) => void;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const elegidos = item.adicionales.length;
+  return (
+    <div className="mt-2 border-t border-line pt-1">
+      <button
+        type="button"
+        aria-expanded={abierto}
+        aria-label={`Adicionales de ${item.nombre}`}
+        onClick={() => setAbierto((v) => !v)}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left text-[13px] font-semibold text-olive-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500"
+      >
+        <span className="min-w-0">
+          {elegidos > 0
+            ? `+ ${item.adicionales.map((a) => a.nombre).join(", ")}`
+            : "+ Adicionales"}
+        </span>
+        <span className="shrink-0 text-[12px] text-muted">
+          {abierto ? "Listo" : elegidos > 0 ? "Cambiar" : "Elegir"}
+        </span>
+      </button>
+      {abierto ? (
+        <div className="pb-1">
+          {item.cantidad > 1 ? (
+            <p className="mb-2 text-[12px] text-muted">
+              Se suman a cada unidad. Si querés distintas, aclaralo al final del pedido.
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            {adicionales.map((a) => {
+              const elegido = item.adicionales.some((x) => x.id === a.id);
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  aria-pressed={elegido}
+                  onClick={() => onAdicional(a)}
+                  className={`min-h-11 rounded-full px-3.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500 ${
+                    elegido
+                      ? "bg-olive-600 text-cream"
+                      : "border border-line bg-cream text-ink"
+                  }`}
+                >
+                  {a.nombre} · {precioCorto(a.precioCentavos)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

@@ -75,3 +75,18 @@ test('un texto con caracteres especiales no rompe la URL', () => {
 test('rechaza un número inválido', () => {
   assert.throws(() => construirLinkWhatsApp('123', pedidoBase));
 });
+
+test('los adicionales van debajo de su ítem y suman por unidad', () => {
+  const msg = construirMensajePedido({
+    items: [
+      {
+        nombre: 'Lomito completo',
+        cantidad: 2,
+        precioUnitarioCentavos: 850000,
+        adicionales: [{ nombre: 'Cheddar', precioCentavos: 50000 }],
+      },
+    ],
+    totalCentavos: 1800000,
+  });
+  assert.match(msg, /• 2x Lomito completo — \$18\.000\n {3}\+ Cheddar \(\$500 c\/u\)/);
+});

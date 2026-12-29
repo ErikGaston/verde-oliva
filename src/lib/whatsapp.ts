@@ -10,6 +10,8 @@ export interface ItemPedidoWhatsApp {
   nombre: string;
   cantidad: number;
   precioUnitarioCentavos: number;
+  /** Adicionales del ítem: se suman a cada unidad (VO-27). */
+  adicionales?: { nombre: string; precioCentavos: number }[];
 }
 
 export type TipoEntrega = 'retira' | 'envio';
@@ -32,11 +34,10 @@ export function construirMensajePedido(pedido: PedidoWhatsApp): string {
   const lineas: string[] = ['Hola! Quiero hacer un pedido:', ''];
 
   for (const item of pedido.items) {
-    const sub = subtotalLinea({
-      cantidad: item.cantidad,
-      precioUnitarioCentavos: item.precioUnitarioCentavos,
-    });
-    lineas.push(`• ${item.cantidad}x ${item.nombre} — ${precioCorto(sub)}`);
+    lineas.push(`• ${item.cantidad}x ${item.nombre} — ${precioCorto(subtotalLinea(item))}`);
+    for (const a of item.adicionales ?? []) {
+      lineas.push(`   + ${a.nombre} (${precioCorto(a.precioCentavos)}${item.cantidad > 1 ? ' c/u' : ''})`);
+    }
   }
 
   // Entrega + datos de contacto que carga el cliente.
