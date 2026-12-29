@@ -36,19 +36,23 @@ avisá y corregilo, no improvises.
 - **Qué sigue, en orden:**
   1. **Ver el admin y el menú en un celular y en la POS reales** (VO-33 y lo del 29/12): se probó la lógica
      de cada pantalla, no cómo se ve ni el sonido en un equipo real.
-  2. Publicar en `production`, cuando Erik lo pida.
-  3. **VO-18:** fijar el tope de gasto de Railway (~USD 15-20). *(Erik)*
-  4. **VO-19:** instalar la tickeadora y probar la impresión real. *(con Gabi)*
-  5. **VO-20:** cortar el sistema viejo. *(con Gabi)*
+  2. Publicar en `production`, cuando Erik lo pida. **Este deploy también lleva los 2 fixes de seguridad del 29/12** (ver abajo); el ALTO conviene publicarlo pronto porque hoy está vivo en producción.
+  3. **VO-18:** fijar el tope de gasto de Railway (~USD 15-20). *(Erik — sin tarjeta cargada no hay riesgo de factura; el trial pausa la web, no cobra.)*
+  4. **DNSSEC:** cargar el registro DS en nic.ar (ya habilitado en Cloudflare). *(Erik — ver [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md))*
+  5. **VO-19:** instalar la tickeadora y probar la impresión real. *(con Gabi)*
+  6. **VO-20:** cortar el sistema viejo. *(con Gabi)*
 - **Datos reales que faltan (los cargan Erik/Gabi desde el admin; no se inventan):**
   - **Zonas de envío con su costo** (`/admin/zonas`). Sin zonas, el menú público toma el envío "a confirmar".
   - **Monto mínimo de pedido** (`/admin/configuracion`). En 0 = sin mínimo.
   - **Horarios reales** (`/admin/configuracion`). Hasta que se guarde esa pantalla, la web usa los de
     `src/lib/config-local.ts`, que son de ejemplo. Al guardarla conviene revisar también el WhatsApp.
   - **Empleados** con su PIN (`/admin/empleados`).
-- **Para decidir con Erik:** Productos (y el aumento por rubro) y Zonas hoy los puede editar también un
-  `operador`; la decisión D2 dice que son solo de `admin`. Rubros, Adicionales, Configuración, Reportes,
-  Usuarios y Empleados ya lo cumplen.
+- **Seguridad (auditoría 29/12):** se revisó la app (auth, datos, WhatsApp, XSS, secretos, hashing). Base sólida;
+  2 hallazgos, ya corregidos en `development` (pendientes de publicar en `production`):
+  - **ALTO** (`2827112`): `cerrarPedido`/`editarPedido` no exigían sesión → sin login se podían crear/editar pedidos. Corregido.
+  - **MEDIO / D2** (`96e8751`): Productos (y aumento por rubro) y Zonas ahora exigen rol `admin` en server, como el resto del admin.
+  - Detalle y el BAJO aceptado (rate-limit del fichaje) en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md).
+- **Dominio (29/12):** `www.somosverdeoliva.com.ar` ahora redirige al dominio pelado (regla en Cloudflare); email con SPF+DKIM+DMARC. Falta DNSSEC en nic.ar (ver "Qué sigue").
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). La impresión en el equipo real es VO-19.
 
 ### Reglas para no pisarnos (varias sesiones a la vez)

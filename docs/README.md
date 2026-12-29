@@ -48,6 +48,7 @@ Es una **herramienta interna de un solo local**: no es SaaS, no es multi-tenant.
 - [Modelo de datos](tecnico/modelo-de-datos.md) — entidades en PostgreSQL + Drizzle.
 - [Requisitos no funcionales](tecnico/requisitos-no-funcionales.md) — rendimiento, disponibilidad, seguridad, privacidad, localización.
 - [Instalación y ejecución](tecnico/instalacion-y-ejecucion.md) — requisitos, env, migraciones, dev, deploy en Railway.
+- [Infraestructura y seguridad](tecnico/infraestructura-y-seguridad.md) — hosting (Railway), dominio/DNS/email en Cloudflare (www, DNSSEC, DMARC), capa de Cloudflare y estado de seguridad de la app (auditoría + fixes).
 - [Deuda técnica y riesgos](tecnico/deuda-tecnica-y-riesgos.md) — puntos abiertos del nuevo y lecciones del legacy.
 - [Impresión térmica](tecnico/impresion-termica.md) — decisión del *cómo* imprimir los tickets (spike VO-11): Chrome `--kiosk-printing` + fallback QZ Tray.
 

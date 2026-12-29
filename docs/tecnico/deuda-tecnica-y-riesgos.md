@@ -14,6 +14,9 @@ El detalle de dónde aparece cada cosa en el legacy está en
 
 ## 1. Puntos abiertos y riesgos del sistema nuevo
 
+> El estado de dominio/DNS/email y de la seguridad de la app (auditoría 29/12 + fixes) está en
+> [infraestructura-y-seguridad.md](infraestructura-y-seguridad.md).
+
 | # | Tema | Estado | Riesgo si no se resuelve |
 |---|------|--------|--------------------------|
 | N1 | **Impresión de los dos tickets** (comanda del local + comprobante del cliente) | Decidido + cómo resuelto (spike VO-11, 22/12/2026) | Salen **desde el dashboard** a la **tickeadora** del POS Windows (Erik, 17/12/2026). **Enfoque elegido:** HTML + CSS `@media print` + Chrome `--kiosk-printing` (imprime a la impresora por defecto sin diálogo); **fallback** agente local tipo QZ Tray (ESC/POS) si hace falta corte/cajón. Detalle y fuentes en [impresion-termica.md](impresion-termica.md). Residual: ancho de papel + modelo de impresora, se confirma en VO-19. |
@@ -28,10 +31,12 @@ El detalle de dónde aparece cada cosa en el legacy está en
 | N10 | **Dependencia de internet del admin** | Trade-off a mitigar | El legacy era nativo + SQL Server local → funcionaba **offline**. El nuevo es web sobre Railway (nube): si se cae internet, el mostrador se queda **sin admin en hora pico**. No invalida el modelo web+WhatsApp (decidido), pero exige **conexión confiable en el local** + un **plan B manual** (anotar y cargar después). |
 | N11 | **SO "beta en inglés" en el POS** | Anotar | El POS trae Windows 10 versión beta en inglés: riesgo de locale/teclado/actualizaciones. No bloquea la web (lo visible lo controlamos en español), pero conviene tenerlo presente. |
 | N12 | **La lista de pedidos trae todo el historial** | Deuda (29/12/2026) | Cuando hay novedades, la lista se vuelve a cargar entera, con todos los pedidos de siempre. Hoy son pocos; con meses de uso se va a poner lenta en la POS. Salida: traer solo la jornada (o los últimos N) y el resto por búsqueda. |
-| N13 | **Permisos del `operador` en Productos y Zonas** | A decidir con Erik | D2 dice que productos, aumento por rubro y zonas son solo de `admin`, pero esas acciones verifican sesión, no rol. Rubros, Adicionales, Configuración, Reportes, Usuarios y Empleados sí verifican rol. |
+| N13 | **Permisos del `operador` en Productos y Zonas** | **Resuelto (29/12/2026)** | D2: productos (incl. aumento por rubro) y zonas ahora exigen rol `admin` en las acciones + `redirect('/admin')` en las páginas, igual que Rubros/Adicionales/Configuración/Reportes/Usuarios. Commit `96e8751`. Detectado en la auditoría de seguridad del 29/12. |
 | N14 | **Ventas después de medianoche** | A tener presente | Inicio y Reportes cuentan por día calendario de Córdoba: lo vendido a las 00:20 suma al día siguiente, aunque sea la misma noche de trabajo. |
 | N15 | **El aviso sonoro suena solo con la pantalla Pedidos abierta** | A tener presente | En otra pantalla del admin no avisa. Además el navegador exige un toque después de recargar (el botón lo indica). |
 | N16 | **El seed vuelve a crear los adicionales** | A tener presente | Corre en cada deploy: si se borran **todos** los adicionales desde el admin, el siguiente deploy recrea los iniciales. Para ocultarlos, desactivarlos. |
+| N17 | **DNSSEC sin completar en nic.ar** | Pendiente (Erik) | Habilitado en Cloudflare; falta cargar el registro DS en nic.ar (Key Tag 2371, algo 13, SHA-256, KSK 257). Hasta entonces no hay validación DNSSEC. No bloquea nada. Detalle en [infraestructura-y-seguridad.md](infraestructura-y-seguridad.md). |
+| N18 | **Cloudflare sin proxy (defensas perimetrales inactivas)** | Decidido diferir (29/12/2026) | El apex está en "Solo DNS" → WAF, anti-bots, geo-bloqueo y rate-limit de Cloudflare no aplican. La seguridad real está en la app. Proxiar el apex de Railway es delicado (SSL Full strict o se cae la web); se hace aparte si se quiere geo-blindar `/admin`. |
 
 ---
 

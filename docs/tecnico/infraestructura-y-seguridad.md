@@ -1,0 +1,97 @@
+# Infraestructura y seguridad
+
+> **Última revisión:** 2026-12-29
+
+Dónde corre Verde Oliva, cómo está el dominio/DNS/email, y el estado de seguridad de la app.
+Complementa [arquitectura.md](arquitectura.md) (stack) e [instalacion-y-ejecucion.md](instalacion-y-ejecucion.md)
+(env, migraciones, deploy). Los puntos abiertos viven en [deuda-tecnica-y-riesgos.md](deuda-tecnica-y-riesgos.md).
+
+**Si un dato de acá contradice al panel real (Railway / Cloudflare / nic.ar), manda el panel.**
+
+---
+
+## 1. Hosting — Railway
+
+- App Next + **Postgres** en el mismo proyecto Railway (plan **Trial** al 29/12; migrar a Hobby cuando
+  se cargue tarjeta). Deploy por rama **`production`** con auto-deploy; pre-deploy corre
+  `npm run db:migrate && npm run db:seed`. Detalle en instalacion-y-ejecucion.md.
+- **Tope de gasto (usage limit):** todavía sin fijar. Sin tarjeta cargada no hay riesgo de factura
+  (Railway pausa la app al terminar el trial, no cobra). Al pasar a plan pago, fijar ~USD 15–20.
+
+## 2. Dominio y DNS — `somosverdeoliva.com.ar`
+
+Registrado en **nic.ar**. DNS gestionado en **Cloudflare** (plan Free). Nameservers:
+`melissa.ns.cloudflare.com` / `ruben.ns.cloudflare.com`.
+
+| Registro | Tipo | Valor | Proxy | Para qué |
+|---|---|---|---|---|
+| `somosverdeoliva.com.ar` (apex) | CNAME | `…up.railway.app` | **Solo DNS** (gris) | La web, directo a Railway |
+| `www` | CNAME | `somosverdeoliva.com.ar` | **Proxy** (naranja) | Redirección (ver abajo) |
+| `_dmarc` | TXT | `v=DMARC1; p=quarantine; …` | — | Anti-spoofing de mail |
+| `somosverdeoliva.com.ar` | TXT | `v=spf1 include:_spf.mx.cloudflare.net ~all` | — | SPF |
+| `cf2024-1._domainkey` | TXT | DKIM de Cloudflare | — | DKIM |
+| `somosverdeoliva.com.ar` ×3 | MX | `route1/2/3.mx.cloudflare.net` | — | Email Routing (reenvío) |
+
+### `www` → dominio pelado (hecho 29/12)
+El plan **Trial de Railway solo permite 1 dominio custom** (ya usado por el apex), así que **no** se
+puede dar de alta `www` como dominio directo en Railway. Solución sin costo, hecha en Cloudflare:
+- Registro `www` CNAME → apex, **con proxy** (naranja).
+- **Regla de redirección** ("Redirigir de WWW a raíz"): `https://www.*` → `https://${1}` **301**,
+  conservando ruta y query. Probado: `www.somosverdeoliva.com.ar/menu` → `somosverdeoliva.com.ar/menu`.
+
+### DNSSEC — **pendiente en nic.ar**
+Habilitado en Cloudflare (estado *pendiente*). Falta cargar el registro **DS** en nic.ar (paso de Erik,
+en su cuenta de registrador). Parámetros: **Key Tag 2371 · Algoritmo 13 · Digest SHA-256 (2) · KSK 257**;
+el digest completo se copia de Cloudflare → DNS → Configuración → "Registro DS". Hasta que el DS esté en
+nic.ar no hay validación (no rompe nada). Si nic.ar no permite DS, se deja pendiente o se cancela en Cloudflare.
+
+### Email (anti-spoofing)
+SPF + DKIM + **DMARC** completos. DMARC agregado 29/12 con `p=quarantine` (el correo que falsifica el
+dominio va a spam, sin rebote duro). **Ojo:** si algún día se manda correo *"como"* `@somosverdeoliva.com.ar`
+desde otro servicio (ej. "enviar como" en Gmail), hay que sumar ese emisor al SPF o esos mails caen en
+spam. Se puede endurecer a `p=reject` una vez confirmado que nadie envía desde el dominio por fuera de Cloudflare.
+
+## 3. Capa de Cloudflare (WAF / anti-bots / geo) — no activa por ahora
+
+El apex está en **"Solo DNS"**: el tráfico va **directo a Railway**, sin pasar por el proxy de
+Cloudflare. Consecuencia: **WAF, Bot Fight, protección DDoS, geo-bloqueo y rate-limit de Cloudflare
+NO aplican** hoy (solo aplican a registros con proxy).
+
+**Decisión 29/12: no proxiar el apex por ahora.** Proxiar un dominio de Railway es delicado (si el
+modo SSL no queda en *Full strict*, puede tirar la web abajo), y la seguridad real está en la app
+(ver §4). Si más adelante se quiere la capa perimetral (incluido **geo-bloquear `/admin` a Argentina**),
+se hace en una pasada aparte, con SSL *Full (strict)* y monitoreando que la web no se caiga.
+
+> Aclaración: "que los pedidos vengan solo de Argentina" no aplica — la web pública **no recibe
+> pedidos** (se arman en el cliente y van por WhatsApp). Lo que tendría sentido geográfico es blindar
+> `/admin`, y eso requiere proxiar el apex.
+
+## 4. Seguridad de la aplicación
+
+Auditoría de solo-lectura del **29/12/2026** sobre auth/authz, capa de datos, deep link de WhatsApp,
+XSS, secretos, hashing, validación y datos de clientes.
+
+### Verificado OK
+- **Auth del admin:** cada Server Action y route handler bajo `/admin` verifica la sesión en el
+  servidor (no solo el proxy). Exports de reportes/horas exigen rol `admin`.
+- **SQL:** todo por Drizzle parametrizado; sin SQL crudo interpolado.
+- **Deep link WhatsApp** (`src/lib/whatsapp.ts`): mensaje con `encodeURIComponent`, teléfono reducido a dígitos. Sin inyección.
+- **XSS:** sin `dangerouslySetInnerHTML` en `src/`.
+- **Secretos:** nada sensible en `NEXT_PUBLIC_`; `DATABASE_URL`/`AUTH_SECRET` solo en servidor.
+- **Contraseñas/PIN:** bcrypt cost 12; `compare` con error genérico (sin enumeración de usuarios).
+- **Validación:** zod en todas las entradas del operador; dinero en centavos; **total y envío se
+  recalculan en el servidor**; descuento/recargo forzados a 0 si no es admin.
+- **Cookies/sesión:** Auth.js v5 (JWT), defaults seguros (httpOnly, sameSite=lax, secure en prod). `trustHost: true` correcto detrás del proxy de Railway.
+- **Datos de clientes (Ley 25.326):** la cara pública no escribe en la base; el detalle de pedidos vive solo en el admin autenticado.
+
+### Hallazgos y estado
+| Sev. | Qué | Estado |
+|---|---|---|
+| **ALTO** | `cerrarPedido` y `editarPedido` (`pedidos/nuevo/acciones.ts`) leían el rol pero **no rechazaban si no había sesión** → un actor sin login podía crear/editar pedidos (una Server Action es un endpoint POST global; el proxy solo cubre `/admin`). | **Resuelto 29/12** — se exige sesión al inicio de ambas acciones. Commit `2827112`. |
+| **MEDIO** | D2: Productos (incl. aumento por rubro) y Zonas los podía tocar un `operador`; debían ser solo `admin`. Las acciones verificaban sesión, no rol. | **Resuelto 29/12** — rol `admin` en las acciones + `redirect('/admin')` en las páginas. Commit `96e8751`. (Era N13 de deuda.) |
+| **BAJO** | Rate-limit del fichaje (`fichaje/acciones.ts`) en memoria, por-proceso y por-`empleadoId`: no cubre ataque distribuido ni rotación de IDs. | **Aceptado** — con PIN, error genérico y una sola instancia en Railway es razonable. Se reinicia en cada deploy. |
+
+### Pendientes de seguridad
+- Cargar el **DS de DNSSEC en nic.ar** (§2).
+- **Usage limit de Railway** al pasar a plan pago (§1).
+- **Opcional:** proxiar el apex para activar la capa perimetral de Cloudflare (§3).
