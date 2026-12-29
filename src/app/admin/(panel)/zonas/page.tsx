@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
+import { auth } from '@/auth';
 import { listarZonas } from '@/lib/db/zonas';
 import { EsqueletoListaConForm } from '../_components/esqueletos';
 import { PanelZonas } from './_components/panel-zonas';
@@ -28,6 +30,9 @@ async function ContenidoZonas() {
   // `export const dynamic`, incompatible con cacheComponents). Las zonas reales
   // se leen de la base en cada request.
   await connection();
+  // Las zonas de envío son solo del administrador (decisión D2).
+  const session = await auth();
+  if (session?.user?.rol !== 'admin') redirect('/admin');
   const zonas = await listarZonas();
   return <PanelZonas zonas={zonas} />;
 }

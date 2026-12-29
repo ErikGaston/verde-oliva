@@ -67,8 +67,18 @@ export async function cerrarPedido(
     return { estado: 'error', errores: { lineas: 'No se pudo leer el pedido.' }, mensaje: 'Revisá el pedido.' };
   }
 
+  // Guarda de sesión: una Server Action es un endpoint POST global, invocable
+  // desde cualquier ruta (el proxy solo cubre /admin). Sin esto, un actor sin
+  // login podría crear pedidos. Esconder el link no alcanza.
   const session = await auth();
-  const esAdmin = session?.user?.rol === 'admin';
+  if (!session?.user) {
+    return {
+      estado: 'error',
+      errores: { form: 'Se cerró la sesión. Iniciá sesión de nuevo.' },
+      mensaje: 'Iniciá sesión de nuevo.',
+    };
+  }
+  const esAdmin = session.user.rol === 'admin';
   const entregaDomicilio = formData.get('entregaDomicilio') === '1';
   const zonaRaw = String(formData.get('zonaEnvioId') ?? '');
 
@@ -136,8 +146,16 @@ export async function editarPedido(
     return { estado: 'error', errores: { lineas: 'No se pudo leer el pedido.' }, mensaje: 'Revisá el pedido.' };
   }
 
+  // Guarda de sesión (igual que en cerrarPedido): sin login no se edita nada.
   const session = await auth();
-  const esAdmin = session?.user?.rol === 'admin';
+  if (!session?.user) {
+    return {
+      estado: 'error',
+      errores: { form: 'Se cerró la sesión. Iniciá sesión de nuevo.' },
+      mensaje: 'Iniciá sesión de nuevo.',
+    };
+  }
+  const esAdmin = session.user.rol === 'admin';
   const entregaDomicilio = formData.get('entregaDomicilio') === '1';
   const zonaRaw = String(formData.get('zonaEnvioId') ?? '');
 
