@@ -482,3 +482,6 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
     terminar la acción); se cancela con `src/lib/formulario.ts`.
   - **Lo escrito ya no se borra** cuando un guardado falla: productos, empleados, usuarios, zonas y la nota del
     pedido.
+  - **Pantallas de error**: si fallaba una lectura desaparecía todo el panel y salía un texto en inglés. Ahora hay
+    `error.tsx` (panel y público), `global-error.tsx` y `not-found.tsx`, en castellano, con "Probar de nuevo" y
+    sin perder el menú del panel.
