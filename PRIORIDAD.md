@@ -42,6 +42,11 @@ avisá y corregilo, no improvises.
   4. **VO-20:** cortar el sistema viejo. *(con Gabi)*
   - ✅ Publicar los fixes de seguridad en `production` — hecho (29/12, PR #30, deploy ACTIVE, smoke test OK).
   - ✅ DNSSEC — descartado (29/12): nic.ar no permite cargar DS para `.com.ar`; se apagó en Cloudflare.
+  - ✅ Backups automáticos de la base — hechos (29/12): `pg_dump` diario a las 3am por **GitHub Actions** al
+    repo privado `verde-oliva-backups`, retención 30 días, verificado. Para esto se activó el **acceso público
+    del Postgres** en Railway (riesgo aceptado por Erik). Detalle en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md) §5.
+  - ✅ Alertas (gratis) — hechas (29/12): Railway avisa por mail si un deploy falla o el servicio crashea;
+    **UptimeRobot** (cuenta de Erik) pingea `somosverdeoliva.com.ar` cada 5 min y avisa por mail. §6 del mismo doc.
 - **Datos reales que faltan (los cargan Erik/Gabi desde el admin; no se inventan):**
   - **Zonas de envío con su costo** (`/admin/zonas`). Sin zonas, el menú público toma el envío "a confirmar".
   - **Monto mínimo de pedido** (`/admin/configuracion`). En 0 = sin mínimo.

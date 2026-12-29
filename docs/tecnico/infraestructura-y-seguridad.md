@@ -94,6 +94,52 @@ XSS, secretos, hashing, validación y datos de clientes.
 | **BAJO** | Rate-limit del fichaje (`fichaje/acciones.ts`) en memoria, por-proceso y por-`empleadoId`: no cubre ataque distribuido ni rotación de IDs. | **Aceptado** — con PIN, error genérico y una sola instancia en Railway es razonable. Se reinicia en cada deploy. |
 
 ### Pendientes de seguridad
-- Cargar el **DS de DNSSEC en nic.ar** (§2).
 - **Usage limit de Railway** al pasar a plan pago (§1).
+- **Acceso público del Postgres activado** (§5): la base quedó expuesta a Internet para el backup
+  diario. Riesgo aceptado (contraseña random + SSL). Si se sospecha filtración de la connection
+  string, rotar la contraseña del Postgres en Railway y actualizar el secret.
 - **Opcional:** proxiar el apex para activar la capa perimetral de Cloudflare (§3).
+
+## 5. Backups de la base de datos (desde 29/12)
+
+Backup **automático diario** de la base de **producción**, gratis, por **GitHub Actions**.
+
+- **Repo privado** `github.com/ErikGaston/verde-oliva-backups` (separado del repo del código, que es
+  **público**). Un solo archivo: `.github/workflows/backup.yml`.
+- **Qué hace:** todas las noches a las **03:00 de Córdoba** (`cron '0 6 * * *'` = 06:00 UTC) corre
+  `pg_dump --format=custom` contra la base de producción y sube el resultado como **artifact**
+  (`verde-oliva-backup`), con retención **30 días**. También se puede correr a mano
+  (`workflow_dispatch`) desde la pestaña **Actions**.
+- **Credencial:** el secret `PROD_DATABASE_URL` del repo (la URL **pública** de Railway,
+  `…proxy.rlwy.net`). Lo cargó Erik; no está en el código.
+- **Restaurar:** bajar el `.dump` de Actions → el run → Artifacts, y `pg_restore` contra la base destino.
+- **Por qué repo aparte y privado:** el dump tiene datos de clientes (PII). En el repo del código, que
+  es público, los artifacts serían descargables por cualquiera; repo privado = artifacts solo accesibles
+  por Erik.
+- Verificado 29/12: run manual #1 **Success**, 1 artifact generado.
+
+### Acceso público del Postgres (requisito del backup)
+Para que GitHub (externo a Railway) pueda conectarse a la base, se activó **"Public access"** del
+Postgres en Railway (TCP proxy, host `…proxy.rlwy.net`, 29/12). Antes la base solo era alcanzable por
+la red interna de Railway.
+- **Riesgo aceptado por Erik (29/12):** el puerto de la base queda expuesto a Internet. Mitigación: la
+  **contraseña de Railway es larga y aleatoria** + **SSL**; la connection string vive solo en las
+  variables de Railway (privadas) y en el secret de GitHub (encriptado, repo privado). El tráfico
+  público se factura como egress (despreciable para un dump chico).
+- **Si alguna vez se sospecha filtración:** rotar la contraseña del Postgres en Railway (regenera la
+  connection string) y actualizar el secret `PROD_DATABASE_URL`.
+- Alternativa evaluada y descartada por más compleja: correr el `pg_dump` **dentro** de Railway (sin
+  exponer la base) y empujar el dump afuera — requería un token de escritura de GitHub dentro de
+  Railway y hacía crecer el repo sin fin con binarios.
+
+## 6. Monitoreo y alertas (desde 29/12) — todo gratis
+
+- **Deploy falla / servicio crashea → Railway.** Railway envía **mail por defecto** al owner
+  (`erikgastonmartinez@gmail.com`) cuando un deploy falla o el servicio se cae. No hay toggle que
+  activar; viene así de fábrica.
+- **El sitio no responde → UptimeRobot** (plan Free). Cuenta de Erik (registrada con GitHub). Monitor
+  HTTP sobre `https://somosverdeoliva.com.ar`, chequeo cada **5 min**, alerta por **email**. Detecta
+  caídas que Railway no ve (DNS, dominio, error general) aunque el servicio figure "online".
+  Panel: `dashboard.uptimerobot.com`.
+- **Diferido / mejoras:** **Sentry** (errores de código en runtime; toca el código + servicio externo);
+  **webhook de Railway a Telegram/Discord** para aviso **instantáneo** al celular en vez de mail.
