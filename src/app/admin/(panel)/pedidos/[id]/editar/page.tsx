@@ -114,8 +114,11 @@ async function ContenidoEditar({ idNum }: { idNum: number }) {
           : '',
   };
 
+  // La key sale de los datos: al reabrir un pedido recién editado, el router muestra
+  // primero su copia vieja; cuando llegan los nuevos, el carrito arranca de cero.
   return (
     <TomarPedido
+      key={JSON.stringify(inicial)}
       productos={productos}
       rubros={rubros}
       zonas={zonas}

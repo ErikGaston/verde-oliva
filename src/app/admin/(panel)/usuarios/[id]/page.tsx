@@ -57,7 +57,9 @@ async function ContenidoEditar({ id }: { id: number }) {
       </header>
 
       <div className="flex flex-1 flex-col px-7 pb-7 celular:px-4 celular:pb-6">
-        <FormUsuario usuario={usuario} />
+        {/* La key sale de los datos: al reabrir la pantalla recién guardada, el router
+            muestra primero su copia vieja; cuando llegan los nuevos, el form arranca de cero. */}
+        <FormUsuario key={JSON.stringify(usuario)} usuario={usuario} />
       </div>
     </div>
   );

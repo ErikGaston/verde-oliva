@@ -62,7 +62,9 @@ async function ContenidoEditar({ id }: { id: number }) {
       </header>
 
       <div className="no-sb flex-1 overflow-y-auto px-7 pb-7 celular:px-4 celular:pb-6">
-        <FormProducto producto={producto} rubros={rubros} />
+        {/* La key sale de los datos: al reabrir la pantalla recién guardada, el router
+            muestra primero su copia vieja; cuando llegan los nuevos, el form arranca de cero. */}
+        <FormProducto key={JSON.stringify(producto)} producto={producto} rubros={rubros} />
       </div>
     </div>
   );

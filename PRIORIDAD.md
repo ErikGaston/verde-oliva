@@ -467,5 +467,12 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   - **Cómo se probó:** `tsc`/`lint`/`build` ✓, 199 tests, CI ✓, y cada pantalla con la app corriendo contra
     una base local descartable (alta, edición, errores, baja y permisos). **No se vio en un navegador ni en un
     celular reales, ni se oyó el sonido.**
-  - **Sigue pendiente**, por decisión del 28/12: en los forms de productos, usuarios, zonas y empleados, al
-    reabrir uno recién editado puede aparecer el valor viejo.
+  - Los forms que al reabrirse mostraban el valor viejo (decisión del 28/12 de dejarlo para después) se
+    corrigieron el mismo 29/12, en la revisión de React de abajo.
+- **2026-12-29** — **Revisión de React y skeletons** (pedido de Erik: "tenemos bien el skeleton loader en
+  todo? Revisemos la doc de react que lo usemos todo bien"), contra la documentación de Next 16.5.3 y React
+  19.3.1, directo en `development`, un commit por tema:
+  - **Fichaje** (`f776319`): el PIN y el resultado de un empleado ya no le quedan a la vista al siguiente.
+  - **Datos viejos al reabrir**: editar un pedido, producto, empleado o usuario recién guardado mostraba los
+    datos de antes, y volver a guardar pisaba el cambio. Es el hallazgo del 28/12: se resolvió con una `key`
+    que sale de los datos del registro.
