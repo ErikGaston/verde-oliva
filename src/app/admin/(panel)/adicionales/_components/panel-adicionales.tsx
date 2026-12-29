@@ -2,6 +2,7 @@
 
 import {
   useActionState,
+  useId,
   useOptimistic,
   useRef,
   useState,
@@ -71,6 +72,7 @@ function aplicar(lista: Adicional[], cambio: Cambio): Adicional[] {
 }
 
 export function PanelAdicionales({ adicionales: guardados }: { adicionales: Adicional[] }) {
+  const id = useId();
   const [estado, action, pendiente] = useActionState(guardarAdicional, estadoInicial);
   const [borrador, setBorrador] = useState<Borrador>(VACIO);
   const editando = borrador.id !== null;
@@ -200,11 +202,11 @@ export function PanelAdicionales({ adicionales: guardados }: { adicionales: Adic
         <form action={action} className="mt-4 space-y-4">
           <input type="hidden" name="id" value={borrador.id ?? ''} readOnly />
           <div>
-            <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">
+            <label htmlFor={`${id}-nombre`} className="text-[13px] font-semibold text-muted">
               Nombre del adicional
             </label>
             <input
-              id="nombre"
+              id={`${id}-nombre`}
               name="nombre"
               value={borrador.nombre}
               onChange={(e) => setBorrador((prev) => ({ ...prev, nombre: e.target.value }))}
@@ -217,13 +219,13 @@ export function PanelAdicionales({ adicionales: guardados }: { adicionales: Adic
           </div>
 
           <div>
-            <label htmlFor="precio" className="text-[13px] font-semibold text-muted">
+            <label htmlFor={`${id}-precio`} className="text-[13px] font-semibold text-muted">
               Precio
             </label>
             <div className="mt-1.5 flex h-[52px] items-center rounded-xl border border-line bg-cream px-4 focus-within:border-olive-400">
               <span className="mr-1 text-[16px] font-semibold text-muted">$</span>
               <input
-                id="precio"
+                id={`${id}-precio`}
                 name="precio"
                 inputMode="numeric"
                 value={borrador.precio}

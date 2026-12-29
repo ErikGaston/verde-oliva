@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useRef, useState, type ComponentProps } from 'react';
+import { useActionState, useId, useRef, useState, type ComponentProps } from 'react';
 import { precioCorto } from '@/lib/dinero';
 import { conservarLoEscrito } from '@/lib/formulario';
 import { llevarAlFormEnCelular } from '../../_components/llevar-al-form';
@@ -43,6 +43,7 @@ function PlusIcon(props: ComponentProps<'svg'>) {
 }
 
 export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
+  const id = useId();
   const [estado, action, pendiente] = useActionState(guardarZona, estadoInicial);
   const [estadoBaja, accionBaja, eliminando] = useActionState(eliminarZona, estadoInicial);
   const [estadoActiva, accionActiva, cambiandoActiva] = useActionState(
@@ -168,11 +169,11 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
         <form onReset={conservarLoEscrito} action={action} className="mt-4 space-y-4">
           {editando && <input type="hidden" name="id" value={editando.id} readOnly />}
           <div>
-            <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">
+            <label htmlFor={`${id}-nombre`} className="text-[13px] font-semibold text-muted">
               Nombre de la zona
             </label>
             <input
-              id="nombre"
+              id={`${id}-nombre`}
               name="nombre"
               key={`nombre-${editando?.id ?? 'nuevo'}-${gen}`}
               defaultValue={editando?.nombre ?? ''}
@@ -183,13 +184,13 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
           </div>
 
           <div>
-            <label htmlFor="costo" className="text-[13px] font-semibold text-muted">
+            <label htmlFor={`${id}-costo`} className="text-[13px] font-semibold text-muted">
               Precio de envío
             </label>
             <div className="mt-1.5 flex h-[52px] items-center rounded-xl border border-line bg-cream px-4 focus-within:border-olive-400">
               <span className="mr-1 text-[16px] font-semibold text-muted">$</span>
               <input
-                id="costo"
+                id={`${id}-costo`}
                 name="costo"
                 inputMode="numeric"
                 key={`costo-${editando?.id ?? 'nuevo'}-${gen}`}

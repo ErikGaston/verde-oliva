@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, useId } from 'react';
 import { conservarLoEscrito } from '@/lib/formulario';
 import { eliminarEmpleado, guardarEmpleado, type ResultadoEmpleado } from '../acciones';
 import type { EmpleadoMuestra } from '../_datos-muestra';
@@ -17,6 +17,7 @@ export function FormEmpleado({
   usuarios: UsuarioMuestra[];
 }) {
   const esEdicion = empleado !== undefined;
+  const id = useId();
   const [guardado, accionGuardar, guardando] = useActionState(guardarEmpleado, INICIAL);
   const [borrado, accionEliminar, eliminando] = useActionState(eliminarEmpleado, INICIAL);
 
@@ -26,18 +27,18 @@ export function FormEmpleado({
   return (
     <div className="flex w-full flex-1 flex-col rounded-2xl border border-line bg-surface p-7 celular:p-4">
       {esEdicion && (
-        <form id="form-eliminar-empleado" action={accionEliminar} className="hidden">
+        <form id={`${id}-form-eliminar-empleado`} action={accionEliminar} className="hidden">
           <input type="hidden" name="id" value={empleado.id} readOnly />
         </form>
       )}
 
-      <form id="form-empleado" onReset={conservarLoEscrito} action={accionGuardar} className="grid grid-cols-2 gap-5 celular:grid-cols-1">
+      <form id={`${id}-form-empleado`} onReset={conservarLoEscrito} action={accionGuardar} className="grid grid-cols-2 gap-5 celular:grid-cols-1">
         {esEdicion && <input type="hidden" name="id" value={empleado.id} readOnly />}
 
         <div>
-          <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">Nombre</label>
+          <label htmlFor={`${id}-nombre`} className="text-[13px] font-semibold text-muted">Nombre</label>
           <input
-            id="nombre"
+            id={`${id}-nombre`}
             name="nombre"
             defaultValue={empleado?.nombre ?? ''}
             className="mt-1.5 h-[52px] w-full rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
@@ -46,9 +47,9 @@ export function FormEmpleado({
         </div>
 
         <div>
-          <label htmlFor="pin" className="text-[13px] font-semibold text-muted">PIN de fichaje</label>
+          <label htmlFor={`${id}-pin`} className="text-[13px] font-semibold text-muted">PIN de fichaje</label>
           <input
-            id="pin"
+            id={`${id}-pin`}
             name="pin"
             type="password"
             inputMode="numeric"
@@ -64,10 +65,10 @@ export function FormEmpleado({
         </div>
 
         <div>
-          <label htmlFor="usuarioId" className="text-[13px] font-semibold text-muted">Usuario del sistema</label>
+          <label htmlFor={`${id}-usuarioId`} className="text-[13px] font-semibold text-muted">Usuario del sistema</label>
           <div className="relative mt-1.5">
             <select
-              id="usuarioId"
+              id={`${id}-usuarioId`}
               name="usuarioId"
               defaultValue={empleado?.usuarioId ? String(empleado.usuarioId) : ''}
               className="h-[52px] w-full appearance-none rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
@@ -89,9 +90,9 @@ export function FormEmpleado({
 
         <div>
           <span className="text-[13px] font-semibold text-muted">Estado</span>
-          <label htmlFor="activo" className="mt-1.5 flex h-[52px] cursor-pointer items-center gap-3 rounded-xl border border-line bg-cream px-4">
+          <label htmlFor={`${id}-activo`} className="mt-1.5 flex h-[52px] cursor-pointer items-center gap-3 rounded-xl border border-line bg-cream px-4">
             <input
-              id="activo"
+              id={`${id}-activo`}
               name="activo"
               type="checkbox"
               defaultChecked={empleado?.activo ?? true}
@@ -117,7 +118,7 @@ export function FormEmpleado({
         {esEdicion ? (
           <button
             type="submit"
-            form="form-eliminar-empleado"
+            form={`${id}-form-eliminar-empleado`}
             disabled={eliminando}
             className="flex h-12 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold text-terra celular:justify-center disabled:opacity-50"
           >
@@ -138,7 +139,7 @@ export function FormEmpleado({
           </Link>
           <button
             type="submit"
-            form="form-empleado"
+            form={`${id}-form-empleado`}
             disabled={guardando}
             className="h-12 rounded-xl bg-olive-600 px-7 font-display text-[15px] font-bold text-cream disabled:opacity-50"
           >

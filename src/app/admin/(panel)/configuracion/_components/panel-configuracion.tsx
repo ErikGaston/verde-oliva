@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useState } from 'react';
+import { useActionState, useId, useState } from 'react';
 import { horaAMinutos, minutosAHora } from '@/lib/horarios';
 import type { ConfigLocalInput } from '@/lib/validaciones/config';
 import { guardarConfig, type ResultadoConfig } from '../acciones';
@@ -63,6 +63,7 @@ export function PanelConfiguracion({
   // Cambia cuando cambia lo guardado; null si nunca se guardó.
   version: string | null;
 }) {
+  const id = useId();
   const [estado, action, pendiente] = useActionState(guardarConfig, estadoInicial);
   const [borrador, setBorrador] = useState(() => borradorDesde(config));
   // Al guardar (acá o en otra terminal) llega una versión nueva: el form pasa a
@@ -114,9 +115,9 @@ export function PanelConfiguracion({
             <h2 className="font-display text-[16px] font-bold tracking-tight">Datos del local</h2>
             <div className="mt-4 space-y-4">
               <div>
-                <label htmlFor="nombre" className={etiqueta}>Nombre del local</label>
+                <label htmlFor={`${id}-nombre`} className={etiqueta}>Nombre del local</label>
                 <input
-                  id="nombre"
+                  id={`${id}-nombre`}
                   name="nombre"
                   value={borrador.nombre}
                   onChange={(e) => cambiar({ nombre: e.target.value })}
@@ -126,9 +127,9 @@ export function PanelConfiguracion({
                 {errores.nombre && <p role="alert" className={errorTxt}>{errores.nombre}</p>}
               </div>
               <div>
-                <label htmlFor="direccion" className={etiqueta}>Dirección</label>
+                <label htmlFor={`${id}-direccion`} className={etiqueta}>Dirección</label>
                 <input
-                  id="direccion"
+                  id={`${id}-direccion`}
                   name="direccion"
                   value={borrador.direccion}
                   onChange={(e) => cambiar({ direccion: e.target.value })}
@@ -146,9 +147,9 @@ export function PanelConfiguracion({
             <h2 className="font-display text-[16px] font-bold tracking-tight">Pedidos y contacto</h2>
             <div className="mt-4 space-y-4">
               <div>
-                <label htmlFor="whatsapp" className={etiqueta}>WhatsApp destino del pedido</label>
+                <label htmlFor={`${id}-whatsapp`} className={etiqueta}>WhatsApp destino del pedido</label>
                 <input
-                  id="whatsapp"
+                  id={`${id}-whatsapp`}
                   name="whatsapp"
                   inputMode="tel"
                   value={borrador.whatsapp}
@@ -160,11 +161,11 @@ export function PanelConfiguracion({
                 {errores.whatsapp && <p role="alert" className={errorTxt}>{errores.whatsapp}</p>}
               </div>
               <div>
-                <label htmlFor="minimo" className={etiqueta}>Mínimo de pedido (envíos)</label>
+                <label htmlFor={`${id}-minimo`} className={etiqueta}>Mínimo de pedido (envíos)</label>
                 <div className="mt-1.5 flex h-[52px] items-center rounded-xl border border-line bg-cream px-4 focus-within:border-olive-400">
                   <span className="mr-1 text-[16px] font-semibold text-muted">$</span>
                   <input
-                    id="minimo"
+                    id={`${id}-minimo`}
                     name="minimo"
                     inputMode="numeric"
                     value={borrador.minimo}

@@ -494,3 +494,9 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   - **Avisos de espera**: guardar una zona o un adicional, eliminar desde un form, salir y confirmar un fichaje
     dicen que están trabajando. Los errores de Zonas, Adicionales y Configuración se anuncian a los lectores de
     pantalla, como en los demás forms.
+  - **Ids de los forms** con `useId`: Next deja guardadas en la página las últimas pantallas visitadas y se
+    repetían (`nombre`, `form-producto`…). No fallaba; es preventivo.
+  - **Cómo se probó:** `tsc`/`lint`/`build` ✓, 202 tests, y la app corriendo contra una base local descartable,
+    manejada por script (altas, ediciones, errores, bajas, fichaje, navegación con la base demorada y con usuario
+    operador). **No se vio en un navegador real**: falta mirar en un celular y en la POS que nada salte cuando
+    llegan los datos.

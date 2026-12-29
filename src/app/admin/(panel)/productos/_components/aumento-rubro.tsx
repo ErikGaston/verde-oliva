@@ -1,6 +1,6 @@
 'use client';
 
-import { useActionState, useMemo, useState } from 'react';
+import { useActionState, useId, useMemo, useState } from 'react';
 import { pesosACentavos, precioCorto } from '@/lib/dinero';
 import { conservarLoEscrito } from '@/lib/formulario';
 import { aplicarAumento, type Aumento } from '@/lib/precios/aumento';
@@ -32,6 +32,7 @@ export function AumentoRubro({
   productos: ProductoAdmin[];
   rubros: readonly Rubro[];
 }) {
+  const id = useId();
   const rubrosConConteo = useMemo(
     () =>
       rubros
@@ -72,10 +73,10 @@ export function AumentoRubro({
         <input type="hidden" name="rubroId" value={rubroId ?? ''} readOnly />
         <div className="space-y-5">
           <div>
-            <label htmlFor="rubro" className="text-[13px] font-semibold text-muted">Rubro</label>
+            <label htmlFor={`${id}-rubro`} className="text-[13px] font-semibold text-muted">Rubro</label>
             <div className="relative mt-1.5">
               <select
-                id="rubro"
+                id={`${id}-rubro`}
                 value={rubroId ?? ''}
                 onChange={(e) => setRubroId(e.target.value ? Number(e.target.value) : null)}
                 className="h-[52px] w-full appearance-none rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
@@ -110,11 +111,11 @@ export function AumentoRubro({
           </div>
 
           <div>
-            <label htmlFor="valor" className="text-[13px] font-semibold text-muted">Valor</label>
+            <label htmlFor={`${id}-valor`} className="text-[13px] font-semibold text-muted">Valor</label>
             <div className="mt-1.5 flex h-[52px] items-center rounded-xl border border-line bg-cream px-4 focus-within:border-olive-400">
               {tipo === 'monto' && <span className="mr-1 text-[18px] font-semibold text-muted">$</span>}
               <input
-                id="valor"
+                id={`${id}-valor`}
                 name="valor"
                 inputMode="numeric"
                 value={valor}
