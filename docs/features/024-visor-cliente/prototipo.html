@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VO-34 — Visor al cliente (prototipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --olive-400:#8ca45f; --olive-500:#6f8a43; --olive-600:#566d33;
+    --olive-700:#43552a; --olive-800:#374525; --olive-900:#2f3a22;
+    --cream:#faf7f0; --ink:#26231d; --line:#eae3d6; --accent:#c98a1a;
+    --wa:#25d366;
+    --sans:"Space Grotesk",system-ui,sans-serif;
+    --display:"Bricolage Grotesque",system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans); background:var(--olive-900); color:var(--cream);
+    overflow:hidden;
+  }
+  /* El visor ocupa toda la pantalla (landscape de la 2ª pantalla) */
+  .visor{
+    position:relative; height:100vh; width:100vw;
+    background:radial-gradient(130% 100% at 85% 0%, var(--olive-700) 0%, var(--olive-800) 42%, var(--olive-900) 100%);
+    display:flex; flex-direction:column;
+  }
+  .marca{
+    position:absolute; top:clamp(14px,2.4vh,26px); left:clamp(18px,2.6vw,38px);
+    display:flex; align-items:center; gap:.7rem; z-index:3;
+  }
+  .sello{
+    width:clamp(34px,3.4vw,46px); height:clamp(34px,3.4vw,46px); border-radius:999px;
+    border:2px solid var(--cream); display:grid; place-items:center;
+    font-family:var(--display); font-weight:800; font-size:clamp(14px,1.5vw,20px);
+    color:var(--cream);
+  }
+  .marca b{font-family:var(--display); font-weight:800; font-size:clamp(16px,1.7vw,22px); letter-spacing:.01em; line-height:1}
+  .marca span{display:block; font-size:clamp(9px,.9vw,12px); letter-spacing:.22em; color:rgba(250,247,240,.65); text-transform:uppercase; margin-top:2px}
+
+  .pane{display:none; flex:1}
+  .pane.on{display:flex}
+
+  /* ---------- IDLE ---------- */
+  #idle{flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:clamp(18px,3vh,34px); padding:4vh 4vw}
+  #idle .logo{font-family:var(--display); font-weight:800; font-size:clamp(44px,8vw,116px); line-height:.95; letter-spacing:-.01em}
+  #idle .sub{font-size:clamp(11px,1.3vw,16px); letter-spacing:.34em; text-transform:uppercase; color:rgba(250,247,240,.7)}
+  #idle .tag{font-family:var(--display); font-weight:600; font-size:clamp(20px,3vw,40px); color:var(--olive-300,#aec088)}
+  .qrcard{
+    background:var(--cream); color:var(--ink); border-radius:22px; padding:clamp(16px,2vw,26px);
+    display:flex; align-items:center; gap:clamp(16px,2vw,28px); box-shadow:0 24px 60px rgba(0,0,0,.35);
+    max-width:min(760px,86vw);
+  }
+  .qr{width:clamp(120px,13vw,180px); height:clamp(120px,13vw,180px); flex:none}
+  .qrcard .txt{text-align:left}
+  .qrcard .txt b{font-family:var(--display); font-weight:800; font-size:clamp(18px,2vw,28px); display:block; line-height:1.05}
+  .qrcard .txt p{color:var(--muted,#6f6a60); font-size:clamp(12px,1.2vw,16px); margin-top:.35rem}
+  .qrcard .wa{display:inline-flex; align-items:center; gap:.45rem; margin-top:.7rem; font-weight:700; color:var(--waink,#128c7e); font-size:clamp(13px,1.3vw,18px)}
+  .qrcard .wa i{width:18px;height:18px;border-radius:5px;background:var(--wa);display:inline-block}
+  #idle .destacados{display:flex; gap:clamp(10px,1.4vw,20px); flex-wrap:wrap; justify-content:center; color:rgba(250,247,240,.82); font-weight:500; font-size:clamp(13px,1.4vw,20px)}
+  #idle .destacados span{background:rgba(250,247,240,.09); border:1px solid rgba(250,247,240,.16); padding:.4rem .95rem; border-radius:999px}
+
+  /* ---------- EN VIVO ---------- */
+  #vivo{flex-direction:row; padding:clamp(70px,10vh,96px) clamp(22px,3vw,44px) clamp(22px,3vh,40px)}
+  #vivo .lista{flex:1.25; display:flex; flex-direction:column; min-width:0}
+  #vivo .lista h2{font-family:var(--display); font-weight:800; font-size:clamp(18px,2vw,30px); color:rgba(250,247,240,.9); margin-bottom:clamp(8px,1.4vh,16px)}
+  #vivo .items{flex:1; overflow:hidden; display:flex; flex-direction:column; gap:clamp(4px,.8vh,10px)}
+  .item{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:clamp(10px,1.4vw,20px); padding:clamp(8px,1.4vh,16px) clamp(6px,.8vw,12px); border-bottom:1px solid rgba(250,247,240,.1)}
+  .item .q{min-width:clamp(40px,4vw,56px); text-align:center; font-family:var(--display); font-weight:800; font-size:clamp(18px,2.1vw,30px); background:var(--olive-600); border-radius:12px; padding:.15rem .3rem}
+  .item .n{font-size:clamp(16px,1.9vw,27px); font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .item .n small{display:block; color:rgba(250,247,240,.55); font-size:clamp(11px,1.1vw,15px); font-weight:400}
+  .item .s{font-family:var(--display); font-weight:700; font-size:clamp(16px,1.8vw,26px); color:var(--cream); white-space:nowrap}
+  #vivo .panel{flex:.85; max-width:420px; margin-left:clamp(16px,2vw,34px); background:rgba(0,0,0,.18); border:1px solid rgba(250,247,240,.14); border-radius:22px; padding:clamp(16px,2vw,30px); display:flex; flex-direction:column; justify-content:flex-end}
+  #vivo .panel .row{display:flex; justify-content:space-between; align-items:baseline; color:rgba(250,247,240,.82); font-size:clamp(14px,1.5vw,20px); padding:.35rem 0}
+  #vivo .panel .total{margin-top:clamp(10px,1.6vh,18px); padding-top:clamp(10px,1.6vh,18px); border-top:2px solid rgba(250,247,240,.2)}
+  #vivo .panel .total .lbl{font-size:clamp(13px,1.3vw,17px); letter-spacing:.2em; text-transform:uppercase; color:rgba(250,247,240,.7)}
+  #vivo .panel .total .val{font-family:var(--display); font-weight:800; font-size:clamp(44px,6vw,92px); line-height:.95; color:var(--cream)}
+  #vivo .pago{margin-top:clamp(10px,1.6vh,18px); background:rgba(201,138,26,.16); border:1px solid rgba(201,138,26,.45); border-radius:14px; padding:clamp(10px,1.3vw,16px)}
+  #vivo .pago .row{color:var(--cream)}
+  #vivo .pago .vuelto b{font-family:var(--display); font-weight:800; font-size:clamp(20px,2.2vw,32px); color:var(--accent)}
+
+  /* ---------- GRACIAS ---------- */
+  #gracias{flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:clamp(14px,2.4vh,28px)}
+  #gracias .check{width:clamp(96px,11vw,150px); height:clamp(96px,11vw,150px); border-radius:999px; background:var(--olive-500); display:grid; place-items:center; box-shadow:0 0 0 clamp(10px,1.4vw,20px) rgba(111,138,67,.25)}
+  #gracias .check svg{width:52%; height:52%}
+  #gracias h1{font-family:var(--display); font-weight:800; font-size:clamp(46px,8vw,120px); line-height:.95}
+  #gracias .ped{font-family:var(--display); font-weight:600; font-size:clamp(24px,3.4vw,52px); color:var(--olive-300,#aec088)}
+  #gracias p{color:rgba(250,247,240,.7); font-size:clamp(14px,1.5vw,22px)}
+
+  /* ---------- switch de demo (NO es parte del producto) ---------- */
+  .demo{position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:10; display:flex; gap:6px; background:rgba(0,0,0,.55); padding:6px; border-radius:999px; backdrop-filter:blur(6px)}
+  .demo button{font-family:var(--sans); font-size:13px; font-weight:600; color:#fff; background:transparent; border:0; padding:8px 16px; border-radius:999px; cursor:pointer}
+  .demo button.on{background:var(--olive-500)}
+  .demo .lbl{color:rgba(255,255,255,.5); font-size:11px; align-self:center; padding:0 8px 0 4px}
+</style>
+</head>
+<body>
+<div class="visor">
+  <div class="marca">
+    <div class="sello">VO</div>
+    <div><b>Verde Oliva</b><span>Casa de comidas</span></div>
+  </div>
+
+  <!-- IDLE -->
+  <section id="idle" class="pane on">
+    <div>
+      <div class="logo">Verde Oliva</div>
+      <div class="sub">Casa de comidas</div>
+    </div>
+    <div class="tag">Recién hecho cada noche</div>
+    <div class="qrcard">
+      <svg class="qr" id="qr" viewBox="0 0 29 29" shape-rendering="crispEdges" aria-label="QR al WhatsApp"></svg>
+      <div class="txt">
+        <b>Pedí la próxima<br/>desde tu casa</b>
+        <p>Escaneá con la cámara y armá tu pedido.</p>
+        <span class="wa"><i></i> WhatsApp 351 388-1552</span>
+      </div>
+    </div>
+    <div class="destacados"><span>Lomos</span><span>Pizzas</span><span>Empanadas</span><span>Papas</span></div>
+  </section>
+
+  <!-- EN VIVO -->
+  <section id="vivo" class="pane">
+    <div class="lista">
+      <h2>Tu pedido</h2>
+      <div class="items">
+        <div class="item"><span class="q">2</span><span class="n">Lomo completo</span><span class="s">$17.000</span></div>
+        <div class="item"><span class="q">1</span><span class="n">Pizza muzzarella<small>+ aceitunas</small></span><span class="s">$9.500</span></div>
+        <div class="item"><span class="q">1</span><span class="n">Papas con cheddar</span><span class="s">$6.200</span></div>
+        <div class="item"><span class="q">12</span><span class="n">Empanadas (carne/jq)</span><span class="s">$10.800</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="row"><span>Subtotal</span><span>$43.500</span></div>
+      <div class="row"><span>Envío · Barrio Mi Valle Golf</span><span>$1.500</span></div>
+      <div class="total">
+        <div class="lbl">Total</div>
+        <div class="val">$45.000</div>
+      </div>
+      <div class="pago">
+        <div class="row"><span>Paga con (efectivo)</span><span>$50.000</span></div>
+        <div class="row vuelto"><span>Su vuelto</span><b>$5.000</b></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GRACIAS -->
+  <section id="gracias" class="pane">
+    <div class="check"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5l5 5L20 6.5" stroke="#faf7f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1>¡Gracias!</h1>
+    <div class="ped">Pedido #1043</div>
+    <p>Te avisamos cuando esté listo.</p>
+  </section>
+</div>
+
+<div class="demo">
+  <span class="lbl">Demo:</span>
+  <button data-p="idle" class="on">Idle</button>
+  <button data-p="vivo">En vivo</button>
+  <button data-p="gracias">Gracias</button>
+</div>
+
+<script>
+  // Faux-QR solo para el prototipo (el real se genera del wa.me en desarrollo).
+  (function(){
+    const N=29, svg=document.getElementById('qr'); let s='';
+    const finder=(x,y)=>{for(let i=0;i<7;i++)for(let j=0;j<7;j++){const b=i===0||i===6||j===0||j===6||(i>=2&&i<=4&&j>=2&&j<=4);if(b)s+=`<rect x="${x+j}" y="${y+i}" width="1" height="1" fill="#26231d"/>`;}};
+    let seed=7;const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+    for(let y=0;y<N;y++)for(let x=0;x<N;x++){const inF=(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);if(inF)continue;if(rnd()>0.56)s+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#26231d"/>`;}
+    finder(0,0);finder(N-7,0);finder(0,N-7);
+    svg.innerHTML='<rect width="29" height="29" fill="#faf7f0"/>'+s;
+  })();
+  // Switch de demo
+  const panes=['idle','vivo','gracias'];
+  document.querySelectorAll('.demo button').forEach(b=>b.addEventListener('click',()=>{
+    const p=b.dataset.p;
+    panes.forEach(id=>document.getElementById(id).classList.toggle('on',id===p));
+    document.querySelectorAll('.demo button').forEach(x=>x.classList.toggle('on',x===b));
+  }));
+</script>
+</body>
+</html>

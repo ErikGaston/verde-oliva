@@ -12,6 +12,8 @@ import type { Adicional } from '@/lib/db/adicionales';
 import type { ProductoAdmin } from '@/lib/db/productos';
 import type { ZonaAdmin } from '@/lib/db/zonas';
 import { rubrosVisibles, type Rubro } from '@/lib/rubros/rubros';
+import { construirItemsVisor, type EstadoVisor } from '@/lib/mostrador/canal';
+import { useEmisorVisor } from '@/lib/mostrador/usar-emisor';
 
 const INICIAL: ResultadoPedido = { estado: 'inicial' };
 type Origen = 'mostrador' | 'telefono' | 'whatsapp';
@@ -149,6 +151,38 @@ export function TomarPedido({
     clienteConocido !== null &&
     clienteNombre === clienteConocido.nombre &&
     (!entregaDomicilio || direccion === (clienteConocido.direccion ?? ''));
+
+  // Visor al cliente (VO-34): el pedido se refleja en la 2ª pantalla de la POS por
+  // BroadcastChannel. Con el carrito vacío, el visor queda en idle (marca + QR). Se
+  // arma en cada render (barato) y el emisor deduplica antes de enviar. Al EDITAR no
+  // se refleja: el cliente que edita un pedido (p. ej. telefónico) no suele estar en
+  // el mostrador, así que no mostramos sus datos a quien esté enfrente.
+  const estadoVisor: EstadoVisor =
+    esEditar || items.length === 0
+      ? { tipo: 'idle' }
+      : {
+          tipo: 'armando',
+          items: construirItemsVisor(
+            items.map((i) => ({
+              nombre: i.nombre,
+              cantidad: i.cantidad,
+              precioUnitarioCentavos: i.precioCentavos,
+              adicionales: i.adicionales,
+            })),
+          ),
+          subtotalCentavos: subtotal,
+          envioCentavos: costoEnvio,
+          zonaNombre: entregaDomicilio ? (zona?.nombre ?? null) : null,
+          descuentoCentavos,
+          recargoCentavos,
+          totalCentavos: total,
+          pago: {
+            formaPago,
+            pagaConCentavos: pagaConCargado ? pagaConCentavos : null,
+            vueltoCentavos: pagaConCargado && alcanza ? vuelto : null,
+          },
+        };
+  useEmisorVisor(estadoVisor);
 
   function cambiarTelefono(valor: string) {
     setClienteTelefono(valor);

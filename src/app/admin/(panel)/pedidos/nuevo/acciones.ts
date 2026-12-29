@@ -120,8 +120,9 @@ export async function cerrarPedido(
 
   // La cola se revalida para que el pedido nuevo aparezca al volver a la lista.
   revalidatePath('/admin/pedidos');
-  // Al detalle del pedido guardado, donde se imprimen las dos copias (VO-11).
-  redirect(`/admin/pedidos/${id}`);
+  // Al detalle del pedido guardado, donde se imprimen las dos copias (VO-11). El
+  // ?confirmado=1 dispara el "¡Gracias!" en el visor al cliente (VO-34).
+  redirect(`/admin/pedidos/${id}?confirmado=1`);
 }
 
 /**
@@ -205,5 +206,6 @@ export async function editarPedido(
 
   revalidatePath('/admin/pedidos');
   revalidatePath(`/admin/pedidos/${id}`);
+  // Editar no es una venta nueva: no dispara el "¡Gracias!" del visor (VO-34).
   redirect(`/admin/pedidos/${id}`);
 }
