@@ -27,22 +27,42 @@ function useActivo(): boolean {
   return useSyncExternalStore(suscribir, leer, () => false);
 }
 
-// Un AudioContext único, reusado entre bips. Los navegadores exigen un gesto
-// del usuario para arrancarlo: se crea/resume al tocar el toggle, y después
-// queda disponible para sonar solo cuando entra un pedido.
+// Un AudioContext único, reusado entre bips. Los navegadores lo dejan suspendido hasta
+// que alguien toca la página: después de recargar, el aviso puede estar activado y no
+// sonar. Por eso se sigue su estado y el botón lo dice, en vez de fallar callado.
 let ctx: AudioContext | null = null;
 
 function obtenerCtx(): AudioContext | null {
   if (typeof window === 'undefined' || !window.AudioContext) return null;
   if (!ctx) ctx = new AudioContext();
-  if (ctx.state === 'suspended') void ctx.resume();
   return ctx;
 }
 
-// Dos pulsos cortos, como una campanita de mostrador. Sin archivo de audio.
-function sonar(): void {
+function suscribirAudio(cb: () => void): () => void {
   const c = obtenerCtx();
-  if (!c) return;
+  if (!c) return () => {};
+  // Cualquier toque en la página alcanza para habilitarlo.
+  const habilitar = () => {
+    if (c.state === 'suspended') void c.resume();
+  };
+  c.addEventListener('statechange', cb);
+  window.addEventListener('pointerdown', habilitar);
+  return () => {
+    c.removeEventListener('statechange', cb);
+    window.removeEventListener('pointerdown', habilitar);
+  };
+}
+
+function useAudioListo(): boolean {
+  return useSyncExternalStore(
+    suscribirAudio,
+    () => ctx?.state === 'running',
+    () => true,
+  );
+}
+
+// Dos pulsos cortos, como una campanita de mostrador. Sin archivo de audio.
+function sonar(c: AudioContext): void {
   const ahora = c.currentTime;
   for (const [i, freq] of [880, 1320].entries()) {
     const osc = c.createOscillator();
@@ -62,19 +82,24 @@ function sonar(): void {
 
 /** Suena si el operador dejó el aviso activado en esta terminal. Lo llama la cola. */
 export function sonarSiEstaActivo(): void {
-  if (leer()) sonar();
+  const c = obtenerCtx();
+  if (c?.state === 'running' && leer()) sonar(c);
 }
 
 export function AvisoSonoro() {
   const activo = useActivo();
+  const audioListo = useAudioListo();
+  const faltaTocar = activo && !audioListo;
 
   function alternar(): void {
-    const nuevo = !leer();
+    // Activado pero sin permiso para sonar: este toque lo habilita, no lo apaga.
+    const nuevo = faltaTocar || !leer();
     localStorage.setItem(CLAVE, nuevo ? '1' : '0');
     window.dispatchEvent(new Event(EVENTO));
     // El click es el gesto que habilita el audio; al activar, un bip de prueba
     // confirma que suena y a qué volumen.
-    if (nuevo) sonar();
+    const c = nuevo ? obtenerCtx() : null;
+    if (c) void c.resume().then(() => sonar(c));
   }
 
   return (
@@ -83,14 +108,18 @@ export function AvisoSonoro() {
       onClick={alternar}
       aria-pressed={activo}
       title={
-        activo
-          ? 'Aviso sonoro activado — suena cuando entra un pedido nuevo. Tocá para silenciar.'
-          : 'Activar aviso sonoro de pedidos nuevos'
+        faltaTocar
+          ? 'El navegador no deja sonar hasta que toques la pantalla. Tocá para habilitarlo.'
+          : activo
+            ? 'Aviso sonoro activado — suena cuando entra un pedido nuevo. Tocá para silenciar.'
+            : 'Activar aviso sonoro de pedidos nuevos'
       }
       className={`flex h-12 items-center gap-2 rounded-xl border px-4 font-display text-[15px] font-bold transition-colors celular:justify-center celular:px-2 celular:whitespace-nowrap ${
-        activo
-          ? 'border-olive-600 bg-olive-600 text-cream'
-          : 'border-line bg-surface text-muted'
+        faltaTocar
+          ? 'border-amber bg-amber/10 text-amber'
+          : activo
+            ? 'border-olive-600 bg-olive-600 text-cream'
+            : 'border-line bg-surface text-muted'
       }`}
     >
       <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
@@ -108,7 +137,7 @@ export function AvisoSonoro() {
           </>
         )}
       </svg>
-      {activo ? 'Aviso: on' : 'Aviso: off'}
+      {faltaTocar ? 'Tocá para que suene' : activo ? 'Aviso: on' : 'Aviso: off'}
     </button>
   );
 }

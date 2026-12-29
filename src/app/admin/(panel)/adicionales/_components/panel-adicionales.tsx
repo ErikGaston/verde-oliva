@@ -164,6 +164,7 @@ export function PanelAdicionales({ adicionales: guardados }: { adicionales: Adic
                     });
                     llevarAlFormEnCelular(formRef.current);
                   }}
+                  disabled={pendiente}
                   aria-label={`Editar ${a.nombre}`}
                   className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream celular:h-11 celular:w-11"
                 >

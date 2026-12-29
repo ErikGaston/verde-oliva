@@ -38,10 +38,13 @@ async function ContenidoConfiguracion() {
   if (session?.user?.rol !== 'admin') redirect('/admin');
 
   const { guardadaEn, horarios, ...config } = await obtenerConfiguracion();
+  // "Cerrado hoy" se apaga solo con el cambio de jornada, sin que nadie guarde: entra en
+  // la versión para que una pantalla que quedó abierta no lo vuelva a prender.
+  const version = guardadaEn ? `${guardadaEn.toISOString()}|${config.cerradoHoy}` : null;
   return (
     <PanelConfiguracion
       config={{ ...config, horarios: horariosComoLista(horarios) }}
-      version={guardadaEn?.toISOString() ?? null}
+      version={version}
     />
   );
 }

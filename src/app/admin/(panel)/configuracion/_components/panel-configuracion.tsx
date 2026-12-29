@@ -60,7 +60,7 @@ export function PanelConfiguracion({
   version,
 }: {
   config: ConfigLocalInput;
-  // Cuándo se guardó lo que llega en `config`; null si nunca se guardó.
+  // Cambia cuando cambia lo guardado; null si nunca se guardó.
   version: string | null;
 }) {
   const [estado, action, pendiente] = useActionState(guardarConfig, estadoInicial);
