@@ -40,5 +40,4 @@ export const LOCAL = {
   whatsapp: '5493513881552',
   // Segundo número de pedidos (de la caja, confirmado por Erik 23/12/2026).
   telefono2Display: '351 240-8897',
-  costoEnvioCentavos: 120000, // $1.200
 } as const;

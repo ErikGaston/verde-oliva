@@ -72,6 +72,7 @@ export async function guardarZona(
   }
 
   revalidatePath('/admin/zonas');
+  revalidatePath('/menu');
   return { estado: 'ok' };
 }
 
@@ -104,5 +105,6 @@ export async function eliminarZona(
   }
 
   revalidatePath('/admin/zonas');
+  revalidatePath('/menu');
   return { estado: 'ok' };
 }

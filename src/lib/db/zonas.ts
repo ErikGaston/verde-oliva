@@ -29,6 +29,19 @@ export async function listarZonas(): Promise<ZonaAdmin[]> {
     .orderBy(asc(zonasEnvio.nombre), asc(zonasEnvio.id));
 }
 
+/** Las zonas a las que se está enviando, para que el cliente elija en el menú. */
+export async function listarZonasActivas(): Promise<Omit<ZonaAdmin, 'activa'>[]> {
+  return db
+    .select({
+      id: zonasEnvio.id,
+      nombre: zonasEnvio.nombre,
+      costoEnvioCentavos: zonasEnvio.costoEnvioCentavos,
+    })
+    .from(zonasEnvio)
+    .where(eq(zonasEnvio.activa, true))
+    .orderBy(asc(zonasEnvio.nombre), asc(zonasEnvio.id));
+}
+
 export async function crearZona(data: ZonaInput): Promise<ZonaAdmin> {
   const [zona] = await db
     .insert(zonasEnvio)

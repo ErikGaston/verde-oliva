@@ -22,6 +22,8 @@ export interface PedidoWhatsApp {
   entrega?: TipoEntrega;
   /** Costo del envío ya incluido en totalCentavos; se muestra desglosado. */
   costoEnvioCentavos?: number;
+  /** Zona de envío elegida. Sin zona, el costo queda a confirmar por el local. */
+  zona?: string;
   direccion?: string;
   nombreCliente?: string;
   telefono?: string;
@@ -44,6 +46,7 @@ export function construirMensajePedido(pedido: PedidoWhatsApp): string {
   const datos: string[] = [];
   if (pedido.entrega === 'envio') {
     datos.push('Entrega: Envío a domicilio');
+    if (pedido.zona) datos.push(`Zona: ${pedido.zona}`);
     if (pedido.direccion) datos.push(`Dirección: ${pedido.direccion}`);
   } else if (pedido.entrega === 'retira') {
     datos.push('Entrega: Retiro en el local');
@@ -57,11 +60,16 @@ export function construirMensajePedido(pedido: PedidoWhatsApp): string {
   // Totales. Si hay envío, se muestra el desglose para que la cuenta cierre.
   const envio = pedido.entrega === 'envio' ? pedido.costoEnvioCentavos ?? 0 : 0;
   lineas.push('');
-  if (envio > 0) {
-    lineas.push(`Subtotal: ${precioCorto(pedido.totalCentavos - envio)}`);
-    lineas.push(`Envío: ${precioCorto(envio)}`);
+  if (pedido.entrega === 'envio' && !pedido.zona) {
+    lineas.push('Envío: a confirmar');
+    lineas.push(`Total sin envío: ${precioCorto(pedido.totalCentavos)}`);
+  } else {
+    if (pedido.entrega === 'envio') {
+      lineas.push(`Subtotal: ${precioCorto(pedido.totalCentavos - envio)}`);
+      lineas.push(`Envío: ${envio > 0 ? precioCorto(envio) : 'sin cargo'}`);
+    }
+    lineas.push(`Total: ${precioCorto(pedido.totalCentavos)}`);
   }
-  lineas.push(`Total: ${precioCorto(pedido.totalCentavos)}`);
 
   lineas.push('', 'Pago: al recibir');
 

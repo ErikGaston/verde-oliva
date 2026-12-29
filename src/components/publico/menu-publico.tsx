@@ -13,7 +13,13 @@ import {
 } from "@/lib/carrito";
 import { precioCorto } from "@/lib/dinero";
 import { construirLinkWhatsApp, type PedidoWhatsApp } from "@/lib/whatsapp";
-import type { ProductoMenu } from "@/lib/datos-muestra";
+import {
+  faltaParaMinimo,
+  resolverEnvio,
+  type EnvioPedido,
+  type ZonaEnvioPublica,
+} from "@/lib/envio";
+import type { ProductoMenu } from "@/lib/menu";
 import type { HorarioSemanal } from "@/lib/horarios";
 import { BannerCerrado, EstadoBadge } from "./estado-local";
 
@@ -23,7 +29,7 @@ interface LocalConfig {
   nombre: string;
   zona: string;
   whatsapp: string;
-  costoEnvioCentavos: number;
+  minimoPedidoCentavos: number;
   horarios: HorarioSemanal;
   cerradoHoy: boolean;
 }
@@ -32,12 +38,20 @@ interface Props {
   productos: ProductoMenu[];
   categorias: readonly string[];
   adicionales: AdicionalCarrito[];
+  zonas: ZonaEnvioPublica[];
   local: LocalConfig;
 }
 
-export default function MenuPublico({ productos, categorias, adicionales, local }: Props) {
+export default function MenuPublico({
+  productos,
+  categorias,
+  adicionales,
+  zonas,
+  local,
+}: Props) {
   const [carrito, setCarrito] = useState<ItemCarrito[]>([]);
   const [entrega, setEntrega] = useState<TipoEntrega>("envio");
+  const [zonaId, setZonaId] = useState<number | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState<string | null>(null);
 
@@ -50,15 +64,26 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
   const [horario, setHorario] = useState("");
   const [notas, setNotas] = useState("");
 
-  const costoEnvio = entrega === "envio" ? local.costoEnvioCentavos : 0;
-  const total = totalCarritoCentavos(carrito, costoEnvio);
+  const envio = resolverEnvio(entrega === "envio", zonas, zonaId);
+  const total = totalCarritoCentavos(carrito, envio.costoCentavos);
+  const faltaMinimo = faltaParaMinimo(
+    entrega === "envio",
+    totalCarritoCentavos(carrito),
+    local.minimoPedidoCentavos,
+  );
   const cantidadItems = carrito.reduce((acc, i) => acc + i.cantidad, 0);
   const itemDe = (id: number) => carrito.find((i) => i.productoId === id);
 
   const telDigitos = telefono.replace(/\D/g, "");
   const faltaDireccion = entrega === "envio" && direccion.trim().length === 0;
-  const datosValidos =
-    nombre.trim().length > 0 && telDigitos.length >= 6 && !faltaDireccion;
+  // Lo que falta completar, para decírselo al cliente en vez de dejar el botón gris.
+  const faltantes = [
+    nombre.trim().length === 0 && "nombre",
+    telDigitos.length < 6 && "teléfono",
+    envio.tipo === "falta-zona" && "zona de envío",
+    faltaDireccion && "dirección",
+  ].filter((f): f is string => typeof f === "string");
+  const puedeEnviar = faltantes.length === 0 && faltaMinimo === 0;
 
   const grupos = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -76,7 +101,7 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
   }, [productos, categorias, busqueda, categoriaActiva]);
 
   const linkWhatsApp = useMemo(() => {
-    if (carrito.length === 0 || !datosValidos) return null;
+    if (carrito.length === 0 || !puedeEnviar) return null;
     const pedido: PedidoWhatsApp = {
       items: carrito.map((i) => ({
         nombre: i.nombre,
@@ -86,7 +111,8 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
       })),
       totalCentavos: total,
       entrega,
-      costoEnvioCentavos: costoEnvio,
+      costoEnvioCentavos: envio.costoCentavos,
+      zona: envio.tipo === "zona" ? envio.nombre : undefined,
       direccion: entrega === "envio" ? direccion.trim() : undefined,
       nombreCliente: nombre.trim(),
       telefono: telefono.trim(),
@@ -102,13 +128,13 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
     carrito,
     total,
     entrega,
-    costoEnvio,
+    envio,
     direccion,
     nombre,
     telefono,
     horario,
     notas,
-    datosValidos,
+    puedeEnviar,
     local.whatsapp,
   ]);
 
@@ -281,15 +307,7 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
                 <>
                   <ListaItems items={carrito} className="mt-4 text-[13px]" />
                   <div className="mt-3 space-y-0.5 border-t border-line pt-3 text-[13px]">
-                    {costoEnvio > 0 ? (
-                      <>
-                        <Fila
-                          etiqueta="Subtotal"
-                          valor={precioCorto(total - costoEnvio)}
-                        />
-                        <Fila etiqueta="Envío" valor={precioCorto(costoEnvio)} />
-                      </>
-                    ) : null}
+                    <FilasEnvio envio={envio} total={total} />
                     <div className="flex items-baseline justify-between pt-0.5">
                       <span className="font-display text-[15px] font-extrabold text-ink">
                         Total
@@ -313,9 +331,8 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
               </button>
               <p className="mt-2 text-center text-[11px] text-muted">
                 Pagás al recibir
-                {entrega === "envio"
-                  ? ` · Envío ${precioCorto(local.costoEnvioCentavos)}`
-                  : " · Retirás en el local"}
+                {" · "}
+                {textoEnvio(envio)}
               </p>
             </div>
           </aside>
@@ -350,9 +367,8 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
           )}
           <p className="mt-2 text-center text-[11px] text-muted">
             Pagás al recibir
-            {entrega === "envio"
-              ? ` · Envío ${precioCorto(local.costoEnvioCentavos)} a tu zona`
-              : " · Retirás en el local"}
+            {" · "}
+            {textoEnvio(envio)}
           </p>
         </div>
       </div>
@@ -362,7 +378,12 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
           items={carrito}
           entrega={entrega}
           onEntrega={setEntrega}
-          costoEnvioCentavos={local.costoEnvioCentavos}
+          zonas={zonas}
+          zonaId={zonaId}
+          onZona={setZonaId}
+          envio={envio}
+          minimoCentavos={local.minimoPedidoCentavos}
+          faltaMinimo={faltaMinimo}
           total={total}
           nombre={nombre}
           onNombre={setNombre}
@@ -374,7 +395,7 @@ export default function MenuPublico({ productos, categorias, adicionales, local 
           onHorario={setHorario}
           notas={notas}
           onNotas={setNotas}
-          datosValidos={datosValidos}
+          faltantes={faltantes}
           linkWhatsApp={linkWhatsApp}
           onCerrar={() => setCheckoutAbierto(false)}
         />
@@ -387,7 +408,12 @@ function CheckoutSheet({
   items,
   entrega,
   onEntrega,
-  costoEnvioCentavos,
+  zonas,
+  zonaId,
+  onZona,
+  envio,
+  minimoCentavos,
+  faltaMinimo,
   total,
   nombre,
   onNombre,
@@ -399,14 +425,19 @@ function CheckoutSheet({
   onHorario,
   notas,
   onNotas,
-  datosValidos,
+  faltantes,
   linkWhatsApp,
   onCerrar,
 }: {
   items: ItemCarrito[];
   entrega: TipoEntrega;
   onEntrega: (e: TipoEntrega) => void;
-  costoEnvioCentavos: number;
+  zonas: ZonaEnvioPublica[];
+  zonaId: number | null;
+  onZona: (id: number | null) => void;
+  envio: EnvioPedido;
+  minimoCentavos: number;
+  faltaMinimo: number;
   total: number;
   nombre: string;
   onNombre: (v: string) => void;
@@ -418,12 +449,10 @@ function CheckoutSheet({
   onHorario: (v: string) => void;
   notas: string;
   onNotas: (v: string) => void;
-  datosValidos: boolean;
+  faltantes: string[];
   linkWhatsApp: string | null;
   onCerrar: () => void;
 }) {
-  const envio = entrega === "envio" ? costoEnvioCentavos : 0;
-  const subtotal = total - envio;
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center lg:items-center"
@@ -493,6 +522,9 @@ function CheckoutSheet({
               inputMode="tel"
               autoComplete="tel"
             />
+            {entrega === "envio" && zonas.length > 0 ? (
+              <SelectorZona zonas={zonas} zonaId={zonaId} onZona={onZona} />
+            ) : null}
             {entrega === "envio" ? (
               <Field
                 id="co-direccion"
@@ -522,12 +554,7 @@ function CheckoutSheet({
 
         <div className="border-t border-line px-4 pb-5 pt-3">
           <div className="mb-3 space-y-0.5 text-[13px]">
-            {envio > 0 ? (
-              <>
-                <Fila etiqueta="Subtotal" valor={precioCorto(subtotal)} />
-                <Fila etiqueta="Envío" valor={precioCorto(envio)} />
-              </>
-            ) : null}
+            <FilasEnvio envio={envio} total={total} />
             <div className="flex items-baseline justify-between pt-0.5">
               <span className="font-display text-[15px] font-extrabold text-ink">
                 Total
@@ -558,17 +585,97 @@ function CheckoutSheet({
                 Pedir por WhatsApp
               </div>
               <p className="mt-2 text-center text-[12px] text-muted">
-                Completá{" "}
-                {datosValidos
-                  ? "los datos"
-                  : entrega === "envio"
-                    ? "nombre, teléfono y dirección"
-                    : "nombre y teléfono"}{" "}
-                para enviar el pedido.
+                {faltaMinimo > 0
+                  ? `El mínimo para envío es ${precioCorto(minimoCentavos)}: te faltan ${precioCorto(faltaMinimo)}. También podés retirarlo en el local.`
+                  : faltantes.length > 0
+                    ? `Para enviar el pedido falta: ${faltantes.join(", ")}.`
+                    : "No pudimos armar el mensaje. Llamanos y te tomamos el pedido."}
               </p>
             </>
           )}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// Qué se le dice al cliente del envío, según lo que ya eligió.
+function textoEnvio(envio: EnvioPedido): string {
+  switch (envio.tipo) {
+    case "retira":
+      return "Retirás en el local";
+    case "a-confirmar":
+      return "El envío se confirma por WhatsApp";
+    case "falta-zona":
+      return "El envío depende de tu zona";
+    case "zona":
+      return envio.costoCentavos > 0
+        ? `Envío ${precioCorto(envio.costoCentavos)} a ${envio.nombre}`
+        : `Envío sin cargo a ${envio.nombre}`;
+  }
+}
+
+// Desglose del envío arriba del total. El que retira ve solo el total.
+function FilasEnvio({ envio, total }: { envio: EnvioPedido; total: number }) {
+  if (envio.tipo === "retira") return null;
+  const costo =
+    envio.tipo === "zona"
+      ? envio.costoCentavos > 0
+        ? precioCorto(envio.costoCentavos)
+        : "Sin cargo"
+      : envio.tipo === "falta-zona"
+        ? "Según tu zona"
+        : "A confirmar";
+  return (
+    <>
+      <Fila etiqueta="Subtotal" valor={precioCorto(total - envio.costoCentavos)} />
+      <Fila etiqueta="Envío" valor={costo} />
+    </>
+  );
+}
+
+function SelectorZona({
+  zonas,
+  zonaId,
+  onZona,
+}: {
+  zonas: ZonaEnvioPublica[];
+  zonaId: number | null;
+  onZona: (id: number | null) => void;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor="co-zona"
+        className="mb-1 block text-[12.5px] font-semibold text-muted"
+      >
+        Zona de envío
+      </label>
+      <div className="relative">
+        <select
+          id="co-zona"
+          value={zonaId ?? ""}
+          onChange={(e) => onZona(e.target.value === "" ? null : Number(e.target.value))}
+          className="h-12 w-full appearance-none rounded-xl border border-line bg-surface pl-3.5 pr-10 text-[16px] text-ink outline-none transition focus:border-olive-400 focus:ring-2 focus:ring-olive-500"
+        >
+          <option value="">Elegí tu zona…</option>
+          {zonas.map((z) => (
+            <option key={z.id} value={z.id}>
+              {z.nombre} ·{" "}
+              {z.costoEnvioCentavos > 0 ? precioCorto(z.costoEnvioCentavos) : "sin cargo"}
+            </option>
+          ))}
+        </select>
+        <svg
+          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
       </div>
     </div>
   );

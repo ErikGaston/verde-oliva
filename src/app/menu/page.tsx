@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import MenuPublico from "@/components/publico/menu-publico";
 import { LOCAL } from "@/lib/config-local";
-import type { ProductoMenu } from "@/lib/datos-muestra";
 import { db } from "@/lib/db";
 import { listarAdicionalesActivos } from "@/lib/db/adicionales";
 import { obtenerConfiguracion } from "@/lib/db/configuracion";
 import { productos as productosTable, rubros } from "@/lib/db/schema";
+import { listarZonasActivas } from "@/lib/db/zonas";
+import type { ProductoMenu } from "@/lib/menu";
 import { asc, eq } from "drizzle-orm";
 import { connection } from "next/server";
 
@@ -72,15 +73,16 @@ async function MenuContenido() {
     ];
   });
 
-  const [config, adicionales] = await Promise.all([
+  const [config, adicionales, zonas] = await Promise.all([
     obtenerConfiguracion(),
     listarAdicionalesActivos(),
+    listarZonasActivas(),
   ]);
   const local = {
     nombre: config.nombre,
     zona: LOCAL.zona,
     whatsapp: config.whatsapp,
-    costoEnvioCentavos: LOCAL.costoEnvioCentavos,
+    minimoPedidoCentavos: config.minimoPedidoCentavos,
     horarios: config.horarios,
     cerradoHoy: config.cerradoHoy,
   };
@@ -90,6 +92,7 @@ async function MenuContenido() {
       productos={productosMenu}
       categorias={categorias}
       adicionales={adicionales}
+      zonas={zonas}
       local={local}
     />
   );
