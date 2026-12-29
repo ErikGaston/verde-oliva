@@ -1,6 +1,6 @@
 # Módulos del sistema
 
-> **Última revisión:** 2026-12-21
+> **Última revisión:** 2026-12-29
 
 Las funcionalidades del MVP (ver [funcionalidades](funcionalidades.md) y [alcance](alcance-mvp.md))
 agrupadas en **módulos**, con su(s) pantalla(s) y su(s) entidad(es) de datos. Es el mapa de
@@ -9,7 +9,9 @@ construcción: cada módulo se arma con `/feature`. El detalle de cada pantalla 
 [../tecnico/modelo-de-datos](../tecnico/modelo-de-datos.md).
 
 **Pantallas:** públicas **P1–P4**, admin **A1–A10**.
-**Entidades hoy en el schema:** `productos`, `pedidos` + `detalles_pedido`, `zonas_envio`, `usuarios`.
+**Entidades en el schema:** las del MVP (`productos`, `pedidos` + `detalles_pedido`, `zonas_envio`,
+`usuarios`) y las de la ampliación (`rubros`, `adicionales` + `detalle_adicionales`, `configuracion`,
+`empleados`, `fichajes`).
 
 ---
 
@@ -103,8 +105,8 @@ construcción: cada módulo se arma con `/feature`. El detalle de cada pantalla 
 Surgió de cruzar los 7 módulos contra apps de pedido/delivery (Pedix, PedidosYa, Fudo) y contra el
 schema real. **Erik las aprobó todas el 21/12.** Cada una entra como funcionalidad nueva → se
 construye con `/feature` + Gate 1. Los tickets están en [`PRIORIDAD.md`](../../PRIORIDAD.md)
-(VO-21…VO-28). El schema todavía **no** tiene estos cambios; los deltas de datos de acá son el plan,
-y se reflejan en [modelo-de-datos](../tecnico/modelo-de-datos.md) cuando se construya cada uno.
+(VO-21…VO-28). **Construidas al 29/12.** Lo de acá es la decisión de producto; cómo quedó cada tabla
+está en [modelo-de-datos](../tecnico/modelo-de-datos.md).
 
 ### 8. Configuración del local *(módulo + entidad nuevos)*
 Una **fila única** `configuracion`: nombre del local, **número de WhatsApp destino** (hoy quedaría

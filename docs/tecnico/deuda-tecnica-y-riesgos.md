@@ -1,8 +1,7 @@
 # Deuda técnica y riesgos
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-29
 
-El sistema nuevo todavía **no tiene código** (repo recién iniciado), así que acá no hay bugs propios.
 Este documento tiene dos partes:
 
 1. **Puntos abiertos y riesgos del sistema nuevo** — lo que falta decidir o vigilar.
@@ -28,6 +27,11 @@ El detalle de dónde aparece cada cosa en el legacy está en
 | N9 | **Admin liviano es REQUISITO (hardware viejo)** | Vigilar | VYSE S600: i5-2520M (2 núcleos, 2011), 8 GB DDR3, **256 GB en HDD mecánico (no SSD)**, 1366×768, táctil. Chrome ahí está más exigido que la app nativa vieja → **Server Components por defecto**, mínimo JS en cliente, bundle chico, sin animaciones/imágenes pesadas en el admin, diseño a 1366×768, targets grandes sin hover. Si se pone lento, el salto barato es **SSD** (el cuello es el disco), no RAM. |
 | N10 | **Dependencia de internet del admin** | Trade-off a mitigar | El legacy era nativo + SQL Server local → funcionaba **offline**. El nuevo es web sobre Railway (nube): si se cae internet, el mostrador se queda **sin admin en hora pico**. No invalida el modelo web+WhatsApp (decidido), pero exige **conexión confiable en el local** + un **plan B manual** (anotar y cargar después). |
 | N11 | **SO "beta en inglés" en el POS** | Anotar | El POS trae Windows 10 versión beta en inglés: riesgo de locale/teclado/actualizaciones. No bloquea la web (lo visible lo controlamos en español), pero conviene tenerlo presente. |
+| N12 | **La lista de pedidos trae todo el historial** | Deuda (29/12/2026) | Cuando hay novedades, la lista se vuelve a cargar entera, con todos los pedidos de siempre. Hoy son pocos; con meses de uso se va a poner lenta en la POS. Salida: traer solo la jornada (o los últimos N) y el resto por búsqueda. |
+| N13 | **Permisos del `operador` en Productos y Zonas** | A decidir con Erik | D2 dice que productos, aumento por rubro y zonas son solo de `admin`, pero esas acciones verifican sesión, no rol. Rubros, Adicionales, Configuración, Reportes, Usuarios y Empleados sí verifican rol. |
+| N14 | **Ventas después de medianoche** | A tener presente | Inicio y Reportes cuentan por día calendario de Córdoba: lo vendido a las 00:20 suma al día siguiente, aunque sea la misma noche de trabajo. |
+| N15 | **El aviso sonoro suena solo con la pantalla Pedidos abierta** | A tener presente | En otra pantalla del admin no avisa. Además el navegador exige un toque después de recargar (el botón lo indica). |
+| N16 | **El seed vuelve a crear los adicionales** | A tener presente | Corre en cada deploy: si se borran **todos** los adicionales desde el admin, el siguiente deploy recrea los iniciales. Para ocultarlos, desactivarlos. |
 
 ---
 

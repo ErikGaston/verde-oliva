@@ -48,3 +48,11 @@ disparo real depende de VO-1); esa aprobación del alcance descrito hace de **Ga
 ## Gate 2
 
 Commit + push a `development` con el OK explícito de Erik.
+
+## Actualización 2026-12-29 — con datos reales
+
+> Reemplaza lo que arriba figura como pendiente de VO-1.
+
+Commits `a73aa8d` y `da43c53`. La lista consulta `/admin/pedidos/novedades` cada 15 s y se actualiza sola;
+suena cuando entra un pedido y avisa si se corta la conexión. Los navegadores no dejan sonar hasta que alguien
+toca la página: en ese caso el botón dice "Tocá para que suene". Suena solo con la pantalla Pedidos abierta.

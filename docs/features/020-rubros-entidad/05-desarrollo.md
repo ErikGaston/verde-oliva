@@ -1,6 +1,6 @@
 # 020 — Rubros como entidad · Desarrollo (VO-21)
 
-> **Última revisión:** 2026-12-23 · Sesión `[a18b1f]`
+> **Última revisión:** 2026-12-29 · Sesión `[a18b1f]`
 
 ## Qué se hizo
 
@@ -70,3 +70,10 @@ Erik pidió seguir con el follow-up que se había dejado afuera. Hecho:
   "Todos"/búsqueda sin columna de orden; extremos deshabilitados).
 
 ## Gate 2 — (pendiente de aprobación de Erik)
+
+## Actualización 2026-12-29 — con datos reales
+
+> Reemplaza lo que arriba figura como pendiente de VO-1.
+
+Commit `8e4899f`. Todo el ABM guarda (`src/lib/db/rubros.ts`), solo `admin`, y también el orden de los
+productos dentro del rubro. El orden se ve al instante y vuelve atrás si el servidor lo rechaza.

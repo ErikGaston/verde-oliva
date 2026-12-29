@@ -1,6 +1,6 @@
 # Modelo de datos
 
-> **Última revisión:** 2026-12-23
+> **Última revisión:** 2026-12-29
 
 Modelo del sistema nuevo en **PostgreSQL + Drizzle**, derivado del legacy (SQL Server) pero **rehecho**,
 no copiado. El schema legacy está en [legacy/referencia.md](../legacy/referencia.md).
@@ -8,17 +8,10 @@ no copiado. El schema legacy está en [legacy/referencia.md](../legacy/referenci
 > **Fuente de verdad:** el schema real está en **`src/lib/db/schema.ts`** (ya scaffoldeado). Este
 > documento lo refleja; **si difieren, manda el código**.
 
-> **Ampliación (21/12/2026) — estado al 23/12.** Parte ya está en `schema.ts` y parte sigue en diseño:
-> - **Ya en el schema** (código manda): `adicionales` + `detalle_adicionales` (VO-27); en `pedidos`
->   `forma_pago` (`efectivo`/`transferencia`/`tarjeta`), `paga_con_centavos`, `descuento_centavos`,
->   `recargo_centavos`, `total_centavos` (VO-24), `usuario_id`/`cancelado_por` + timestamps por
->   transición (VO-25); el enum `estado_pedido` suma `en_camino` (VO-25).
-> - **Aún en diseño, no en el schema:** `rubros` (+`productos.rubro_id`/`posicion`), `configuracion`
->   (+`horarios` jsonb), `clientes`, `empleados`, `fichajes`. Especificadas abajo en
->   **"Ampliación — entidades en diseño"**. Cada una se implementa en su ticket (ver
->   [`PRIORIDAD.md`](../../PRIORIDAD.md)); **hasta VO-1 no se aplican a ninguna base**. Detalle de
->   producto en [../producto/modulos.md](../producto/modulos.md) § "Ampliación de alcance" y § 11
->   (fichaje).
+> **Ampliación (21/12/2026) — estado al 29/12.** Ya está toda en `schema.ts`: adicionales (VO-27), pago
+> (VO-24), responsable, `en_camino` y horas de cada estado (VO-25), `rubros` (VO-21), `empleados` y
+> `fichajes` (VO-29/30) y `configuracion` (VO-22/23, migración **0008**). La única entidad diseñada y **no
+> construida** es `clientes`: la libreta se arma leyendo los pedidos.
 
 ## Diagrama
 
@@ -31,7 +24,8 @@ erDiagram
         serial id PK
         varchar nombre
         text descripcion
-        varchar categoria "rubro"
+        integer rubro_id FK
+        integer posicion "orden en el rubro"
         integer precio_centavos
         boolean disponible
         timestamptz creado_en
@@ -39,7 +33,7 @@ erDiagram
     }
     pedido {
         serial id PK
-        enum estado "en_preparacion | listo | entregado | cancelado"
+        enum estado "en_preparacion | listo | en_camino | entregado | cancelado"
         enum origen "whatsapp | mostrador | telefono"
         varchar cliente_nombre
         varchar cliente_telefono
@@ -86,7 +80,8 @@ Catálogo. Lo gestiona el **admin**; lo consume el catálogo público.
 | `id` | `serial` PK | **Autogenerado** (no manual como el legacy). |
 | `nombre` | `varchar(120)` | Nombre visible del producto. |
 | `descripcion` | `text` nullable | Descripción opcional. |
-| `categoria` | `varchar(60)` nullable | **Rubro** (lomo, pizza, empanada, etc.) como texto. Reemplaza el prefijo del nombre del legacy. No es enum: se arranca flexible. **VO-21 lo migra a `rubro_id`** (entidad `rubros` + `posicion`; ver "Ampliación"). |
+| `rubro_id` | `integer` FK nullable | Rubro del producto (tabla `rubros`). Reemplazó al texto libre `categoria` (VO-21). |
+| `posicion` | `integer` (default 0) | Orden del producto dentro de su rubro, en el menú y en el admin. |
 | `precio_centavos` | `integer` | Nunca `float`. Ver "Dinero". |
 | `disponible` | `boolean` (default `true`) | Si se muestra/puede pedirse en el catálogo público. |
 | `creado_en` / `actualizado_en` | `timestamptz` | Auditoría. |
@@ -144,7 +139,7 @@ legacy (que modelaba el envío como "productos" `ENVIO1`/`ENVIO2`). Se arranca c
 | `id` | `serial` PK | |
 | `nombre` | `varchar(120)` | Nombre del lugar/zona (ej. "Centro", "Mi Valle"). |
 | `costo_envio_centavos` | `integer` (default 0) | Costo del envío a esa zona. |
-| `activa` | `boolean` (default `true`) | Si se ofrece al tomar el pedido. |
+| `activa` | `boolean` (default `true`) | Si se ofrece en el menú público y al tomar el pedido. Se cambia desde la lista de zonas; un pedido que ya la usaba la conserva. |
 
 > En el pedido, la zona se elige por **select/autocomplete** (a futuro, botones). El costo de la zona
 > entra en el `total_centavos` del pedido al cerrarlo; cambiar el costo de una zona después **no**
@@ -164,14 +159,10 @@ Cuentas del staff para el panel. La autenticación la maneja **Auth.js**.
 > Auth.js, según el adapter que se use, puede requerir tablas propias (`users`, `accounts`,
 > `sessions`…). Eso lo define la config de Auth.js al implementarse.
 
-## Ampliación — entidades en diseño (aún no en `schema.ts`)
+## Ampliación — entidades sumadas el 21/12
 
-> **Estado al 23/12/2026.** Diseño de las entidades de la ampliación (21/12) que **todavía no están en
-> el schema**. Es el "arranca el diseño" (Erik, 23/12): cada una se implementa en su ticket vía
-> `/feature`, y **hasta VO-1 no se aplica a ninguna base**. Convenciones alineadas a `schema.ts`:
-> `serial` PK, dinero en centavos (`integer`), tiempos `timestamptz` (guardar UTC, presentar Córdoba),
-> snapshot con FK nullable. Lo que **ya** está en el schema (adicionales, pago y responsable del
-> pedido, `en_camino`) no se rediseña acá.
+> Todas están en `schema.ts` salvo `clientes`, que sigue en diseño. Convenciones: `serial` PK, dinero en
+> centavos (`integer`), tiempos `timestamptz` (guardar UTC, presentar Córdoba), snapshot con FK nullable.
 
 ### `rubros` (VO-21) — reemplaza `productos.categoria`
 Rubros como entidad ordenable, en vez del `varchar` libre de hoy. Destraba el aumento por rubro (VO-6)
@@ -185,15 +176,14 @@ y el orden del menú público.
 | `activo` | `boolean` (default `true`) | Ocultar un rubro sin borrarlo. |
 | `creado_en` / `actualizado_en` | `timestamptz` | |
 
-Cambios en `productos`: `rubro_id integer` FK → `rubros.id` (**nullable durante la migración**) y
-`posicion integer` (default 0, orden del producto dentro del rubro). **Migración de datos:** crear un
-`rubro` por cada valor distinto de `categoria`, backfillear `rubro_id`, y recién **en una migración
-posterior** deprecar/eliminar `categoria` (no se borra en la misma que la crea: es dato vivo).
+Cambios en `productos`: `rubro_id integer` FK → `rubros.id` (nullable) y
+`posicion integer` (default 0, orden del producto dentro del rubro). Las migraciones
+0005 y 0006 crearon la tabla y eliminaron la columna `categoria`.
 
 ### `configuracion` (VO-22 + VO-23) — fila única
-Config editable del local. Hoy vive fija en `src/lib/config-local.ts`; VO-22 la hace editable y VO-1
-la persiste. **Una sola fila** (patrón: PK fija `id = 1` con `CHECK`). Campos alineados a
-`src/lib/validaciones/config.ts` y al tipo `HorarioSemanal` de `src/lib/horarios.ts`.
+Config editable del local, desde `/admin/configuracion`. **Una sola fila** (PK fija `id = 1` con `CHECK`),
+creada por la migración **0008**. Mientras no se guardó nunca, la web usa los valores iniciales de
+`src/lib/config-local.ts`; la landing también los usa si la base no responde.
 
 | Columna | Tipo | Notas |
 |---|---|---|
@@ -201,14 +191,13 @@ la persiste. **Una sola fila** (patrón: PK fija `id = 1` con `CHECK`). Campos a
 | `nombre` | `varchar(120)` | Nombre del local. |
 | `direccion` | `varchar(200)` | Dirección/zona. |
 | `whatsapp` | `varchar(15)` | Destino del deep link. **Solo dígitos**, formato internacional (`5493513881552`). |
-| `minimo_pedido_centavos` | `integer` (default 0) | Mínimo **global**, aplica **solo a envío**. |
-| `cerrado_hoy` | `boolean` (default `false`) | Override manual: fuerza "cerrado" aunque el horario diga abierto. *(En el código: `cerradoHoy`.)* |
-| `horarios` | `jsonb` | `HorarioSemanal`: objeto por día `0..6` (0=domingo) → lista de tramos `{ abreMin, cierraMin }` en minutos desde medianoche; `cierraMin < abreMin` = cruza medianoche (ej. 20:00–00:30 → `{abreMin:1200,cierraMin:30}`). El "¿abierto ahora?" lo calcula `estadoDeAtencion`, **no** se guarda un booleano. |
+| `minimo_pedido_centavos` | `integer` (default 0) | Mínimo **global**, aplica **solo a envío**. `0` = sin mínimo. |
+| `cerrado_el_dia` | `date`, nullable | Jornada en la que se marcó "Cerrado hoy". Es una fecha y no un booleano para que **se apague solo**. La jornada cambia a las 05:00, no a medianoche, porque el local cierra pasada la medianoche. |
+| `horarios` | `jsonb` | Lista de 7 días (0 = domingo), cada uno con sus tramos `{ abreMin, cierraMin }` en minutos desde medianoche; `cierraMin < abreMin` = cruza medianoche (20:00–00:30 → `{abreMin:1200,cierraMin:30}`). El "¿abierto ahora?" lo calcula `estadoDeAtencion`. |
 | `actualizado_en` | `timestamptz` | |
 
-> Los datos presentacionales de `config-local.ts` que **no** valida VO-22 (mapaUrl, tagline, detalle
-> de horario, texto de reparto) quedan por ahora en código; si se quieren editables, se suman como
-> columnas acá. El **costo de envío real** ya vive por zona en `zonas_envio`, no acá.
+> Los textos de presentación (mapa, tagline, reparto) siguen en `config-local.ts`. El **costo de envío**
+> vive por zona en `zonas_envio`, no acá.
 
 ### `clientes` — libreta editable (VO-26 MVP deriva de pedidos)
 Autocaptura por teléfono para autocompletar el alta del pedido. **Dato personal** (Ley 25.326): solo
@@ -284,7 +273,7 @@ tabla**: deriva las jornadas de los pares entrada/salida y exporta `.xlsx`.
 |---|---|---|---|
 | IDs | manuales (`MAX+1`) | autogenerados (`serial`) | evita carrera y el crash con tabla vacía |
 | Dinero | `int` pesos / `float` | centavos (`integer`) | precisión y consistencia |
-| Rubro | prefijo del nombre (`LIKE`) | columna `categoria` | no romper al renombrar |
+| Rubro | prefijo del nombre (`LIKE`) | tabla `rubros` + `rubro_id` | no romper al renombrar |
 | Contraseña | texto plano | hash (Auth.js) | seguridad |
 | Envío | "producto" ENVIO1/2 | `entrega_domicilio` + entidad `zonas_envio` | zonas cargables por el admin |
 | Origen del pedido | solo operador | `origen` whatsapp/mostrador/telefono | el pedido web llega por WhatsApp |

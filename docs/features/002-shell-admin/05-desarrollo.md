@@ -1,6 +1,6 @@
 # 002 — Shell del admin + Inicio · Desarrollo (VO-4)
 
-> **Última revisión:** 2026-12-22 · Sesión `[5b6865]` · Gate 1 aprobado (codear + placeholders).
+> **Última revisión:** 2026-12-29 · Sesión `[5b6865]` · Gate 1 aprobado (codear + placeholders).
 
 ## Qué se hizo
 
@@ -40,3 +40,11 @@ Render verificado en navegador (`next dev` con `AUTH_SECRET` temporal).
 ## Pendiente (diferido)
 - Stats y "últimos pedidos" con **datos reales**: VO-1 (base) + VO-9 (pedidos).
 - Toggle "Local abierto/cerrado": es de muestra; el real es VO-22/VO-23.
+
+## Actualización 2026-12-29 — con datos reales
+
+> Reemplaza lo que arriba figura como pendiente de VO-1.
+
+El Inicio lee la base (`resumenDelDia`, commit `81e83af`): pedidos del día, en curso y últimos pedidos.
+El total vendido lo ve solo `admin` (D2). El cartel abierto/cerrado sale de Configuración. No queda nada en
+muestra.

@@ -1,6 +1,6 @@
 # VO-12 — Reportes de ventas
 
-**Última revisión:** 2026-12-22 · Sesión [8d8703]
+**Última revisión:** 2026-12-29 · Sesión [8d8703]
 
 ## Proceso: /feature compacto
 
@@ -51,3 +51,11 @@ agrupar por día local sin caer en UTC.
 ## Gate 2 — publicar
 
 Commit + push a `development` (directiva de Erik de no frenar; datos reales pend. VO-1/VO-9).
+
+## Actualización 2026-12-29 — con datos reales
+
+> Reemplaza lo que arriba figura como pendiente de VO-1.
+
+Commit `81e83af`. Lee los pedidos con `src/lib/db/reportes.ts`; el rango va en la URL (`?desde&hasta`), así
+el servidor calcula y la pantalla no recibe los pedidos. Export `.xlsx` real en `/admin/reportes/export`
+(route handler con `auth()` + rol admin). Cuenta por día calendario de Córdoba.

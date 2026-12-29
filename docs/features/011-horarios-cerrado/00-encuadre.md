@@ -1,6 +1,6 @@
 # VO-23 — Horarios + aviso "cerrado" en la cara pública
 
-**Última revisión:** 2026-12-22 · Sesión [8d8703]
+**Última revisión:** 2026-12-29 · Sesión [8d8703]
 
 ## Proceso: /feature compacto
 
@@ -73,3 +73,10 @@ completo _y_ verificación visual en Chrome; ninguno reemplaza al otro.**
 ## Gate 2 — publicar
 
 Commit + push a `development`.
+
+## Actualización 2026-12-29 — con datos reales
+
+> Reemplaza lo que arriba figura como pendiente de VO-1.
+
+Commit `09e0409`. Los 7 días se guardan en `configuracion.horarios` y la cara pública los lee en cada visita.
+La jornada cambia a las 05:00, para que "Cerrado hoy" cubra también la madrugada.

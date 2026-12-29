@@ -1,6 +1,6 @@
 # Funcionalidades
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-29
 
 Las funcionalidades se agrupan por cara. Las de la cara admin heredan del legacy (ver
 [legacy/referencia.md](../legacy/referencia.md) para el detalle de cómo lo hacía el sistema viejo).
@@ -21,8 +21,10 @@ que se muestran son los que carga el admin. Esta es la única parte pública que
 
 ### Armar y enviar el pedido por WhatsApp
 El cliente:
-1. Elige productos y cantidades (arma el pedido, con su total calculado).
-2. Indica **cómo lo recibe**: **envío** (a domicilio) o **retira** en el local.
+1. Elige productos y cantidades, con **adicionales** si quiere (arma el pedido, con su total calculado).
+2. Indica **cómo lo recibe**: **envío** (a domicilio, eligiendo su **zona**, que define el costo) o
+   **retira** en el local. Si no hay zonas cargadas, el envío queda "a confirmar". Con envío se aplica el
+   **mínimo de pedido**, si está configurado.
 3. Deja sus **datos de contacto** (nombre, teléfono y, si es envío, dirección) y, si quiere, una
    **hora** para el pedido (opcional).
 4. **Envía el pedido**: el sistema abre WhatsApp con el pedido ya escrito en el mensaje (incluida la
@@ -64,6 +66,8 @@ El operador no solo da de alta: **administra el pedido durante toda su vida**. A
 - **Eliminar** (borrado real): **reservado para un error de carga** (un pedido recién tipeado mal), no
   para el uso diario. Borrar un pedido viejo falsea el total vendido; para eso está **cancelar**.
 - **Reimprimir los tickets** (comanda / comprobante) de un pedido ya cargado.
+- **Enterarse de los nuevos**: la lista se actualiza sola cada 15 segundos y, si el aviso está activado en
+  esa terminal, suena al entrar un pedido.
 
 > **Cancelar vs. eliminar** (Erik, 18/12/2026): el uso normal es **cancelar** (estado `cancelado`,
 > conserva histórico). El **eliminar** del legacy (borrado físico, `EliminarPedido`) se deja solo para
@@ -80,11 +84,20 @@ El operador no solo da de alta: **administra el pedido durante toda su vida**. A
 > Mapeo legacy: `RegistrarProducto`, `ActualizarProducto`, `EliminarProducto`, `ConsultarProducto`.
 
 ### Consulta por fecha y reportes
-- **Listado de pedidos por rango de fechas** con el **total vendido** del período.
+- **Listado de pedidos por rango de fechas** con el **total vendido** del período, ticket promedio,
+  % de cancelados, horas pico, productos más vendidos y ventas por rubro, origen y zona. Solo `admin`.
+- **Exportar a Excel** (`.xlsx`) lo que se está viendo.
 
 > Mapeo legacy: `ListadoFechaPedido` → `ReporteListadoPedido` (RDLC). En el nuevo se rehace como una
 > vista/reporte web; cuidar la **zona horaria** (`America/Argentina/Cordoba`), que en el legacy se
 > parcheaba sumando 3 horas a mano.
+
+### Rubros, adicionales y configuración del local
+Solo `admin`.
+- **Rubros:** crear, renombrar, ordenar, ocultar y borrar (si no tienen productos). El orden es el del menú.
+- **Adicionales:** lista global con precio; se pueden desactivar sin borrarlos.
+- **Configuración:** nombre, dirección, WhatsApp que recibe los pedidos, mínimo de pedido, "Cerrado hoy" y
+  los horarios de los 7 días. Lo que se guarda se ve en la landing, el menú y los tickets.
 
 ## Envío vs retira
 

@@ -1,13 +1,13 @@
 # Instalación y ejecución
 
-> **Última revisión:** 2026-12-23
+> **Última revisión:** 2026-12-29
 
 Cómo levantar el **sistema nuevo** (Next.js) en desarrollo y desplegarlo en Railway.
 
-> **Estado (23/12/2026):** la app está scaffoldeada y con **mucha UI ya construida** (admin y pública,
-> con datos de muestra) + el dominio y las validaciones con tests. El schema tiene **8 migraciones
-> (0000→0007)**. **Falta para correrla (VO-1):** crear `.env` (`DATABASE_URL`, `AUTH_SECRET`), aplicar
-> las migraciones y sembrar el usuario admin. Recién ahí las pantallas 🟡 se enganchan a datos reales.
+> **Estado (29/12/2026):** todas las pantallas leen y guardan en la base. El schema tiene **9 migraciones
+> (0000→0008)**. **Al traer `development` hay que correr `npm run db:migrate`** en la base de desarrollo:
+> sin la tabla de la 0008 fallan el menú, Inicio, el detalle del pedido y Configuración. En producción corre
+> sola en el pre-deploy.
 
 ## Requisitos
 
@@ -47,7 +47,7 @@ Con el `.env` cargado (ver arriba) y un Postgres **12+** accesible:
 ```bash
 npm install          # dependencias
 
-npm run db:migrate   # aplica las 8 migraciones 0000→0007 en secuencia
+npm run db:migrate   # aplica las 9 migraciones 0000→0008 en secuencia
 npm run db:seed      # crea el usuario admin (bcrypt; idempotente: si el email ya existe, no duplica)
 
 npm run dev          # http://localhost:3000
@@ -62,11 +62,11 @@ desde `schema.ts`, **no** toca la base), `db:migrate` (= `drizzle-kit migrate`, 
 
 ### Qué deja la migración (verificación)
 
-- **10 tablas**: `adicionales`, `detalle_adicionales`, `detalles_pedido`, `empleados`, `fichajes`,
+- **11 tablas**: `adicionales`, `configuracion`, `detalle_adicionales`, `detalles_pedido`, `empleados`, `fichajes`,
   `pedidos`, `productos`, `rubros`, `usuarios`, `zonas_envio`.
 - `productos` **ya no tiene** la columna `categoria` (la reemplazó `rubro_id` + `posicion`; la 0006
   la dropea — seguro porque la base arranca vacía).
-- La cadena 0000→0007 **aplica limpia sobre una base vacía**: enums sin duplicar, tablas creadas antes
+- La cadena 0000→0008 **aplica limpia sobre una base vacía**: enums sin duplicar, tablas creadas antes
   de referenciarse, journal ordenado. La 0002 usa `ALTER TYPE ... ADD VALUE`, que necesita **PG 12+**
   (Neon/Railway corren 15/16).
 - Verificación funcional: entrar a `/admin/login` con el email/password del seed.
