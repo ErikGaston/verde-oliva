@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import QRCode from 'qrcode';
 import { auth } from '@/auth';
-import { obtenerConfiguracion } from '@/lib/db/configuracion';
+import { CONFIGURACION_INICIAL, obtenerConfiguracion } from '@/lib/db/configuracion';
 import { telefonoLegible } from '@/lib/telefono';
 import { Visor } from './_components/visor';
 
@@ -22,7 +22,12 @@ export default async function MostradorPage() {
   const session = await auth();
   if (!session?.user) redirect('/admin/login');
 
-  const config = await obtenerConfiguracion();
+  // El visor corre toda la noche en la 2ª pantalla: si la base no responde en un request,
+  // muestra los datos iniciales en vez de caer al error boundary (como la landing).
+  const config = await obtenerConfiguracion().catch((error: unknown) => {
+    console.error('Visor: no se pudo leer la configuración', error);
+    return CONFIGURACION_INICIAL;
+  });
   const urlWa = `https://wa.me/${config.whatsapp}`;
   // QR generado en el servidor, una sola vez. Colores de la marca (tinta sobre crema).
   const qrSvg = await QRCode.toString(urlWa, {
