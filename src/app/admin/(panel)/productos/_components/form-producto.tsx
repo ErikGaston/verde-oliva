@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
 import { guardarProducto, eliminarProducto, type ResultadoProducto } from '../acciones';
-import type { ProductoMuestra } from '../_datos-muestra';
+import type { ProductoAdmin } from '@/lib/db/productos';
 import type { Rubro } from '@/lib/rubros/rubros';
 
 const INICIAL: ResultadoProducto = { estado: 'inicial' };
@@ -18,7 +18,7 @@ export function FormProducto({
   producto,
   rubros,
 }: {
-  producto?: ProductoMuestra;
+  producto?: ProductoAdmin;
   rubros: readonly Rubro[];
 }) {
   const esEdicion = producto !== undefined;

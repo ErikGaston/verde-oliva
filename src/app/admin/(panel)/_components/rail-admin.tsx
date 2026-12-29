@@ -48,18 +48,6 @@ const items: Item[] = [
     ),
   },
   {
-    href: '/admin/rubros',
-    label: 'Rubros',
-    icon: (
-      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-        <path d="M3 6h18M3 12h18M3 18h18" />
-        <circle cx="7" cy="6" r="1" fill="currentColor" stroke="none" />
-        <circle cx="7" cy="12" r="1" fill="currentColor" stroke="none" />
-        <circle cx="7" cy="18" r="1" fill="currentColor" stroke="none" />
-      </svg>
-    ),
-  },
-  {
     href: '/admin/zonas',
     label: 'Zonas de envío',
     icon: (
@@ -74,6 +62,18 @@ const items: Item[] = [
 // Solo el administrador ve estos ítems (decisión D2: lo que toca plata o
 // configuración); van aparte, abajo del rail, con un divisor.
 const itemsSoloAdmin: Item[] = [
+  {
+    href: '/admin/rubros',
+    label: 'Rubros',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M3 6h18M3 12h18M3 18h18" />
+        <circle cx="7" cy="6" r="1" fill="currentColor" stroke="none" />
+        <circle cx="7" cy="12" r="1" fill="currentColor" stroke="none" />
+        <circle cx="7" cy="18" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    ),
+  },
   {
     href: '/admin/reportes',
     label: 'Reportes',

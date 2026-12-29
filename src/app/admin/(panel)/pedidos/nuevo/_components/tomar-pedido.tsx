@@ -8,7 +8,7 @@ import { calcularVuelto, pagoSuficiente } from '@/lib/pedidos/vuelto';
 import type { FormaPago } from '@/lib/validaciones/pedido';
 import { cerrarPedido, editarPedido, type ResultadoPedido } from '../acciones';
 import type { AdicionalMuestra } from '../../../adicionales/_datos-muestra';
-import type { ProductoMuestra } from '../../../productos/_datos-muestra';
+import type { ProductoAdmin } from '@/lib/db/productos';
 import type { ZonaAdmin } from '@/lib/db/zonas';
 import { rubrosVisibles, type Rubro } from '@/lib/rubros/rubros';
 
@@ -74,7 +74,7 @@ export function TomarPedido({
   inicial,
   esAdmin = false,
 }: {
-  productos: ProductoMuestra[];
+  productos: ProductoAdmin[];
   rubros: readonly Rubro[];
   zonas: ZonaAdmin[];
   adicionalesDisponibles: AdicionalMuestra[];
@@ -170,7 +170,7 @@ export function TomarPedido({
   const unidades = items.reduce((acc, i) => acc + i.cantidad, 0);
   const cantidadDe = (id: number) => items.find((i) => i.id === id)?.cantidad ?? 0;
 
-  function agregar(p: ProductoMuestra) {
+  function agregar(p: ProductoAdmin) {
     setItems((prev) => {
       const existe = prev.find((i) => i.id === p.id);
       if (existe) return prev.map((i) => (i.id === p.id ? { ...i, cantidad: i.cantidad + 1 } : i));

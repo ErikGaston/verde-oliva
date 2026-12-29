@@ -4,7 +4,7 @@ import { useActionState, useMemo, useState } from 'react';
 import { pesosACentavos, precioCorto } from '@/lib/dinero';
 import { aplicarAumento, type Aumento } from '@/lib/precios/aumento';
 import { aplicarAumentoARubro, type ResultadoProducto } from '../acciones';
-import type { ProductoMuestra } from '../_datos-muestra';
+import type { ProductoAdmin } from '@/lib/db/productos';
 import type { Rubro } from '@/lib/rubros/rubros';
 
 const INICIAL: ResultadoProducto = { estado: 'inicial' };
@@ -28,7 +28,7 @@ export function AumentoRubro({
   productos,
   rubros,
 }: {
-  productos: ProductoMuestra[];
+  productos: ProductoAdmin[];
   rubros: readonly Rubro[];
 }) {
   const rubrosConConteo = useMemo(

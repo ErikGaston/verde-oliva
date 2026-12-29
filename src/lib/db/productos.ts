@@ -3,14 +3,14 @@ import { db } from '.';
 import { detallesPedido, productos } from './schema';
 import type { ProductoInput } from '@/lib/validaciones/producto';
 import { aplicarAumento, type Aumento } from '@/lib/precios/aumento';
+import { type Direccion, reordenarProducto } from '@/lib/productos/orden';
 
 // Capa de acceso a `productos`. Las rutas y acciones pasan por acá, no arman
 // queries sueltas (regla de la skill `datos-drizzle`). Es el patrón que copian
 // los demás tickets al conectar su persistencia.
 
 // Vista de producto para el admin: el subconjunto del schema que usa la UI (sin
-// timestamps). Estructuralmente igual a `ProductoMuestra`, que ya la consumen
-// los componentes.
+// timestamps).
 export type ProductoAdmin = Pick<
   typeof productos.$inferSelect,
   'id' | 'nombre' | 'descripcion' | 'rubroId' | 'posicion' | 'precioCentavos' | 'disponible'
@@ -89,6 +89,44 @@ export async function actualizarProducto(
     .where(eq(productos.id, id))
     .returning(COLUMNAS);
   return producto;
+}
+
+/**
+ * Mueve un producto un lugar dentro de su rubro y renumera ese rubro. Igual que
+ * `moverRubro`: parte del orden de la base y bloquea las filas del rubro. `false`
+ * si el producto ya no existe.
+ */
+export async function moverProducto(id: number, direccion: Direccion): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const [producto] = await tx
+      .select({ rubroId: productos.rubroId })
+      .from(productos)
+      .where(eq(productos.id, id))
+      .limit(1);
+    if (!producto) return false;
+
+    const delRubro = await tx
+      .select({
+        id: productos.id,
+        nombre: productos.nombre,
+        posicion: productos.posicion,
+        rubroId: productos.rubroId,
+      })
+      .from(productos)
+      .where(
+        producto.rubroId === null
+          ? isNull(productos.rubroId)
+          : eq(productos.rubroId, producto.rubroId),
+      )
+      .orderBy(asc(productos.id))
+      .for('update');
+    const antes = new Map(delRubro.map((p) => [p.id, p.posicion]));
+    for (const p of reordenarProducto(delRubro, id, direccion)) {
+      if (antes.get(p.id) === p.posicion) continue;
+      await tx.update(productos).set({ posicion: p.posicion }).where(eq(productos.id, p.id));
+    }
+    return true;
+  });
 }
 
 // Baja. Un producto puede estar referenciado por detalles de pedidos pasados,

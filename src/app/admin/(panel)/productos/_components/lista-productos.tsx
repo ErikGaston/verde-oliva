@@ -1,32 +1,30 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useMemo, useOptimistic, useState, useTransition } from 'react';
 import { precioCorto } from '@/lib/dinero';
-import { productosPorPosicion, reordenarProducto } from '@/lib/productos/orden';
-import type { ProductoMuestra } from '../_datos-muestra';
+import type { ProductoAdmin } from '@/lib/db/productos';
+import { type Direccion, productosPorPosicion, reordenarProducto } from '@/lib/productos/orden';
 import type { Rubro } from '@/lib/rubros/rubros';
+import { ordenarProducto } from '../acciones';
 
 // null = "Todos" (sin filtro de rubro).
 export function ListaProductos({
   productos,
   rubros,
 }: {
-  productos: ProductoMuestra[];
+  productos: ProductoAdmin[];
   rubros: readonly Rubro[];
 }) {
-  const [prods, setProds] = useState<ProductoMuestra[]>(productos);
-  // Sincroniza con la lista del servidor: tras un alta/edición/baja la Server
-  // Action revalida y el server manda un array nuevo (otra referencia).
-  // Comparándola con la anterior reseteamos el estado local durante el render
-  // (patrón de React para ajustar estado a un prop que cambió, sin useEffect).
-  // El reordenamiento en curso se descarta, que es lo correcto si los datos
-  // cambiaron.
-  const [prodsPrevios, setProdsPrevios] = useState(productos);
-  if (productos !== prodsPrevios) {
-    setProdsPrevios(productos);
-    setProds(productos);
-  }
+  // El orden nuevo se ve en el momento; si el servidor lo rechaza, vuelve solo al
+  // que está guardado.
+  const [prods, moverOptimista] = useOptimistic(
+    productos,
+    (lista, { id, direccion }: { id: number; direccion: Direccion }) =>
+      reordenarProducto(lista, id, direccion),
+  );
+  const [, iniciar] = useTransition();
+  const [errorOrden, setErrorOrden] = useState<string | null>(null);
   const [busqueda, setBusqueda] = useState('');
   const [rubroActivo, setRubroActivo] = useState<number | null>(null);
 
@@ -47,8 +45,16 @@ export function ListaProductos({
     return ordenable ? productosPorPosicion(base) : base;
   }, [prods, busqueda, rubroActivo, ordenable]);
 
-  function mover(id: number, direccion: 'subir' | 'bajar') {
-    setProds((prev) => reordenarProducto(prev, id, direccion));
+  function mover(id: number, direccion: Direccion) {
+    setErrorOrden(null);
+    iniciar(async () => {
+      moverOptimista({ id, direccion });
+      try {
+        setErrorOrden(await ordenarProducto(id, direccion));
+      } catch {
+        setErrorOrden('No se pudo guardar el orden. Revisá la conexión y probá de nuevo.');
+      }
+    });
   }
 
   const cols = ordenable
@@ -111,7 +117,12 @@ export function ListaProductos({
 
       {ordenable && (
         <p className="px-7 pb-2 text-[13px] text-muted celular:px-4">
-          Ordená con las flechas cómo salen en la carta. El orden se guarda cuando se conecte la base (VO-1).
+          Ordená con las flechas cómo salen en la carta. Se guarda solo.
+        </p>
+      )}
+      {errorOrden && (
+        <p role="alert" className="px-7 pb-2 text-[13px] font-semibold text-terra celular:px-4">
+          {errorOrden}
         </p>
       )}
 
