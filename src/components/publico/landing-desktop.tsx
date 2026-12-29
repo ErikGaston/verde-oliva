@@ -61,7 +61,7 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
       {/* Barra superior */}
       <header className="sticky top-0 z-20 border-b border-line bg-cream/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-8">
-          <div className="flex items-center gap-2.5">
+          <Link href="/" aria-label="Ir al inicio" className="flex items-center gap-2.5">
             <Image
               src="/img/logo.png"
               alt="Verde Oliva"
@@ -72,7 +72,7 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
             <span className="font-display text-[18px] font-extrabold tracking-tight">
               {local.nombre}
             </span>
-          </div>
+          </Link>
           <nav className="flex items-center gap-3">
             <EstadoBadge
               variant="menu"

@@ -58,13 +58,15 @@ export default function Landing({ local }: { local: LandingLocal }) {
         </div>
         <div className="relative">
           <div className="mb-6 flex items-center gap-2.5">
-            <Image
-              src="/img/logo.png"
-              alt="Verde Oliva"
-              width={40}
-              height={40}
-              className="h-10 w-10 rounded-full object-cover"
-            />
+            <Link href="/" aria-label="Ir al inicio" className="shrink-0">
+              <Image
+                src="/img/logo.png"
+                alt="Verde Oliva"
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full object-cover"
+              />
+            </Link>
             <EstadoBadge
               variant="landing"
               horarios={local.horarios}
