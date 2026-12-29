@@ -28,7 +28,7 @@ avisá y corregilo, no improvises.
   (solo admin) resueltas el 21/12. Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md).
 - **Código:** todas las pantallas leen y guardan datos reales. **No queda ninguna con datos de muestra ni
   en stub.** El 29/12 se cerraron en `development` VO-3, VO-4, VO-12, VO-14/15/16, VO-21, VO-22, VO-23,
-  VO-27, VO-28, VO-32 y VO-34 (qué se hizo y con qué commit, en las tablas y en el registro de cambios).
+  VO-27, VO-28, VO-32, VO-34 y VO-35 (qué se hizo y con qué commit, en las tablas y en el registro de cambios).
 - **Producción al día (29/12).** `production` tiene todo `development` hasta `6eaca06` (PR #30): el trabajo
   del 29/12 **y los 2 fixes de seguridad**. Deploy en Railway **ACTIVE y verificado** (admin y menú cargan en vivo).
   `production` solo se publica con pedido explícito de Erik.
@@ -110,6 +110,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | ✅ (29/12, `a73aa8d` + `da43c53`) La lista de pedidos se actualiza sola cada 15 s y suena al entrar uno. Si el navegador no deja sonar hasta un toque, el botón lo dice. Falta oírlo en la POS · [feat](docs/features/023-aviso-sonoro/00-encuadre.md) |
 | **VO-33** | Admin en el celular: todas las pantallas del panel usables a 360 px, sin cambiar la POS ni la lógica. | ~0.5 día | VO-4 | — (acomoda el diseño aprobado) | 🟡 Código hecho (29/12): variante `celular:` (<1024 px, solo `screen`), menú desplegable, tablas como tarjetas, tomar pedido en dos vistas. `tsc`/`lint`/`build` ✓, 175 tests. **Falta verlo en un celular real.** |
 | **VO-34** | Visor al cliente en la 2ª pantalla de la POS (11.6"): pedido en vivo + total, idle con QR al WhatsApp, "¡Gracias! Pedido #N" al cerrar. `BroadcastChannel`, sin backend ni base. | ~1 día | VO-8, VO-22 | — (prototipo en `docs/features/024`) | ✅ Hecho (29/12, `ec6f38c`): `/admin/mostrador` + sync por `BroadcastChannel` desde tomar pedido; QR server-side (`qrcode`). Verificado en Chrome (idle/QR, pedido en vivo, vuelto, Gracias #N, vuelta a idle). `tsc`/`lint`/`build` ✓, 207 tests. **Falta:** verlo en la 2ª pantalla real (va con VO-33) y la línea de envío (dev sin zonas). Editar un pedido **no** refleja, por privacidad. · [feat](docs/features/024-visor-cliente/00-encuadre.md) |
+| **VO-35** | Visor idle = carrusel: alterna QR al WhatsApp con la carta (un rubro por vez, precios grandes), rotando solo. Lectura de productos/rubros, sin escritura. | ~0.5 día | VO-34 | — (prototipo en `docs/features/025`) | ✅ Hecho (29/12): `Idle` → carrusel (QR 15s ↔ rubro 9s); `listarCartaVisor` (rubros activos + disponibles) + `construirSecuenciaVisor` (puro, chunking de rubros grandes, con test). Verificado en Chrome (rota con datos reales). `tsc`/`lint`/`build` ✓, 212 tests. **Falta:** verlo en la 2ª pantalla real (va con VO-33). · [feat](docs/features/025-visor-carta/00-encuadre.md) |
 
 ## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)
 
