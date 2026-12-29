@@ -13,8 +13,19 @@ import { asc, eq } from "drizzle-orm";
 import { connection } from "next/server";
 
 export const metadata = {
-  title: "Menú — Verde Oliva",
-  description: "Elegí del menú y pedí por WhatsApp. Pagás al recibir.",
+  title: "Menú — Verde Oliva | Casa de comidas en Villa Parque Santa Ana",
+  description:
+    "Mirá el menú de Verde Oliva: lomos, pizzas, empanadas y papas. Armá tu pedido y enviálo por WhatsApp. Pagás al recibir. Villa Parque Santa Ana, Córdoba.",
+  alternates: { canonical: "/menu" },
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    url: "https://somosverdeoliva.com.ar/menu",
+    siteName: "Verde Oliva",
+    title: "Menú — Verde Oliva",
+    description:
+      "Lomos, pizzas, empanadas y papas. Pedí por WhatsApp, pagás al recibir.",
+  },
 };
 
 export default function MenuPage() {

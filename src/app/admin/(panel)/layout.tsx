@@ -1,6 +1,13 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { auth } from '@/auth';
 import { RailAdmin, type SesionRail } from './_components/rail-admin';
+
+// El panel es privado: que ningún buscador lo indexe (además de estar bloqueado en
+// robots.txt). Las páginas de adentro heredan esto y solo cambian el título.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 // Shell del admin autenticado (route group "(panel)"): rail de navegación + área
 // principal. El login (/admin/login) queda FUERA de este grupo, por eso no lleva
