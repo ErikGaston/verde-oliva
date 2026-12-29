@@ -1,6 +1,6 @@
 # Mapa de pantallas
 
-> **Última revisión:** 2026-12-21
+> **Última revisión:** 2026-12-29
 
 Índice único de **todas las pantallas** del MVP: ruta, quién entra, qué hace, qué datos usa, con qué
 ticket de [`PRIORIDAD.md`](../../PRIORIDAD.md) se construye y cuál es su **prototipo visual aprobado**.
@@ -65,7 +65,7 @@ flowchart TD
 
 ## Reglas que aplican a todas
 
-- **Admin:** táctil, 1366×768, front liviano (POS viejo), sesión verificada en el servidor en cada
+- **Admin:** táctil, 1366×768 (y usable desde el celular a 360 px, VO-33), front liviano (POS viejo), sesión verificada en el servidor en cada
   acción. Ver [requisitos no funcionales](../tecnico/requisitos-no-funcionales.md).
 - **Público:** mobile-first (360 px), no escribe en la base, sanitizar el mensaje de WhatsApp.
 - Dinero en centavos, fechas en `America/Argentina/Cordoba`, español rioplatense.

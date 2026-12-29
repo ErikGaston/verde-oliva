@@ -1,6 +1,6 @@
 # PRIORIDAD — Verde Oliva
 
-> **Última revisión:** 2026-12-28
+> **Última revisión:** 2026-12-29
 
 La **lista única** de qué se hace y en qué orden (regla `.claude/rules/04-prioridad.md`). No hay otra.
 Se lee al empezar una sesión de trabajo y se actualiza antes de terminar.
@@ -219,6 +219,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-27** | Adicionales con precio (entidad + enganche a la línea con snapshot; **lista global**, sin asociar a rubro; admin y público). Lógica de total con test. | ~1-1.5 días | VO-5, VO-8 | — (ajusta A3/P2) | 🟡 [ce3654] **admin** hecho: dominio + ABM `/adicionales` + schema/migración 0003 + UI cableada (tomar/editar/detalle, selector por línea) ✓ (111 tests), persistir pend. VO-1. **Menú público DIFERIDO a VO-14** (decisión Erik 28/12): se arma fiel y una sola vez cuando el menú lea datos reales; sumarlo ahora obliga a reescribir `carrito.ts`+tests sobre datos de muestra. |
 | **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | 🟡 [5b6865] UI+dominio+build ✓ (0/0, 106 tests), verificado en Chrome; sin migración; export pend. VO-1 · [feat](docs/features/016-reportes-ampliados/00-encuadre.md) |
 | **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | 🟡 [a18b1f] toggle + bip Web Audio (persistido por POS) en el header de la cola + dominio `hayPedidoNuevo`, build ✓ (0/0, 155 tests), **verificado en Chrome**; disparo real pend. VO-1 · [feat](docs/features/023-aviso-sonoro/00-encuadre.md) |
+| **VO-33** | Admin en el celular: todas las pantallas del panel usables a 360 px, sin cambiar la POS ni la lógica. | ~0.5 día | VO-4 | — (acomoda el diseño aprobado) | 🟡 Código hecho (29/12): variante `celular:` (<1024 px, solo `screen`), menú desplegable, tablas como tarjetas, tomar pedido en dos vistas. `tsc`/`lint`/`build` ✓, 175 tests. **Falta verlo en un celular real.** |
 
 ## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)
 
@@ -425,3 +426,11 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   bloque de estado). Verificado en Chrome: la descarga da 200, mime `spreadsheetml`, firma ZIP `PK`.
   **Con VO-31 cierra la Fase 1.c (RRHH): VO-29/30/31 persistidos y verificados.** `tsc`/`lint`/`build` ✓
   (0/0), 175 tests.
+- **2026-12-29** — **VO-33 🟡 (admin en el celular)**: pedido de Erik ("todo el formato mobile, porque no
+  se ve bien el admin"). Se agregó la variante de Tailwind `celular:` en `globals.css` (menos de 1024 px,
+  solo `screen` para no afectar la impresión del ticket) y se aplicó a todas las pantallas del panel: el
+  rail pasa a una barra con menú (`<dialog>` nativo), las tablas a tarjetas, los forms a una columna, y
+  **tomar pedido** alterna entre productos y pedido con una barra fija. En la POS las clases son las
+  mismas. Sin cambios de datos ni de Server Actions. `tsc`/`lint`/`build` ✓ (0/0), 175 tests; cada
+  pantalla renderizada con datos de muestra y anchos de texto medidos a 320/360/390 px. **Falta la
+  verificación visual en un celular o en Chrome.**

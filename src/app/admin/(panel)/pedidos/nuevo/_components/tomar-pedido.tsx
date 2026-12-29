@@ -92,6 +92,10 @@ export function TomarPedido({
   const [items, setItems] = useState<ItemCarrito[]>(inicial?.items ?? []);
   // Qué línea del carrito tiene abierto el selector de adicionales (VO-27).
   const [adicionalesAbiertosDe, setAdicionalesAbiertosDe] = useState<number | null>(null);
+  // Solo celular: los productos y el pedido no entran juntos, así que se ve uno u
+  // otro. En la POS se ven los dos y esto no tiene efecto. Al editar arranca en el
+  // pedido, que ya viene cargado.
+  const [verPedido, setVerPedido] = useState(esEditar);
   const [origen, setOrigen] = useState<Origen>(inicial?.origen ?? 'mostrador');
   const [entregaDomicilio, setEntregaDomicilio] = useState(inicial?.entregaDomicilio ?? false);
   const [zonaId, setZonaId] = useState<number | ''>(inicial?.zonaId ?? '');
@@ -158,6 +162,12 @@ export function TomarPedido({
     setDireccion(clienteConocido.direccion ?? '');
   }
 
+  function cambiarVista(aPedido: boolean) {
+    setVerPedido(aPedido);
+    window.scrollTo(0, 0);
+  }
+
+  const unidades = items.reduce((acc, i) => acc + i.cantidad, 0);
   const cantidadDe = (id: number) => items.find((i) => i.id === id)?.cantidad ?? 0;
 
   function agregar(p: ProductoMuestra) {
@@ -211,15 +221,15 @@ export function TomarPedido({
   return (
     <div className="flex h-full">
       {/* CENTRO — selección de productos */}
-      <section className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex items-center justify-between px-6 pb-3 pt-5">
+      <section className={`flex min-w-0 flex-1 flex-col overflow-hidden ${verPedido ? 'celular:hidden' : ''}`}>
+        <header className="flex items-center justify-between px-6 pb-3 pt-5 celular:flex-col celular:items-stretch celular:gap-3 celular:px-4 celular:pt-4">
           <div>
             <h1 className="font-display text-[24px] font-extrabold tracking-tight">
               {esEditar ? 'Editar pedido' : 'Tomar pedido'}
             </h1>
             <p className="text-[13px] text-muted">Tocá un rubro y después el producto.</p>
           </div>
-          <div className="flex h-11 w-[300px] items-center gap-2 rounded-xl border border-line bg-surface px-3">
+          <div className="flex h-11 w-[300px] items-center gap-2 rounded-xl border border-line bg-surface px-3 celular:w-full">
             <svg className="h-5 w-5 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="11" cy="11" r="7" />
               <path d="m20 20-3-3" />
@@ -228,16 +238,16 @@ export function TomarPedido({
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="Buscar producto…"
-              className="w-full bg-transparent text-[15px] outline-none"
+              className="w-full bg-transparent text-[15px] outline-none celular:text-[16px]"
             />
           </div>
         </header>
 
-        <div className="flex flex-wrap gap-2.5 px-6 pb-3">
+        <div className="no-sb flex flex-wrap gap-2.5 px-6 pb-3 celular:shrink-0 celular:flex-nowrap celular:gap-2 celular:overflow-x-auto celular:px-4">
           <button
             type="button"
             onClick={() => setRubroActivo(null)}
-            className={`h-12 rounded-xl px-5 text-[15px] font-bold ${
+            className={`h-12 rounded-xl px-5 text-[15px] font-bold celular:h-11 celular:shrink-0 celular:px-4 celular:whitespace-nowrap ${
               rubroActivo === null ? 'bg-olive-700 text-cream' : 'border border-line bg-surface font-semibold'
             }`}
           >
@@ -248,7 +258,7 @@ export function TomarPedido({
               key={r.id}
               type="button"
               onClick={() => setRubroActivo(r.id)}
-              className={`h-12 rounded-xl px-5 text-[15px] font-bold ${
+              className={`h-12 rounded-xl px-5 text-[15px] font-bold celular:h-11 celular:shrink-0 celular:px-4 celular:whitespace-nowrap ${
                 rubroActivo === r.id ? 'bg-olive-700 text-cream' : 'border border-line bg-surface font-semibold'
               }`}
             >
@@ -257,11 +267,11 @@ export function TomarPedido({
           ))}
         </div>
 
-        <div className="no-sb flex-1 overflow-y-auto px-6 pb-6 pt-1">
+        <div className="no-sb flex-1 overflow-y-auto px-6 pb-6 pt-1 celular:px-4 celular:pb-28">
           {grilla.length === 0 ? (
             <p className="py-10 text-center text-[15px] text-muted">No hay productos que coincidan.</p>
           ) : (
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-3 celular:grid-cols-[repeat(auto-fill,minmax(140px,1fr))]">
               {grilla.map((p) => {
                 const cant = cantidadDe(p.id);
                 return (
@@ -269,7 +279,7 @@ export function TomarPedido({
                     key={p.id}
                     type="button"
                     onClick={() => agregar(p)}
-                    className={`relative flex h-28 flex-col justify-between rounded-2xl p-4 text-left active:scale-[.98] ${
+                    className={`relative flex h-28 flex-col justify-between rounded-2xl p-4 text-left active:scale-[.98] celular:h-auto celular:min-h-28 celular:gap-2 celular:p-3 ${
                       cant > 0 ? 'border-2 border-olive-500 bg-surface' : 'border border-line bg-surface hover:border-olive-300'
                     }`}
                   >
@@ -278,7 +288,7 @@ export function TomarPedido({
                         {cant}
                       </span>
                     )}
-                    <span className="text-[15px] font-bold leading-tight">{p.nombre}</span>
+                    <span className="text-[15px] font-bold leading-tight celular:pr-6">{p.nombre}</span>
                     <span className="text-[17px] font-extrabold">{precioCorto(p.precioCentavos)}</span>
                   </button>
                 );
@@ -286,14 +296,42 @@ export function TomarPedido({
             </div>
           )}
         </div>
+        {/* Celular: barra fija para pasar al pedido */}
+        <div className="fixed inset-x-0 bottom-0 z-30 hidden border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] celular:block">
+          <button
+            type="button"
+            onClick={() => cambiarVista(true)}
+            className="flex h-14 w-full items-center justify-between rounded-2xl bg-olive-600 px-5 font-display text-[16px] font-bold text-cream active:scale-[.99]"
+          >
+            <span>
+              Ver pedido
+              {unidades > 0 ? ` · ${unidades} ${unidades === 1 ? 'ítem' : 'ítems'}` : ''}
+            </span>
+            <span>{unidades > 0 ? precioCorto(total) : 'Vacío'}</span>
+          </button>
+        </div>
       </section>
 
       {/* DERECHA — pedido actual */}
-      <form action={accion} className="flex w-[360px] shrink-0 flex-col border-l border-line bg-surface">
-        <div className="flex items-center justify-between border-b border-line px-5 pb-3 pt-5">
+      <form
+        action={accion}
+        className={`flex w-[360px] shrink-0 flex-col border-l border-line bg-surface celular:w-full celular:border-l-0 ${
+          verPedido ? '' : 'celular:hidden'
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-line px-5 pb-3 pt-5 celular:px-4 celular:pt-4">
           <h2 className="font-display text-[18px] font-extrabold tracking-tight">Pedido actual</h2>
           <span className="text-[12px] font-semibold text-muted">{esEditar ? `#${pedidoId}` : 'Nuevo'}</span>
         </div>
+
+        {/* Celular: volver a los productos sin perder lo cargado */}
+        <button
+          type="button"
+          onClick={() => cambiarVista(false)}
+          className="mx-4 mt-3 hidden h-12 items-center justify-center gap-2 rounded-xl border border-line bg-cream text-[15px] font-semibold text-olive-700 celular:flex"
+        >
+          <span aria-hidden>+</span> Agregar productos
+        </button>
 
         {/* origen */}
         <div className="flex items-center gap-2 px-4 pt-3">
@@ -304,7 +342,7 @@ export function TomarPedido({
                 key={o.valor}
                 type="button"
                 onClick={() => setOrigen(o.valor)}
-                className={`rounded-lg py-1.5 ${origen === o.valor ? 'bg-olive-700 text-cream' : 'text-muted'}`}
+                className={`rounded-lg py-1.5 celular:py-2.5 ${origen === o.valor ? 'bg-olive-700 text-cream' : 'text-muted'}`}
               >
                 {o.label}
               </button>
@@ -316,7 +354,7 @@ export function TomarPedido({
         <div className="no-sb flex-1 space-y-2 overflow-y-auto px-4 py-3">
           {items.length === 0 ? (
             <p className="px-2 py-8 text-center text-[13.5px] text-muted">
-              Tocá productos de la izquierda para armar el pedido.
+              Tocá productos <span className="celular:hidden">de la izquierda </span>para armar el pedido.
             </p>
           ) : (
             items.map((i) => {
@@ -330,16 +368,16 @@ export function TomarPedido({
                 <div key={i.id} className="rounded-xl p-2.5 hover:bg-cream">
                   <div className="flex items-center gap-3">
                     <div className="flex items-center gap-1.5 rounded-full border border-line bg-olive-50 px-1">
-                      <button type="button" onClick={() => cambiar(i.id, -1)} aria-label="Menos" className="grid h-9 w-9 place-items-center text-olive-700">
+                      <button type="button" onClick={() => cambiar(i.id, -1)} aria-label="Menos" className="grid h-9 w-9 place-items-center text-olive-700 celular:h-11 celular:w-10">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M5 12h14" /></svg>
                       </button>
                       <span className="w-4 text-center text-[15px] font-bold">{i.cantidad}</span>
-                      <button type="button" onClick={() => cambiar(i.id, 1)} aria-label="Más" className="grid h-9 w-9 place-items-center text-olive-700">
+                      <button type="button" onClick={() => cambiar(i.id, 1)} aria-label="Más" className="grid h-9 w-9 place-items-center text-olive-700 celular:h-11 celular:w-10">
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M12 5v14M5 12h14" /></svg>
                       </button>
                     </div>
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-[14px] font-semibold">{i.nombre}</div>
+                      <div className="truncate text-[14px] font-semibold celular:whitespace-normal">{i.nombre}</div>
                       <div className="text-[12px] text-muted">{precioCorto(i.precioCentavos)} c/u</div>
                     </div>
                     <div className="text-[14px] font-bold">{precioCorto(lineaTotal)}</div>
@@ -347,7 +385,7 @@ export function TomarPedido({
 
                   {/* Adicionales ya tildados en la línea (VO-27) */}
                   {i.adicionales.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1 pl-[52px]">
+                    <div className="mt-1.5 flex flex-wrap gap-1 pl-[52px] celular:pl-0">
                       {i.adicionales.map((a) => (
                         <span
                           key={a.adicionalId}
@@ -361,12 +399,12 @@ export function TomarPedido({
 
                   {/* Selector de adicionales de ESTA línea */}
                   {adicionalesDisponibles.length > 0 && (
-                    <div className="mt-1.5 pl-[52px]">
+                    <div className="mt-1.5 celular:mt-0 pl-[52px] celular:pl-0">
                       <button
                         type="button"
                         onClick={() => setAdicionalesAbiertosDe((prev) => (prev === i.id ? null : i.id))}
                         aria-expanded={pickerAbierto}
-                        className="text-[12px] font-semibold text-olive-700"
+                        className="text-[12px] font-semibold text-olive-700 celular:min-h-11"
                       >
                         {pickerAbierto ? 'Listo' : '+ Adicionales'}
                       </button>
@@ -380,7 +418,7 @@ export function TomarPedido({
                                 type="button"
                                 onClick={() => alternarAdicional(i.id, a)}
                                 aria-pressed={elegido}
-                                className={`rounded-full px-3 py-1.5 text-[12.5px] font-semibold ${
+                                className={`rounded-full px-3 py-1.5 text-[12.5px] font-semibold celular:py-2.5 ${
                                   elegido ? 'bg-olive-600 text-cream' : 'border border-line bg-cream text-ink'
                                 }`}
                               >
@@ -414,7 +452,7 @@ export function TomarPedido({
               <select
                 value={zonaId}
                 onChange={(e) => setZonaId(e.target.value === '' ? '' : Number(e.target.value))}
-                className="h-12 w-full appearance-none rounded-xl border border-line bg-surface px-4 text-[14px] outline-none focus:border-olive-400"
+                className="h-12 w-full appearance-none rounded-xl border border-line bg-surface px-4 text-[14px] outline-none focus:border-olive-400 celular:text-[16px]"
               >
                 <option value="">Elegí la zona de envío…</option>
                 {zonas.map((z) => (
@@ -432,8 +470,8 @@ export function TomarPedido({
 
           <div className="space-y-2">
             <div className="grid grid-cols-2 gap-2">
-              <input name="clienteNombre" value={clienteNombre} onChange={(e) => setClienteNombre(e.target.value)} placeholder="Nombre" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
-              <input name="clienteTelefono" value={clienteTelefono} onChange={(e) => cambiarTelefono(e.target.value)} inputMode="tel" placeholder="Teléfono" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+              <input name="clienteNombre" value={clienteNombre} onChange={(e) => setClienteNombre(e.target.value)} placeholder="Nombre" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400 celular:h-12 celular:min-w-0 celular:text-[16px]" />
+              <input name="clienteTelefono" value={clienteTelefono} onChange={(e) => cambiarTelefono(e.target.value)} inputMode="tel" placeholder="Teléfono" className="h-10 rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400 celular:h-12 celular:min-w-0 celular:text-[16px]" />
             </div>
 
             {/* Libreta (VO-26): cliente reconocido por teléfono */}
@@ -455,7 +493,7 @@ export function TomarPedido({
                     {clienteConocido.pedidos === 1 ? 'pedido' : 'pedidos'}
                   </div>
                 </div>
-                <button type="button" onClick={usarDatosDelConocido} className="h-8 shrink-0 rounded-lg bg-olive-600 px-3 text-[12.5px] font-bold text-cream">
+                <button type="button" onClick={usarDatosDelConocido} className="h-8 shrink-0 rounded-lg bg-olive-600 px-3 text-[12.5px] font-bold text-cream celular:h-11">
                   Usar sus datos
                 </button>
               </div>
@@ -463,11 +501,11 @@ export function TomarPedido({
 
             {entregaDomicilio && (
               <>
-                <input name="direccion" value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Dirección (para el envío)" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+                <input name="direccion" value={direccion} onChange={(e) => setDireccion(e.target.value)} placeholder="Dirección (para el envío)" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400 celular:h-12 celular:text-[16px]" />
                 {errores.direccion && <p role="alert" className="text-[12.5px] text-terra">{errores.direccion}</p>}
               </>
             )}
-            <input name="notas" defaultValue={inicial?.notas} placeholder="Nota (opcional) — ej. sin aceitunas" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400" />
+            <input name="notas" defaultValue={inicial?.notas} placeholder="Nota (opcional) — ej. sin aceitunas" className="h-10 w-full rounded-xl border border-line bg-cream px-3 text-[13.5px] outline-none placeholder:text-muted/70 focus:border-olive-400 celular:h-12 celular:text-[16px]" />
           </div>
 
           {/* PAGO (VO-24): forma de pago + vuelto (efectivo) + ajuste (solo admin) */}
@@ -479,7 +517,7 @@ export function TomarPedido({
                   key={f.valor}
                   type="button"
                   onClick={() => setFormaPago(f.valor)}
-                  className={`rounded-lg py-1.5 ${formaPago === f.valor ? 'bg-olive-700 text-cream' : 'text-muted'}`}
+                  className={`rounded-lg py-1.5 celular:py-2.5 ${formaPago === f.valor ? 'bg-olive-700 text-cream' : 'text-muted'}`}
                 >
                   {f.label}
                 </button>
@@ -495,7 +533,7 @@ export function TomarPedido({
                     onChange={(e) => setPagaCon(e.target.value)}
                     inputMode="numeric"
                     placeholder="$"
-                    className={`h-9 flex-1 rounded-lg border bg-surface px-3 text-[14px] outline-none focus:border-olive-400 ${
+                    className={`h-9 flex-1 rounded-lg border bg-surface px-3 text-[14px] outline-none focus:border-olive-400 celular:h-11 celular:min-w-0 celular:text-[16px] ${
                       pagaConCargado && !alcanza ? 'border-terra' : 'border-line'
                     }`}
                   />
@@ -517,12 +555,12 @@ export function TomarPedido({
             {esAdmin && (
               <div className="space-y-1.5 border-t border-dashed border-line pt-2">
                 <span className="text-[11px] font-bold uppercase tracking-wide text-muted">Ajuste manual</span>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 celular:flex-wrap">
                   <div className="relative">
                     <select
                       value={ajusteTipo}
                       onChange={(e) => setAjusteTipo(e.target.value as AjusteTipo)}
-                      className="h-9 appearance-none rounded-lg border border-line bg-surface pl-3 pr-7 text-[13px] outline-none focus:border-olive-400"
+                      className="h-9 appearance-none rounded-lg border border-line bg-surface pl-3 pr-7 text-[13px] outline-none focus:border-olive-400 celular:h-11 celular:text-[16px]"
                     >
                       <option value="descuento">Descuento</option>
                       <option value="recargo">Recargo</option>
@@ -536,7 +574,7 @@ export function TomarPedido({
                     onChange={(e) => setAjusteMonto(e.target.value)}
                     inputMode="numeric"
                     placeholder="$"
-                    className="h-9 w-24 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none focus:border-olive-400"
+                    className="h-9 w-24 rounded-lg border border-line bg-surface px-3 text-[14px] outline-none focus:border-olive-400 celular:h-11 celular:text-[16px]"
                   />
                   <span className="text-[12.5px] text-muted">al total</span>
                 </div>

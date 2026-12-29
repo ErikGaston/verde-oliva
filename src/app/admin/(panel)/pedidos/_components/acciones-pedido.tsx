@@ -75,7 +75,7 @@ export function AccionesPedido({
             <button
               type="button"
               onClick={() => setConfCancel(false)}
-              className="h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] font-semibold text-muted"
+              className="h-10 rounded-xl border border-line bg-surface px-3 text-[13.5px] font-semibold text-muted celular:h-11 celular:px-4"
             >
               No
             </button>
@@ -83,7 +83,7 @@ export function AccionesPedido({
               type="submit"
               disabled={cancelando}
               onClick={() => setUltima('cancel')}
-              className="h-10 rounded-xl bg-terra px-4 text-[13.5px] font-bold text-cream disabled:opacity-50"
+              className="h-10 rounded-xl bg-terra px-4 text-[13.5px] font-bold text-cream celular:h-11 celular:whitespace-nowrap disabled:opacity-50"
             >
               {cancelando ? 'Cancelando…' : 'Sí, cancelar'}
             </button>
@@ -119,14 +119,14 @@ export function AccionesPedido({
       {esAdmin && final ? (
         <div className="pt-1 text-center">
           {confDel ? (
-            <form action={eliminarAccion} className="flex items-center justify-center gap-2">
+            <form action={eliminarAccion} className="flex items-center justify-center gap-2 celular:flex-wrap">
               <input type="hidden" name="pedidoId" value={pedidoId} readOnly />
               <input type="hidden" name="estadoActual" value={estado} readOnly />
               <span className="text-[12.5px] font-semibold text-muted">¿Eliminar definitivamente?</span>
               <button
                 type="button"
                 onClick={() => setConfDel(false)}
-                className="text-[12.5px] font-semibold text-muted underline"
+                className="text-[12.5px] font-semibold text-muted underline celular:min-h-11 celular:px-3"
               >
                 No
               </button>
@@ -134,7 +134,7 @@ export function AccionesPedido({
                 type="submit"
                 disabled={eliminando}
                 onClick={() => setUltima('del')}
-                className="text-[12.5px] font-bold text-terra underline disabled:opacity-50"
+                className="text-[12.5px] font-bold text-terra underline celular:min-h-11 celular:px-3 disabled:opacity-50"
               >
                 {eliminando ? 'Eliminando…' : 'Sí, eliminar'}
               </button>
@@ -143,7 +143,7 @@ export function AccionesPedido({
             <button
               type="button"
               onClick={() => setConfDel(true)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-muted/70 hover:text-terra"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-muted/70 hover:text-terra celular:min-h-11"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
                 <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13" />

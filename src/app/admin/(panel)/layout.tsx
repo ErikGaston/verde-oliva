@@ -17,9 +17,9 @@ export default async function PanelLayout({
   const session = await auth();
 
   return (
-    <div className="flex min-h-dvh bg-canvas text-ink">
+    <div className="flex min-h-dvh bg-canvas text-ink celular:flex-col">
       <RailAdmin nombre={session?.user?.name} rol={session?.user?.rol} />
-      <main className="flex min-h-dvh min-w-0 flex-1 flex-col overflow-hidden">
+      <main className="flex min-h-dvh min-w-0 flex-1 flex-col overflow-hidden celular:min-h-0 celular:flex-auto">
         {children}
       </main>
     </div>

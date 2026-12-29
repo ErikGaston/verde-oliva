@@ -30,7 +30,7 @@ export function FormProducto({
   const err = (campo: string): string | undefined => errores[campo];
 
   return (
-    <div className="max-w-[760px] rounded-2xl border border-line bg-surface p-7">
+    <div className="max-w-[760px] rounded-2xl border border-line bg-surface p-7 celular:p-4">
       {/* Form separado para la baja (sin anidar): el botón lo referencia por id. */}
       {esEdicion && (
         <form id="form-eliminar" action={accionEliminar} className="hidden">
@@ -53,7 +53,7 @@ export function FormProducto({
           {err('nombre') && <p role="alert" className="mt-1 text-[13px] text-terra">{err('nombre')}</p>}
         </div>
 
-        <div className="grid grid-cols-2 gap-5">
+        <div className="grid grid-cols-2 gap-5 celular:grid-cols-1">
           <div>
             <label htmlFor="rubroId" className="text-[13px] font-semibold text-muted">Rubro</label>
             <div className="relative mt-1.5">
@@ -84,7 +84,7 @@ export function FormProducto({
                 name="precio"
                 inputMode="numeric"
                 defaultValue={producto ? precioEnPesos(producto.precioCentavos) : ''}
-                className="flex-1 bg-transparent text-[16px] font-semibold outline-none"
+                className="flex-1 bg-transparent text-[16px] font-semibold outline-none celular:min-w-0"
               />
             </div>
             {err('precioCentavos') && <p role="alert" className="mt-1 text-[13px] text-terra">{err('precioCentavos')}</p>}
@@ -101,12 +101,12 @@ export function FormProducto({
             name="descripcion"
             rows={2}
             defaultValue={producto?.descripcion ?? ''}
-            className="mt-1.5 w-full resize-none rounded-xl border border-line bg-cream px-4 py-3 text-[15px] outline-none focus:border-olive-400"
+            className="mt-1.5 w-full resize-none rounded-xl border border-line bg-cream px-4 py-3 text-[15px] outline-none focus:border-olive-400 celular:text-[16px]"
           />
           {err('descripcion') && <p role="alert" className="mt-1 text-[13px] text-terra">{err('descripcion')}</p>}
         </div>
 
-        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line bg-cream px-4 py-3.5">
+        <label className="flex cursor-pointer items-center justify-between rounded-xl border border-line bg-cream px-4 py-3.5 celular:gap-3">
           <span>
             <span className="block text-[15px] font-semibold">Disponible</span>
             <span className="block text-[12.5px] text-muted">Si está apagado, no aparece en el menú público.</span>
@@ -119,7 +119,7 @@ export function FormProducto({
             onChange={(e) => setDisponible(e.target.checked)}
           />
           <span
-            className={`flex h-8 w-14 items-center rounded-full p-1 ${disponible ? 'justify-end bg-olive-500' : 'justify-start bg-line'}`}
+            className={`flex h-8 w-14 items-center rounded-full p-1 celular:shrink-0 ${disponible ? 'justify-end bg-olive-500' : 'justify-start bg-line'}`}
           >
             <span className="h-6 w-6 rounded-full bg-white shadow" />
           </span>
@@ -137,13 +137,13 @@ export function FormProducto({
         </p>
       )}
 
-      <div className="mt-7 flex items-center justify-between border-t border-line pt-5">
+      <div className="mt-7 flex items-center justify-between border-t border-line pt-5 celular:mt-6 celular:flex-col-reverse celular:items-stretch celular:gap-3">
         {esEdicion ? (
           <button
             type="submit"
             form="form-eliminar"
             disabled={eliminando}
-            className="flex h-12 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold text-terra disabled:opacity-50"
+            className="flex h-12 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold text-terra celular:justify-center disabled:opacity-50"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13" />
@@ -151,9 +151,9 @@ export function FormProducto({
             Eliminar producto
           </button>
         ) : (
-          <span />
+          <span className="celular:hidden" />
         )}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 celular:grid celular:grid-cols-2">
           <Link
             href="/admin/productos"
             className="grid h-12 place-items-center rounded-xl border border-line bg-surface px-6 text-[15px] font-semibold"

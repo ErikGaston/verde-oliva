@@ -60,18 +60,18 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fec
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-end justify-between px-7 pb-4 pt-6">
+      <header className="flex items-end justify-between px-7 pb-4 pt-6 celular:flex-col celular:items-stretch celular:gap-3 celular:px-4 celular:pb-3 celular:pt-4">
         <div>
           <h1 className="font-display text-[26px] font-extrabold tracking-tight">Pedidos</h1>
           <p className="text-[14px] text-muted">
             {fecha} · {pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'}
           </p>
         </div>
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 celular:grid celular:grid-cols-2">
           <AvisoSonoro ids={ids} />
           <Link
             href="/admin/pedidos/nuevo"
-            className="flex h-12 items-center gap-2 rounded-xl bg-olive-600 px-5 font-display text-[15px] font-bold text-cream"
+            className="flex h-12 items-center gap-2 rounded-xl bg-olive-600 px-5 font-display text-[15px] font-bold text-cream celular:justify-center celular:px-2 celular:whitespace-nowrap"
           >
             <span className="text-[20px] leading-none">+</span> Nuevo pedido
           </Link>
@@ -79,20 +79,20 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fec
       </header>
 
       {/* Filtros */}
-      <div className="flex flex-wrap items-center gap-2.5 px-7 pb-3">
+      <div className="flex flex-wrap items-center gap-2.5 px-7 pb-3 celular:flex-col celular:flex-nowrap celular:items-stretch celular:px-4">
         <input
           value={busqueda}
           onChange={(e) => setBusqueda(e.target.value)}
           placeholder="Buscar por cliente o #…"
-          className="h-11 w-[280px] rounded-xl border border-line bg-surface px-4 text-[15px] outline-none placeholder:text-muted focus:border-olive-400"
+          className="h-11 w-[280px] rounded-xl border border-line bg-surface px-4 text-[15px] outline-none placeholder:text-muted focus:border-olive-400 celular:w-full celular:text-[16px]"
         />
-        <div className="flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] font-semibold">
+        <div className="no-sb flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] font-semibold celular:overflow-x-auto">
           {ESTADOS.map((e) => (
             <button
               key={e.valor}
               type="button"
               onClick={() => setEstado(e.valor)}
-              className={`h-9 rounded-lg px-3.5 ${
+              className={`h-9 rounded-lg px-3.5 celular:h-10 celular:shrink-0 celular:whitespace-nowrap ${
                 estado === e.valor ? 'bg-olive-700 text-cream' : 'text-muted'
               }`}
             >
@@ -100,41 +100,44 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fec
             </button>
           ))}
         </div>
-        <div className="flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] font-semibold">
-          {(['todos', 'envio', 'retira'] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              onClick={() => setEntrega(v)}
-              className={`h-9 rounded-lg px-3.5 ${
-                entrega === v ? 'bg-olive-700 text-cream' : 'text-muted'
-              }`}
-            >
-              {v === 'todos' ? 'Todas' : v === 'envio' ? 'Envío' : 'Retira'}
-            </button>
-          ))}
-        </div>
-        <div className="flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] font-semibold">
-          {ORIGENES.map((o) => (
-            <button
-              key={o.valor}
-              type="button"
-              onClick={() => setOrigen(o.valor)}
-              className={`h-9 rounded-lg px-3.5 ${
-                origen === o.valor ? 'bg-olive-700 text-cream' : 'text-muted'
-              }`}
-            >
-              {o.label}
-            </button>
-          ))}
+        {/* En celular, entrega y origen comparten una tira que se desliza. */}
+        <div className="no-sb contents celular:-mx-4 celular:flex celular:gap-2 celular:overflow-x-auto celular:px-4">
+          <div className="flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] font-semibold celular:shrink-0">
+            {(['todos', 'envio', 'retira'] as const).map((v) => (
+              <button
+                key={v}
+                type="button"
+                onClick={() => setEntrega(v)}
+                className={`h-9 rounded-lg px-3.5 celular:h-10 celular:shrink-0 celular:whitespace-nowrap ${
+                  entrega === v ? 'bg-olive-700 text-cream' : 'text-muted'
+                }`}
+              >
+                {v === 'todos' ? 'Todas' : v === 'envio' ? 'Envío' : 'Retira'}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] font-semibold celular:shrink-0">
+            {ORIGENES.map((o) => (
+              <button
+                key={o.valor}
+                type="button"
+                onClick={() => setOrigen(o.valor)}
+                className={`h-9 rounded-lg px-3.5 celular:h-10 celular:shrink-0 celular:whitespace-nowrap ${
+                  origen === o.valor ? 'bg-olive-700 text-cream' : 'text-muted'
+                }`}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Tabla */}
-      <div className="flex-1 overflow-y-auto px-7 pb-6">
+      <div className="flex-1 overflow-y-auto px-7 pb-6 celular:px-4">
         <div className="overflow-hidden rounded-2xl border border-line bg-surface">
           <div
-            className={`grid ${COLS} gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted`}
+            className={`grid ${COLS} gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted celular:hidden`}
           >
             <span>#</span>
             <span>Hora</span>
@@ -157,29 +160,35 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fec
                 <Link
                   key={p.id}
                   href={`/admin/pedidos/${p.id}`}
-                  className={`grid ${COLS} items-center gap-2 border-b border-line px-5 py-3 text-[14px] last:border-b-0 hover:bg-cream`}
+                  className={`grid ${COLS} items-center gap-2 border-b border-line px-5 py-3 text-[14px] last:border-b-0 hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-1 celular:px-4`}
                 >
-                  <span className="font-bold">#{p.id}</span>
-                  <span className="text-muted">{horaCorta(p.creadoEn)}</span>
-                  <span className="truncate">
+                  <span className="contents celular:flex celular:items-baseline celular:gap-2">
+                    <span className="font-bold">#{p.id}</span>
+                    <span className="text-muted">{horaCorta(p.creadoEn)}</span>
+                  </span>
+                  <span className="truncate celular:col-start-1 celular:row-start-2 celular:whitespace-normal">
                     {nombreMostrado(p)}
                     {p.clienteTelefono ? (
                       <span className="text-muted"> · {p.clienteTelefono}</span>
                     ) : null}
                   </span>
-                  <span className="truncate text-muted">
-                    {p.entregaDomicilio ? `Envío · ${zona?.nombre ?? '—'}` : 'Retira'}
+                  <span className="contents celular:col-span-2 celular:row-start-3 celular:flex celular:items-baseline celular:justify-between celular:gap-3">
+                    <span className="truncate text-muted celular:text-[13px]">
+                      {p.entregaDomicilio ? `Envío · ${zona?.nombre ?? '—'}` : 'Retira'}
+                    </span>
+                    <span className="text-[12px] text-muted celular:shrink-0">{ORIGEN_LABEL[p.origen]}</span>
                   </span>
-                  <span className="text-[12px] text-muted">{ORIGEN_LABEL[p.origen]}</span>
-                  <span className="font-semibold">{precioCorto(p.totalCentavos)}</span>
-                  <span>
+                  <span className="font-semibold celular:col-start-2 celular:row-start-2 celular:text-right">
+                    {precioCorto(p.totalCentavos)}
+                  </span>
+                  <span className="celular:col-start-2 celular:row-start-1 celular:text-right">
                     <span
                       className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-bold ${ESTADO_BADGE[p.estado]}`}
                     >
                       {ESTADO_LABEL[p.estado]}
                     </span>
                   </span>
-                  <span className="text-right text-muted">›</span>
+                  <span className="text-right text-muted celular:hidden">›</span>
                 </Link>
               );
             })

@@ -91,7 +91,7 @@ export function AvisoSonoro({ ids }: { ids: readonly number[] }) {
           ? 'Aviso sonoro activado — suena cuando entra un pedido nuevo. Tocá para silenciar.'
           : 'Activar aviso sonoro de pedidos nuevos'
       }
-      className={`flex h-12 items-center gap-2 rounded-xl border px-4 font-display text-[15px] font-bold transition-colors ${
+      className={`flex h-12 items-center gap-2 rounded-xl border px-4 font-display text-[15px] font-bold transition-colors celular:justify-center celular:px-2 celular:whitespace-nowrap ${
         activo
           ? 'border-olive-600 bg-olive-600 text-cream'
           : 'border-line bg-surface text-muted'

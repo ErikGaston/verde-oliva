@@ -43,11 +43,11 @@ async function ContenidoEditar({ id }: { id: number }) {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex items-center gap-3 px-7 pb-4 pt-6">
+      <header className="flex items-center gap-3 px-7 pb-4 pt-6 celular:px-4 celular:pb-3 celular:pt-4">
         <Link
           href="/admin/productos"
           aria-label="Volver a productos"
-          className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface"
+          className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-surface celular:shrink-0"
         >
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
             <path d="M19 12H5M11 18l-6-6 6-6" />
@@ -61,7 +61,7 @@ async function ContenidoEditar({ id }: { id: number }) {
         </div>
       </header>
 
-      <div className="no-sb flex-1 overflow-y-auto px-7 pb-7">
+      <div className="no-sb flex-1 overflow-y-auto px-7 pb-7 celular:px-4 celular:pb-6">
         <FormProducto producto={producto} rubros={rubros} />
       </div>
     </div>
