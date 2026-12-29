@@ -3,6 +3,7 @@ import { FormularioLogin } from './_components/formulario-login';
 
 export const metadata: Metadata = {
   title: 'Ingresar · Verde Oliva',
+  robots: { index: false, follow: false },
 };
 
 // Login del admin. Diseño aprobado: docs/benchmark/mockups/diseno-final/admin-login.html (A1).

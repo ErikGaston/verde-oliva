@@ -6,7 +6,10 @@ import { proximaAccion } from '@/lib/rrhh/fichaje';
 import { listarEstadoFichaje } from '@/lib/db/fichajes';
 import { KioscoFichaje, type EmpleadoConProxima } from './_components/kiosco-fichaje';
 
-export const metadata: Metadata = { title: 'Fichaje · Verde Oliva' };
+export const metadata: Metadata = {
+  title: 'Fichaje · Verde Oliva',
+  robots: { index: false, follow: false },
+};
 
 async function ContenidoFichaje() {
   // Lee la base en request time (fuera del prerender, compatible con cacheComponents).
