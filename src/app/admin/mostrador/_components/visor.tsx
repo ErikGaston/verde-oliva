@@ -3,12 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
 import { abrirCanal, type EstadoVisor } from '@/lib/mostrador/canal';
+import type { SlideVisor } from '@/lib/mostrador/carrusel';
 
 // Sin latido por este tiempo estando "armando": la pantalla de carga se cerró →
 // volver a idle para no dejar congelado el pedido de alguien que ya se fue.
 const SIN_SENAL_MS = 8000;
 // Cuánto queda "¡Gracias!" antes de volver solo a idle.
 const GRACIAS_MS = 6000;
+// Cuánto dura cada slide del carrusel idle (QR más largo que un rubro).
+const QR_MS = 15000;
+const CARTA_MS = 9000;
 
 const DESTACADOS = ['Lomos', 'Pizzas', 'Empanadas', 'Papas'];
 
@@ -16,10 +20,12 @@ export function Visor({
   nombre,
   whatsappDisplay,
   qrSvg,
+  secuencia,
 }: {
   nombre: string;
   whatsappDisplay: string;
   qrSvg: string;
+  secuencia: SlideVisor[];
 }) {
   const [estado, setEstado] = useState<EstadoVisor>({ tipo: 'idle' });
   const ultimoMsg = useRef<number>(0);
@@ -74,7 +80,12 @@ export function Visor({
       </div>
 
       {estado.tipo === 'idle' && (
-        <Idle nombre={nombre} whatsappDisplay={whatsappDisplay} qrSvg={qrSvg} />
+        <Idle
+          nombre={nombre}
+          whatsappDisplay={whatsappDisplay}
+          qrSvg={qrSvg}
+          secuencia={secuencia}
+        />
       )}
       {estado.tipo === 'armando' && <Armando estado={estado} />}
       {estado.tipo === 'confirmado' && <Gracias numero={estado.numero} />}
@@ -83,6 +94,71 @@ export function Visor({
 }
 
 function Idle({
+  nombre,
+  whatsappDisplay,
+  qrSvg,
+  secuencia,
+}: {
+  nombre: string;
+  whatsappDisplay: string;
+  qrSvg: string;
+  secuencia: SlideVisor[];
+}) {
+  const [indice, setIndice] = useState(0);
+
+  // Rotación del carrusel: cada slide dura según su tipo y avanza al siguiente.
+  // Si solo hay QR (base vacía o caída), no rota: queda el QR fijo.
+  useEffect(() => {
+    if (secuencia.length <= 1) return;
+    const actual = secuencia[indice] ?? secuencia[0];
+    const ms = actual.tipo === 'qr' ? QR_MS : CARTA_MS;
+    const t = setTimeout(() => setIndice((n) => (n + 1) % secuencia.length), ms);
+    return () => clearTimeout(t);
+  }, [indice, secuencia]);
+
+  const slide = secuencia[indice] ?? { tipo: 'qr' };
+  return slide.tipo === 'carta' ? (
+    <SlideCarta slide={slide} />
+  ) : (
+    <SlideQr nombre={nombre} whatsappDisplay={whatsappDisplay} qrSvg={qrSvg} />
+  );
+}
+
+function SlideCarta({ slide }: { slide: Extract<SlideVisor, { tipo: 'carta' }> }) {
+  return (
+    <div className="flex min-h-0 flex-1 flex-col px-[clamp(28px,4vw,56px)] pb-[clamp(22px,4vh,56px)] pt-[clamp(84px,12vh,104px)]">
+      <div className="mb-[clamp(16px,3vh,26px)] flex items-baseline justify-between gap-4 border-b-2 border-cream/20 pb-[clamp(10px,1.6vh,16px)]">
+        <h2 className="font-display text-[clamp(34px,5vw,58px)] font-extrabold leading-none tracking-tight">
+          {slide.rubro}
+        </h2>
+        {slide.totalPaginas > 1 && (
+          <span className="shrink-0 text-[clamp(14px,1.5vw,20px)] uppercase tracking-[0.14em] text-cream/55">
+            {slide.pagina}/{slide.totalPaginas}
+          </span>
+        )}
+      </div>
+      <div className="grid flex-1 grid-cols-2 content-start gap-x-[clamp(28px,4vw,56px)] gap-y-[clamp(6px,1.2vh,12px)]">
+        {slide.items.map((it, idx) => (
+          <div
+            key={`${it.nombre}-${idx}`}
+            className="flex items-baseline gap-3 text-[clamp(18px,2.1vw,30px)]"
+          >
+            <span className="font-medium">{it.nombre}</span>
+            <span className="min-w-[1rem] flex-1 translate-y-[-0.3em] border-b-2 border-dotted border-cream/25" />
+            <span className="whitespace-nowrap font-display text-[clamp(18px,2.1vw,30px)] font-extrabold text-olive-300">
+              {precioCorto(it.precioCentavos)}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="mt-[clamp(14px,2vh,22px)] text-center text-[clamp(13px,1.4vw,19px)] text-cream/60">
+        Todos los precios en pesos · Consultá por combinaciones
+      </div>
+    </div>
+  );
+}
+
+function SlideQr({
   nombre,
   whatsappDisplay,
   qrSvg,
