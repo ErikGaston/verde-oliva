@@ -156,9 +156,14 @@ const ROL_LABEL: Record<string, string> = {
 export type SesionRail = { nombre?: string | null; rol?: string | null };
 type PropsRail = { sesion: Promise<SesionRail> };
 
-function Marca() {
+function Marca({ alNavegar }: { alNavegar?: () => void }) {
   return (
-    <div className="flex items-center gap-3">
+    <Link
+      href="/admin"
+      onClick={alNavegar}
+      aria-label="Ir al inicio del panel"
+      className="flex items-center gap-3 rounded-xl"
+    >
       <Image
         src="/img/logo.png"
         alt="Verde Oliva"
@@ -170,7 +175,7 @@ function Marca() {
         <div className="font-display font-extrabold text-cream">Verde Oliva</div>
         <div className="text-[11px] text-cream/60">Admin</div>
       </div>
-    </div>
+    </Link>
   );
 }
 
@@ -360,7 +365,7 @@ function BarraCelular({ sesion }: PropsRail) {
       >
         <div className="flex min-h-full flex-col">
           <div className="flex items-center justify-between border-b border-white/10 py-3 pr-2 pl-5">
-            <Marca />
+            <Marca alNavegar={cerrar} />
             <button
               type="button"
               onClick={cerrar}
