@@ -20,7 +20,7 @@ import {
   type ZonaEnvioPublica,
 } from "@/lib/envio";
 import type { ProductoMenu } from "@/lib/menu";
-import type { HorarioSemanal } from "@/lib/horarios";
+import type { EstadoAtencion, HorarioSemanal } from "@/lib/horarios";
 import { BannerCerrado, EstadoBadge } from "./estado-local";
 
 type TipoEntrega = "envio" | "retira";
@@ -32,6 +32,8 @@ interface LocalConfig {
   minimoPedidoCentavos: number;
   horarios: HorarioSemanal;
   cerradoHoy: boolean;
+  // Abierto o cerrado al armar la página.
+  estado: EstadoAtencion;
 }
 
 interface Props {
@@ -178,6 +180,7 @@ export default function MenuPublico({
               variant="menu"
               horarios={local.horarios}
               cerradoHoy={local.cerradoHoy}
+              inicial={local.estado}
             />
           </div>
 
@@ -240,7 +243,7 @@ export default function MenuPublico({
 
         {/* Aviso de cerrado (no bloquea: se puede seguir pidiendo). */}
         <div className="mx-auto max-w-md lg:max-w-6xl lg:px-6">
-          <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
+          <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} inicial={local.estado} />
         </div>
 
         <div className="mx-auto max-w-md lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-6">

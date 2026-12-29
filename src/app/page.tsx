@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import Landing from "@/components/publico/landing";
 import { LOCAL } from "@/lib/config-local";
 import { CONFIGURACION_INICIAL, obtenerConfiguracion } from "@/lib/db/configuracion";
-import { textoHorario } from "@/lib/horarios";
+import { estadoDeAtencion, textoHorario } from "@/lib/horarios";
 import { telefonoLegible } from "@/lib/telefono";
 
 // Los datos del local se editan en el admin, así que la página se arma en cada
@@ -36,6 +36,7 @@ export default async function Home() {
     telefono2Display: LOCAL.telefono2Display,
     horarios: config.horarios,
     cerradoHoy: config.cerradoHoy,
+    estado: estadoDeAtencion(config.horarios, config.cerradoHoy, new Date()),
   };
   return <Landing local={local} />;
 }

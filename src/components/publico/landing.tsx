@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import type { HorarioSemanal } from "@/lib/horarios";
+import type { EstadoAtencion, HorarioSemanal } from "@/lib/horarios";
 import { BannerCerrado, EstadoBadge } from "./estado-local";
 import { LandingDesktop } from "./landing-desktop";
 
@@ -21,6 +21,8 @@ interface LandingLocal {
   telefono2Display: string;
   horarios: HorarioSemanal;
   cerradoHoy: boolean;
+  // Abierto o cerrado al armar la página.
+  estado: EstadoAtencion;
 }
 
 const PASOS = [
@@ -46,7 +48,7 @@ export default function Landing({ local }: { local: LandingLocal }) {
       {/* MÓVIL — diseño aprobado, no cambia (se oculta desde lg). */}
       <div className="mx-auto min-h-dvh max-w-md bg-cream lg:hidden">
       {/* Aviso de cerrado (no bloquea: se puede seguir viendo el menú y pedir). */}
-      <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
+      <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} inicial={local.estado} />
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-olive-800 px-5 pb-8 pt-7 text-cream">
@@ -67,6 +69,7 @@ export default function Landing({ local }: { local: LandingLocal }) {
               variant="landing"
               horarios={local.horarios}
               cerradoHoy={local.cerradoHoy}
+              inicial={local.estado}
             />
           </div>
           <h1 className="font-display text-[40px] font-extrabold leading-[1.02] tracking-tight">

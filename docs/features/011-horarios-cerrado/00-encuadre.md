@@ -39,9 +39,10 @@ Avisa pero **deja seguir** viendo el menú y armando el pedido (regla del ticket
   `textoHorario`). Reutiliza `ZONA_LOCAL` de `fechas.ts`.
 - `src/lib/config-local.ts`: `horarios` (estructura semanal de muestra) + `cerradoHoy` reemplazan a
   `horarioTexto`/`abierto`.
-- `src/components/publico/estado-local.tsx` (**client**): `EstadoBadge` + `BannerCerrado` calculan el
-  estado con la hora real del visitante vía `useSyncExternalStore` (snapshot de servidor = null → la
-  página prerenderiza estática sin tocar la hora, y el cliente completa, sin mismatch de hidratación).
+- `src/components/publico/estado-local.tsx` (**client**): `EstadoBadge` + `BannerCerrado`. El servidor calcula
+  el estado al armar la página y viene en el HTML; después el cliente lo recalcula con la hora real del
+  visitante vía `useSyncExternalStore`. *(29/12/2026: antes el servidor no lo mandaba y el aviso aparecía al
+  hidratar, empujando la página.)*
 - `src/components/publico/{landing,menu-publico}.tsx`: usan esos componentes para el badge y el banner.
 - `src/app/page.tsx` y `src/app/menu/page.tsx`: pasan `horarios` + `cerradoHoy` (datos estáticos); el
   `horarioTexto` de la landing se deriva con `textoHorario` (puro). Las páginas quedan **estáticas**.

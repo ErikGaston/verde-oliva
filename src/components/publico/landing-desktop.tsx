@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ComponentProps } from "react";
-import type { HorarioSemanal } from "@/lib/horarios";
+import type { EstadoAtencion, HorarioSemanal } from "@/lib/horarios";
 import { EstadoBadge } from "./estado-local";
 
 // Layout DESKTOP de la landing (progressive enhancement desde `lg`). La versión
@@ -26,6 +26,8 @@ export interface LandingDesktopLocal {
   telefono2Display: string;
   horarios: HorarioSemanal;
   cerradoHoy: boolean;
+  // Abierto o cerrado al armar la página.
+  estado: EstadoAtencion;
 }
 
 const PASOS = [
@@ -76,6 +78,7 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
               variant="menu"
               horarios={local.horarios}
               cerradoHoy={local.cerradoHoy}
+              inicial={local.estado}
             />
             <a
               href={waLink}
@@ -103,6 +106,7 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
             variant="landing"
             horarios={local.horarios}
             cerradoHoy={local.cerradoHoy}
+            inicial={local.estado}
           />
           <h1 className="mt-5 font-display text-[56px] font-extrabold leading-[1.02] tracking-tight">
             {local.nombre}
