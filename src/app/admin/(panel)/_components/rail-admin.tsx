@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Suspense, use, useRef, type ReactNode } from 'react';
@@ -158,9 +159,13 @@ type PropsRail = { sesion: Promise<SesionRail> };
 function Marca() {
   return (
     <div className="flex items-center gap-3">
-      <div className="grid h-10 w-10 place-items-center rounded-lg bg-cream">
-        <span className="font-display font-extrabold text-olive-800">VO</span>
-      </div>
+      <Image
+        src="/img/logo.png"
+        alt="Verde Oliva"
+        width={40}
+        height={40}
+        className="h-10 w-10 rounded-full object-cover"
+      />
       <div className="leading-tight">
         <div className="font-display font-extrabold text-cream">Verde Oliva</div>
         <div className="text-[11px] text-cream/60">Admin</div>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import { FormularioLogin } from './_components/formulario-login';
 
 export const metadata: Metadata = {
@@ -19,9 +20,13 @@ export default function LoginPage() {
           aria-hidden
         />
         <div className="relative flex items-center gap-3">
-          <div className="grid h-12 w-12 place-items-center rounded-xl bg-cream">
-            <span className="font-display text-lg font-extrabold text-olive-800">VO</span>
-          </div>
+          <Image
+            src="/img/logo.png"
+            alt="Verde Oliva"
+            width={48}
+            height={48}
+            className="h-12 w-12 rounded-full object-cover"
+          />
           <span className="font-display text-[22px] font-extrabold">Verde Oliva</span>
         </div>
         <div className="relative">
