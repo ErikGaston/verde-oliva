@@ -1,6 +1,6 @@
 # Glosario
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-29
 
 Términos del dominio de Verde Oliva, tal como aparecen en el legacy y como se usan en el sistema nuevo.
 
@@ -57,10 +57,10 @@ importante a entender del sistema viejo.
 | Envío | `ENVIO1`, `ENVIO2` | costo de envío por zona |
 | Otros | lo que no cae en ninguno de arriba | — |
 
-> **En el sistema nuevo esto se reemplaza por una columna `categoria` explícita** (enum). El esquema
-> de prefijos del legacy es frágil (renombrar un producto lo recategoriza) y es una de las lecciones a
-> no repetir (ver [deuda-tecnica-y-riesgos](../tecnico/deuda-tecnica-y-riesgos.md)). La tabla de arriba
-> sirve para **migrar** el catálogo viejo: el prefijo dice en qué categoría va cada producto.
+> **En el sistema nuevo esto se reemplaza por la entidad `rubros`** (tabla propia; `productos.rubro_id`
+> es FK, VO-21). El esquema de prefijos del legacy es frágil (renombrar un producto lo recategoriza) y
+> es una de las lecciones a no repetir (ver [deuda-tecnica-y-riesgos](../tecnico/deuda-tecnica-y-riesgos.md)).
+> La tabla de arriba sirve para **migrar** el catálogo viejo: el prefijo dice en qué rubro va cada producto.
 
 ## Dinero
 

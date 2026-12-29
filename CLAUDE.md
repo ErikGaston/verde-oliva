@@ -19,13 +19,17 @@ el producto: **español rioplatense**. Zona horaria: `America/Argentina/Cordoba`
 
 El dueño del local (CEO) es **Gabi**, hermano de Erik. Erik maneja la parte técnica.
 
-> **Estado al 17/12/2026:** app **scaffoldeada**. Base Next.js 16 (App Router, TS estricto, Tailwind 4),
-> capa de datos con Drizzle (schema + migración inicial: productos, pedidos+detalles, usuarios,
-> zonas_envio) y auth del admin con Auth.js v5 (login + proxy que protege `/admin`). Compila y buildea.
-> **Falta para correrla:** crear `.env` con `DATABASE_URL` (Neon/Railway) y `AUTH_SECRET`, aplicar la
-> migración (`npx drizzle-kit migrate`) y sembrar un usuario. La cara pública (`/`) y el panel real son
-> placeholders: se diseñan con `/feature`. Docs del producto en `docs/` (otra sesión). El `.claude/`
-> se armó el 17/12/2026.
+> **Estado al 29/12/2026:** app **construida y en producción**. Todas las pantallas (admin y cara
+> pública) leen y guardan **datos reales** — no queda nada en stub ni con datos de muestra. Desplegada
+> en **`somosverdeoliva.com.ar`** (Railway: landing + menú desde la base, admin funcional con login).
+> Fases 0, 1, 1.b (ampliación), 1.c (RRHH) y 2 (pública) **cerradas** (VO-1…VO-33). El detalle y "qué
+> sigue" están en `PRIORIDAD.md` → leer el bloque **"▶ Empezá por acá"**, que es la única fuente del
+> próximo paso. **Lo que falta no es código:** verlo en un celular y en la POS reales (VO-33), publicar
+> el trabajo del 29/12 en `production` (solo con pedido de Erik; en ese deploy corre la migración
+> `0008_configuracion`), fijar el usage limit de Railway (VO-18), instalar la tickeadora (VO-19) y
+> cortar el sistema viejo (VO-20); más **cargar datos reales desde el admin** (zonas, mínimo de pedido,
+> horarios, empleados). Base de dev: Neon `verde-oliva-dev` (al traer `development`, correr
+> `npm run db:migrate`).
 
 ---
 
@@ -49,8 +53,8 @@ mismo proyecto, plan Hobby con **usage limit ~USD 15-20** como tope de gasto).
 - Por qué este stack (y por qué no un backend aparte ni Supabase), con los números de pricing: ver
   `docs/` (decisiones) cuando esté, o la conversación del 17/12/2026.
 - Código: la app Next vive en la **raíz del repo**; el legacy queda en `VerdeOliva/` (ignorado).
-  Ramas: **`development`** (trabajo) y **`production`** (producción); **no hay `main`**. Railway se
-  conecta **después** de la primera versión desplegable (ahí un push a `production` dispararía deploy).
+  Ramas: **`development`** (trabajo) y **`production`** (producción); **no hay `main`**. Railway está
+  **conectado a `production` con auto-deploy** (23/12/2026): lo que llega a esa rama se despliega.
 
 ## Operación — dónde corre
 
@@ -70,7 +74,7 @@ mismo proyecto, plan Hobby con **usage limit ~USD 15-20** como tope de gasto).
 
 | Qué | Dónde |
 |---|---|
-| Qué se hace y en qué orden (leer al empezar, actualizar al terminar) | `PRIORIDAD.md` (cuando exista) |
+| Qué se hace y en qué orden (leer al empezar, actualizar al terminar) | `PRIORIDAD.md` → bloque "▶ Empezá por acá" |
 | Documentación del producto, verificada contra el código | `docs/` — empezar por `docs/README.md` |
 | Referencia del dominio (sistema viejo) | `VerdeOliva/` (solo lectura, no se toca) |
 
@@ -132,4 +136,4 @@ muestran tienen que ser los reales**. Nada de prometer lo que el local no cumple
 
 ---
 
-**Última revisión:** 2026-12-17
+**Última revisión:** 2026-12-29
