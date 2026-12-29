@@ -134,13 +134,13 @@ export function LandingDesktop({ local }: { local: LandingDesktopLocal }) {
           </div>
           <p className="mt-6 text-[13px] text-cream/60">Pagás al recibir, sin pago online.</p>
         </div>
-        <div className="relative min-h-[420px] overflow-hidden rounded-3xl">
+        <div className="relative min-h-[520px] overflow-hidden rounded-3xl bg-olive-800">
           <Image
             src="/img/hero.jpg"
-            alt="Comida de Verde Oliva"
+            alt="Lomos con papas de Verde Oliva"
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
+            className="object-cover object-top"
             priority
           />
         </div>

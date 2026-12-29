@@ -35,7 +35,7 @@ El detalle de dónde aparece cada cosa en el legacy está en
 | N14 | **Ventas después de medianoche** | A tener presente | Inicio y Reportes cuentan por día calendario de Córdoba: lo vendido a las 00:20 suma al día siguiente, aunque sea la misma noche de trabajo. |
 | N15 | **El aviso sonoro suena solo con la pantalla Pedidos abierta** | A tener presente | En otra pantalla del admin no avisa. Además el navegador exige un toque después de recargar (el botón lo indica). |
 | N16 | **El seed vuelve a crear los adicionales** | A tener presente | Corre en cada deploy: si se borran **todos** los adicionales desde el admin, el siguiente deploy recrea los iniciales. Para ocultarlos, desactivarlos. |
-| N17 | **DNSSEC sin completar en nic.ar** | Pendiente (Erik) | Habilitado en Cloudflare; falta cargar el registro DS en nic.ar (Key Tag 2371, algo 13, SHA-256, KSK 257). Hasta entonces no hay validación DNSSEC. No bloquea nada. Detalle en [infraestructura-y-seguridad.md](infraestructura-y-seguridad.md). |
+| N17 | **DNSSEC** | **Cerrado (29/12/2026)** | Descartado: nic.ar no permite cargar un registro DS para `.com.ar` (su trámite delega NS, no DS). Se apagó en Cloudflare para no dejarlo pendiente. No afecta a la web. Detalle en [infraestructura-y-seguridad.md](infraestructura-y-seguridad.md). |
 | N18 | **Cloudflare sin proxy (defensas perimetrales inactivas)** | Decidido diferir (29/12/2026) | El apex está en "Solo DNS" → WAF, anti-bots, geo-bloqueo y rate-limit de Cloudflare no aplican. La seguridad real está en la app. Proxiar el apex de Railway es delicado (SSL Full strict o se cae la web); se hace aparte si se quiere geo-blindar `/admin`. |
 
 ---

@@ -39,11 +39,13 @@ puede dar de alta `www` como dominio directo en Railway. Solución sin costo, he
 - **Regla de redirección** ("Redirigir de WWW a raíz"): `https://www.*` → `https://${1}` **301**,
   conservando ruta y query. Probado: `www.somosverdeoliva.com.ar/menu` → `somosverdeoliva.com.ar/menu`.
 
-### DNSSEC — **pendiente en nic.ar**
-Habilitado en Cloudflare (estado *pendiente*). Falta cargar el registro **DS** en nic.ar (paso de Erik,
-en su cuenta de registrador). Parámetros: **Key Tag 2371 · Algoritmo 13 · Digest SHA-256 (2) · KSK 257**;
-el digest completo se copia de Cloudflare → DNS → Configuración → "Registro DS". Hasta que el DS esté en
-nic.ar no hay validación (no rompe nada). Si nic.ar no permite DS, se deja pendiente o se cancela en Cloudflare.
+### DNSSEC — descartado (29/12)
+Se había habilitado en Cloudflare, pero **nic.ar no ofrece cargar un registro DS para dominios `.com.ar`**:
+su trámite (por TAD, con CUIT y clave fiscal) delega nameservers (NS), no DS, y la firma DNSSEC de `.com.ar`
+sigue siendo un proyecto abierto de NIC Argentina. Sin el DS en el registrador no hay validación posible, así
+que el 29/12 se **apagó DNSSEC en Cloudflare** para no dejarlo colgado en "pendiente". **No afecta a la web.**
+Si en el futuro nic.ar habilita la carga de DS para `.com.ar`, se vuelve a activar en Cloudflare y se publica
+el DS allá.
 
 ### Email (anti-spoofing)
 SPF + DKIM + **DMARC** completos. DMARC agregado 29/12 con `p=quarantine` (el correo que falsifica el

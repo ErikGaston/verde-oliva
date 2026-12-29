@@ -28,19 +28,20 @@ avisá y corregilo, no improvises.
   (solo admin) resueltas el 21/12. Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md).
 - **Código:** todas las pantallas leen y guardan datos reales. **No queda ninguna con datos de muestra ni
   en stub.** El 29/12 se cerraron en `development` VO-3, VO-4, VO-12, VO-14/15/16, VO-21, VO-22, VO-23,
-  VO-27, VO-28 y VO-32 (qué se hizo y con qué commit, en las tablas y en el registro de cambios).
-- **Producción todavía no tiene lo del 29/12.** `production` es la única rama que despliega y se publica
-  solo con pedido explícito de Erik. En ese deploy corre una migración nueva, `0008_configuracion`: crea una
-  tabla y no toca ningún dato existente.
-- **Al traer `development`:** correr `npm run db:migrate` en la base de desarrollo (por la 0008).
+  VO-27, VO-28, VO-32 y VO-34 (qué se hizo y con qué commit, en las tablas y en el registro de cambios).
+- **Producción al día (29/12).** `production` tiene todo `development` hasta `6eaca06` (PR #30): el trabajo
+  del 29/12 **y los 2 fixes de seguridad**. Deploy en Railway **ACTIVE y verificado** (admin y menú cargan en vivo).
+  `production` solo se publica con pedido explícito de Erik.
+- **Al traer `development`:** correr `npm run db:migrate` en la base de desarrollo (por la 0008, ya en prod).
 - **Qué sigue, en orden:**
   1. **Ver el admin y el menú en un celular y en la POS reales** (VO-33 y lo del 29/12): se probó la lógica
-     de cada pantalla, no cómo se ve ni el sonido en un equipo real.
-  2. Publicar en `production`, cuando Erik lo pida. **Este deploy también lleva los 2 fixes de seguridad del 29/12** (ver abajo); el ALTO conviene publicarlo pronto porque hoy está vivo en producción.
-  3. **VO-18:** fijar el tope de gasto de Railway (~USD 15-20). *(Erik — sin tarjeta cargada no hay riesgo de factura; el trial pausa la web, no cobra.)*
-  4. **DNSSEC:** cargar el registro DS en nic.ar (ya habilitado en Cloudflare). *(Erik — ver [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md))*
-  5. **VO-19:** instalar la tickeadora y probar la impresión real. *(con Gabi)*
-  6. **VO-20:** cortar el sistema viejo. *(con Gabi)*
+     de cada pantalla, no cómo se ve ni el sonido en un equipo real. Incluye el **visor al cliente (VO-34)**
+     en la 2ª pantalla física de 11.6".
+  2. **VO-18:** fijar el tope de gasto de Railway (~USD 15-20). *(Erik — sin tarjeta cargada no hay riesgo de factura; el trial pausa la web, no cobra.)*
+  3. **VO-19:** instalar la tickeadora y probar la impresión real. *(con Gabi)*
+  4. **VO-20:** cortar el sistema viejo. *(con Gabi)*
+  - ✅ Publicar los fixes de seguridad en `production` — hecho (29/12, PR #30, deploy ACTIVE, smoke test OK).
+  - ✅ DNSSEC — descartado (29/12): nic.ar no permite cargar DS para `.com.ar`; se apagó en Cloudflare.
 - **Datos reales que faltan (los cargan Erik/Gabi desde el admin; no se inventan):**
   - **Zonas de envío con su costo** (`/admin/zonas`). Sin zonas, el menú público toma el envío "a confirmar".
   - **Monto mínimo de pedido** (`/admin/configuracion`). En 0 = sin mínimo.
@@ -48,11 +49,11 @@ avisá y corregilo, no improvises.
     `src/lib/config-local.ts`, que son de ejemplo. Al guardarla conviene revisar también el WhatsApp.
   - **Empleados** con su PIN (`/admin/empleados`).
 - **Seguridad (auditoría 29/12):** se revisó la app (auth, datos, WhatsApp, XSS, secretos, hashing). Base sólida;
-  2 hallazgos, ya corregidos en `development` (pendientes de publicar en `production`):
+  2 hallazgos, corregidos y **ya publicados en `production`** (PR #30, deploy ACTIVE):
   - **ALTO** (`2827112`): `cerrarPedido`/`editarPedido` no exigían sesión → sin login se podían crear/editar pedidos. Corregido.
   - **MEDIO / D2** (`96e8751`): Productos (y aumento por rubro) y Zonas ahora exigen rol `admin` en server, como el resto del admin.
   - Detalle y el BAJO aceptado (rate-limit del fichaje) en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md).
-- **Dominio (29/12):** `www.somosverdeoliva.com.ar` ahora redirige al dominio pelado (regla en Cloudflare); email con SPF+DKIM+DMARC. Falta DNSSEC en nic.ar (ver "Qué sigue").
+- **Dominio (29/12):** `www.somosverdeoliva.com.ar` ahora redirige al dominio pelado (regla en Cloudflare); email con SPF+DKIM+DMARC. DNSSEC se descartó (nic.ar no lo soporta para `.com.ar`) y se apagó en Cloudflare.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). La impresión en el equipo real es VO-19.
 
 ### Reglas para no pisarnos (varias sesiones a la vez)
@@ -108,6 +109,7 @@ no corre en bloque. Ningún ticket tiene mockup todavía: la pantalla se diseña
 | **VO-28** | Reportes ampliados: top de productos, ventas por rubro/origen/zona, ticket promedio, % cancelados, **pedidos por hora/día** (horas pico). | ~1 día | VO-12 | — (ajusta A10) | ✅ (29/12, `81e83af`) % cancelados, horas pico, top de productos y cortes por rubro/origen/zona con datos reales, también en el Excel · [feat](docs/features/016-reportes-ampliados/00-encuadre.md) |
 | **VO-32** | Aviso sonoro al entrar un pedido nuevo a la cola del admin (A4). | ~2-3 h | VO-11 | — (ajusta A4) | ✅ (29/12, `a73aa8d` + `da43c53`) La lista de pedidos se actualiza sola cada 15 s y suena al entrar uno. Si el navegador no deja sonar hasta un toque, el botón lo dice. Falta oírlo en la POS · [feat](docs/features/023-aviso-sonoro/00-encuadre.md) |
 | **VO-33** | Admin en el celular: todas las pantallas del panel usables a 360 px, sin cambiar la POS ni la lógica. | ~0.5 día | VO-4 | — (acomoda el diseño aprobado) | 🟡 Código hecho (29/12): variante `celular:` (<1024 px, solo `screen`), menú desplegable, tablas como tarjetas, tomar pedido en dos vistas. `tsc`/`lint`/`build` ✓, 175 tests. **Falta verlo en un celular real.** |
+| **VO-34** | Visor al cliente en la 2ª pantalla de la POS (11.6"): pedido en vivo + total, idle con QR al WhatsApp, "¡Gracias! Pedido #N" al cerrar. `BroadcastChannel`, sin backend ni base. | ~1 día | VO-8, VO-22 | — (prototipo en `docs/features/024`) | ✅ Hecho (29/12, `ec6f38c`): `/admin/mostrador` + sync por `BroadcastChannel` desde tomar pedido; QR server-side (`qrcode`). Verificado en Chrome (idle/QR, pedido en vivo, vuelto, Gracias #N, vuelta a idle). `tsc`/`lint`/`build` ✓, 207 tests. **Falta:** verlo en la 2ª pantalla real (va con VO-33) y la línea de envío (dev sin zonas). Editar un pedido **no** refleja, por privacidad. · [feat](docs/features/024-visor-cliente/00-encuadre.md) |
 
 ## Fase 1.c — Control horario de empleados (RRHH, decidido 21/12/2026)
 

@@ -13,6 +13,7 @@ import {
   EsqueletoNumerosDelDia,
   EsqueletoUltimosPedidos,
 } from './_components/esqueletos';
+import { BotonVisor } from './_components/boton-visor';
 import { ESTADO_BADGE, ESTADO_LABEL } from './pedidos/_presentacion';
 
 export const metadata: Metadata = {
@@ -57,15 +58,18 @@ export default function InicioAdmin() {
             </Suspense>
           </p>
         </div>
-        <Link
-          href="/admin/pedidos/nuevo"
-          className="flex h-14 items-center gap-2.5 rounded-2xl bg-olive-600 px-6 font-display text-[17px] font-bold text-cream active:scale-[.99] celular:justify-center"
-        >
-          <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          Tomar pedido
-        </Link>
+        <div className="flex items-center gap-3 celular:flex-col celular:items-stretch">
+          <BotonVisor />
+          <Link
+            href="/admin/pedidos/nuevo"
+            className="flex h-14 items-center gap-2.5 rounded-2xl bg-olive-600 px-6 font-display text-[17px] font-bold text-cream active:scale-[.99] celular:justify-center"
+          >
+            <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            Tomar pedido
+          </Link>
+        </div>
       </header>
 
       <div className="flex-1 overflow-y-auto px-7 pb-6 celular:px-4">
