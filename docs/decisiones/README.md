@@ -103,11 +103,11 @@ Drizzle, no se copian del schema viejo. Ver [modelo-de-datos](../tecnico/modelo-
 **17/12/2026 · Decidido**
 
 Se trabaja en **`development`**; `production` es la rama de producción. **`main` fue borrada.** El
-deploy completo en Railway se dispara al mergear `development → production` (una vez que Railway esté
-conectado).
+deploy completo en Railway se dispara cuando un cambio llega a `production` (merge o push).
 
 - **Por qué:** separar integración de producción, con un disparador de deploy claro.
-- Mientras Railway no esté conectado, un push a `production` todavía no despliega.
+- **Railway conectado (23/12/2026):** `production` despliega con auto-deploy y corre el pre-deploy
+  (`npm run db:migrate && npm run db:seed`). Lo que llega a `production` se publica.
 
 ## D9 — Roles: cliente (sin login), administrador, operador
 **17/12/2026 · Decidido**
