@@ -9,6 +9,7 @@ import {
   aumentarPreciosDeRubro,
   borrarProducto,
   crearProducto,
+  moverProducto,
 } from '@/lib/db/productos';
 import type { Aumento } from '@/lib/precios/aumento';
 import { productoInputSchema } from '@/lib/validaciones/producto';
@@ -115,6 +116,26 @@ export async function eliminarProducto(
   await borrarProducto(id);
   revalidarProductos();
   redirect('/admin/productos');
+}
+
+/**
+ * Mueve un producto un lugar dentro de su rubro (el orden de la carta, VO-21).
+ * Devuelve el mensaje de error, o null si se guardó.
+ */
+export async function ordenarProducto(
+  id: number,
+  direccion: 'subir' | 'bajar',
+): Promise<string | null> {
+  const session = await auth();
+  if (!session?.user) return 'Se cerró la sesión. Iniciá sesión de nuevo.';
+
+  // Los argumentos de una Server Action los puede mandar cualquiera: se validan.
+  if (!Number.isInteger(id) || id <= 0 || (direccion !== 'subir' && direccion !== 'bajar')) {
+    return 'Producto inválido.';
+  }
+  if (!(await moverProducto(id, direccion))) return 'Ese producto ya no existe.';
+  revalidarProductos();
+  return null;
 }
 
 /**

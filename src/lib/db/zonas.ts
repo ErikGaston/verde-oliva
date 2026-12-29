@@ -7,8 +7,7 @@ import type { ZonaInput } from '@/lib/validaciones/zona';
 // queries sueltas (regla de la skill `datos-drizzle`). Mismo patrón que
 // `productos.ts`.
 
-// Vista de zona para el admin. Estructuralmente igual a `ZonaMuestra`, que ya
-// consumen los componentes.
+// Vista de zona para el admin.
 export type ZonaAdmin = Pick<
   typeof zonasEnvio.$inferSelect,
   'id' | 'nombre' | 'costoEnvioCentavos' | 'activa'
@@ -30,6 +29,19 @@ export async function listarZonas(): Promise<ZonaAdmin[]> {
     .orderBy(asc(zonasEnvio.nombre), asc(zonasEnvio.id));
 }
 
+/** Las zonas a las que se está enviando, para que el cliente elija en el menú. */
+export async function listarZonasActivas(): Promise<Omit<ZonaAdmin, 'activa'>[]> {
+  return db
+    .select({
+      id: zonasEnvio.id,
+      nombre: zonasEnvio.nombre,
+      costoEnvioCentavos: zonasEnvio.costoEnvioCentavos,
+    })
+    .from(zonasEnvio)
+    .where(eq(zonasEnvio.activa, true))
+    .orderBy(asc(zonasEnvio.nombre), asc(zonasEnvio.id));
+}
+
 export async function crearZona(data: ZonaInput): Promise<ZonaAdmin> {
   const [zona] = await db
     .insert(zonasEnvio)
@@ -42,19 +54,15 @@ export async function crearZona(data: ZonaInput): Promise<ZonaAdmin> {
   return zona;
 }
 
-// Edición. Devuelve `undefined` si el id no existe (la acción avisa en vez de
-// simular que guardó).
+// Edición: cambia solo los campos que recibe. Devuelve `undefined` si el id no
+// existe (la acción avisa en vez de simular que guardó).
 export async function actualizarZona(
   id: number,
-  data: ZonaInput,
+  cambios: Partial<ZonaInput>,
 ): Promise<ZonaAdmin | undefined> {
   const [zona] = await db
     .update(zonasEnvio)
-    .set({
-      nombre: data.nombre,
-      costoEnvioCentavos: data.costoEnvioCentavos,
-      activa: data.activa,
-    })
+    .set(cambios)
     .where(eq(zonasEnvio.id, id))
     .returning(COLUMNAS);
   return zona;

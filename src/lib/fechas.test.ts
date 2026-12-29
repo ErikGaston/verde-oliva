@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { diaCordoba, formatearFechaCordoba, formatearFechaHoraCordoba, horaCordoba } from './fechas';
+import {
+  diaCordoba,
+  esDia,
+  formatearFechaCordoba,
+  formatearFechaHoraCordoba,
+  horaCordoba,
+  inicioDiaCordoba,
+  sumarDias,
+} from './fechas';
 
 // Córdoba es UTC-3. Un instante UTC se presenta en hora local, no en UTC.
 
@@ -29,4 +37,23 @@ test('hora local en Córdoba (0-23), con guarda de medianoche', () => {
   assert.equal(horaCordoba(new Date('2026-12-22T23:30:00Z')), 20);
   // 03:00 UTC → 00 h en Córdoba (no "24")
   assert.equal(horaCordoba(new Date('2026-12-22T03:00:00Z')), 0);
+});
+
+test('esDia acepta días reales y rechaza el resto', () => {
+  assert.equal(esDia('2026-12-22'), true);
+  assert.equal(esDia('2028-02-29'), true);
+  assert.equal(esDia('2026-02-29'), false);
+  assert.equal(esDia('2026-13-01'), false);
+  assert.equal(esDia('22/12/2026'), false);
+  assert.equal(esDia(''), false);
+});
+
+test('el día de Córdoba arranca a las 03:00 UTC', () => {
+  assert.equal(inicioDiaCordoba('2026-12-22').toISOString(), '2026-12-22T03:00:00.000Z');
+  assert.equal(diaCordoba(inicioDiaCordoba('2026-12-22')), '2026-12-22');
+});
+
+test('sumarDias cruza meses y años', () => {
+  assert.equal(sumarDias('2026-12-31', 1), '2027-01-01');
+  assert.equal(sumarDias('2027-03-01', -1), '2027-02-28');
 });

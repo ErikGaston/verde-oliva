@@ -1,9 +1,10 @@
 'use client';
 
-import { useActionState, useRef, useState, type ComponentProps } from 'react';
+import { useActionState, useId, useRef, useState, type ComponentProps } from 'react';
 import { precioCorto } from '@/lib/dinero';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { llevarAlFormEnCelular } from '../../_components/llevar-al-form';
-import { eliminarZona, guardarZona, type ResultadoZona } from '../acciones';
+import { cambiarActivaZona, eliminarZona, guardarZona, type ResultadoZona } from '../acciones';
 import type { ZonaAdmin } from '@/lib/db/zonas';
 
 const estadoInicial: ResultadoZona = { estado: 'inicial' };
@@ -42,8 +43,13 @@ function PlusIcon(props: ComponentProps<'svg'>) {
 }
 
 export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
+  const id = useId();
   const [estado, action, pendiente] = useActionState(guardarZona, estadoInicial);
   const [estadoBaja, accionBaja, eliminando] = useActionState(eliminarZona, estadoInicial);
+  const [estadoActiva, accionActiva, cambiandoActiva] = useActionState(
+    cambiarActivaZona,
+    estadoInicial,
+  );
   const [editando, setEditando] = useState<ZonaAdmin | null>(null);
   const formRef = useRef<HTMLElement>(null);
   // `gen` sube con cada guardado exitoso para remontar (limpiar) los inputs,
@@ -53,6 +59,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
 
   const errores = estado.estado === 'error' ? estado.errores : {};
   const errorBaja = estadoBaja.estado === 'error' ? estadoBaja.errores.form : undefined;
+  const errorActiva = estadoActiva.estado === 'error' ? estadoActiva.errores.form : undefined;
 
   // Ajuste de estado en el render (patrón de React, sin useEffect): al guardar
   // bien, el server revalida y manda la lista nueva; acá volvemos el form a
@@ -69,9 +76,10 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
     <div className="no-sb grid flex-1 grid-cols-[1fr_380px] gap-5 overflow-y-auto px-7 pb-7 celular:grid-cols-1 celular:content-start celular:gap-4 celular:px-4 celular:pb-6">
       {/* Listado de zonas */}
       <section className="h-fit overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="grid grid-cols-[1fr_140px_100px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted celular:hidden">
+        <div className="grid grid-cols-[1fr_130px_80px_100px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted celular:hidden">
           <span>Zona</span>
           <span className="text-right">Precio de envío</span>
+          <span className="text-center">Activa</span>
           <span className="text-right">Acciones</span>
         </div>
 
@@ -83,7 +91,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
           zonas.map((z, i) => (
             <div
               key={z.id}
-              className={`grid grid-cols-[1fr_140px_100px] items-center gap-2 px-5 py-3.5 text-[15px] hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-0.5 celular:px-4 celular:py-3 ${
+              className={`grid grid-cols-[1fr_130px_80px_100px] items-center gap-2 px-5 py-3.5 text-[15px] hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto_auto] celular:gap-x-3 celular:gap-y-0.5 celular:px-4 celular:py-3 ${
                 i < zonas.length - 1 ? 'border-b border-line' : ''
               } ${z.activa ? '' : 'opacity-60'}`}
             >
@@ -94,7 +102,26 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
               <span className="text-right font-display font-bold celular:col-start-1 celular:row-start-2 celular:pl-[30px] celular:text-left">
                 {precioCorto(z.costoEnvioCentavos)}
               </span>
-              <span className="flex justify-end gap-1.5 celular:col-start-2 celular:row-start-1 celular:row-span-2">
+              <form
+                action={accionActiva}
+                className="flex justify-center celular:col-start-2 celular:row-start-1 celular:row-span-2"
+              >
+                <input type="hidden" name="id" value={z.id} readOnly />
+                <input type="hidden" name="activa" value={z.activa ? '0' : '1'} readOnly />
+                <button
+                  type="submit"
+                  role="switch"
+                  aria-checked={z.activa}
+                  aria-label={`${z.activa ? 'Desactivar' : 'Activar'} ${z.nombre}`}
+                  disabled={cambiandoActiva}
+                  className={`flex h-8 w-14 items-center rounded-full p-1 disabled:opacity-60 ${
+                    z.activa ? 'justify-end bg-olive-500' : 'justify-start bg-line'
+                  }`}
+                >
+                  <span className="h-6 w-6 rounded-full bg-white shadow" />
+                </button>
+              </form>
+              <span className="flex justify-end gap-1.5 celular:col-start-3 celular:row-start-1 celular:row-span-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -122,6 +149,11 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
           ))
         )}
 
+        {errorActiva && (
+          <p role="alert" className="border-t border-line px-5 py-3 text-[13px] text-terra">
+            {errorActiva}
+          </p>
+        )}
         {errorBaja && (
           <p role="alert" className="border-t border-line px-5 py-3 text-[13px] text-terra">
             {errorBaja}
@@ -134,31 +166,31 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
         <h2 className="font-display text-[16px] font-bold tracking-tight">
           {editando ? 'Editar zona' : 'Nueva zona'}
         </h2>
-        <form action={action} className="mt-4 space-y-4">
+        <form onReset={conservarLoEscrito} action={action} className="mt-4 space-y-4">
           {editando && <input type="hidden" name="id" value={editando.id} readOnly />}
           <div>
-            <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">
+            <label htmlFor={`${id}-nombre`} className="text-[13px] font-semibold text-muted">
               Nombre de la zona
             </label>
             <input
-              id="nombre"
+              id={`${id}-nombre`}
               name="nombre"
               key={`nombre-${editando?.id ?? 'nuevo'}-${gen}`}
               defaultValue={editando?.nombre ?? ''}
               placeholder="Ej: Barrio Jardín"
               className="mt-1.5 h-[52px] w-full rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
             />
-            {errores.nombre && <p className="mt-1 text-[13px] text-terra">{errores.nombre}</p>}
+            {errores.nombre && <p role="alert" className="mt-1 text-[13px] text-terra">{errores.nombre}</p>}
           </div>
 
           <div>
-            <label htmlFor="costo" className="text-[13px] font-semibold text-muted">
+            <label htmlFor={`${id}-costo`} className="text-[13px] font-semibold text-muted">
               Precio de envío
             </label>
             <div className="mt-1.5 flex h-[52px] items-center rounded-xl border border-line bg-cream px-4 focus-within:border-olive-400">
               <span className="mr-1 text-[16px] font-semibold text-muted">$</span>
               <input
-                id="costo"
+                id={`${id}-costo`}
                 name="costo"
                 inputMode="numeric"
                 key={`costo-${editando?.id ?? 'nuevo'}-${gen}`}
@@ -168,7 +200,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
               />
             </div>
             {errores.costoEnvioCentavos && (
-              <p className="mt-1 text-[13px] text-terra">{errores.costoEnvioCentavos}</p>
+              <p role="alert" className="mt-1 text-[13px] text-terra">{errores.costoEnvioCentavos}</p>
             )}
           </div>
 
@@ -177,7 +209,9 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
             disabled={pendiente}
             className="flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-olive-600 font-display text-[15px] font-bold text-cream disabled:opacity-60"
           >
-            {editando ? (
+            {pendiente ? (
+              'Guardando…'
+            ) : editando ? (
               'Guardar cambios'
             ) : (
               <>

@@ -4,14 +4,23 @@ import Image from "next/image";
 import { useMemo, useState, type ReactNode } from "react";
 import {
   agregarItem,
+  alternarAdicional,
   cambiarCantidad,
+  subtotalItemCentavos,
   totalCarritoCentavos,
+  type AdicionalCarrito,
   type ItemCarrito,
 } from "@/lib/carrito";
 import { precioCorto } from "@/lib/dinero";
 import { construirLinkWhatsApp, type PedidoWhatsApp } from "@/lib/whatsapp";
-import type { ProductoMenu } from "@/lib/datos-muestra";
-import type { HorarioSemanal } from "@/lib/horarios";
+import {
+  faltaParaMinimo,
+  resolverEnvio,
+  type EnvioPedido,
+  type ZonaEnvioPublica,
+} from "@/lib/envio";
+import type { ProductoMenu } from "@/lib/menu";
+import type { EstadoAtencion, HorarioSemanal } from "@/lib/horarios";
 import { BannerCerrado, EstadoBadge } from "./estado-local";
 
 type TipoEntrega = "envio" | "retira";
@@ -20,20 +29,31 @@ interface LocalConfig {
   nombre: string;
   zona: string;
   whatsapp: string;
-  costoEnvioCentavos: number;
+  minimoPedidoCentavos: number;
   horarios: HorarioSemanal;
   cerradoHoy: boolean;
+  // Abierto o cerrado al armar la página.
+  estado: EstadoAtencion;
 }
 
 interface Props {
   productos: ProductoMenu[];
   categorias: readonly string[];
+  adicionales: AdicionalCarrito[];
+  zonas: ZonaEnvioPublica[];
   local: LocalConfig;
 }
 
-export default function MenuPublico({ productos, categorias, local }: Props) {
+export default function MenuPublico({
+  productos,
+  categorias,
+  adicionales,
+  zonas,
+  local,
+}: Props) {
   const [carrito, setCarrito] = useState<ItemCarrito[]>([]);
   const [entrega, setEntrega] = useState<TipoEntrega>("envio");
+  const [zonaId, setZonaId] = useState<number | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [categoriaActiva, setCategoriaActiva] = useState<string | null>(null);
 
@@ -46,16 +66,26 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
   const [horario, setHorario] = useState("");
   const [notas, setNotas] = useState("");
 
-  const costoEnvio = entrega === "envio" ? local.costoEnvioCentavos : 0;
-  const total = totalCarritoCentavos(carrito, costoEnvio);
+  const envio = resolverEnvio(entrega === "envio", zonas, zonaId);
+  const total = totalCarritoCentavos(carrito, envio.costoCentavos);
+  const faltaMinimo = faltaParaMinimo(
+    entrega === "envio",
+    totalCarritoCentavos(carrito),
+    local.minimoPedidoCentavos,
+  );
   const cantidadItems = carrito.reduce((acc, i) => acc + i.cantidad, 0);
-  const cantidadDe = (id: number) =>
-    carrito.find((i) => i.productoId === id)?.cantidad ?? 0;
+  const itemDe = (id: number) => carrito.find((i) => i.productoId === id);
 
   const telDigitos = telefono.replace(/\D/g, "");
   const faltaDireccion = entrega === "envio" && direccion.trim().length === 0;
-  const datosValidos =
-    nombre.trim().length > 0 && telDigitos.length >= 6 && !faltaDireccion;
+  // Lo que falta completar, para decírselo al cliente en vez de dejar el botón gris.
+  const faltantes = [
+    nombre.trim().length === 0 && "nombre",
+    telDigitos.length < 6 && "teléfono",
+    envio.tipo === "falta-zona" && "zona de envío",
+    faltaDireccion && "dirección",
+  ].filter((f): f is string => typeof f === "string");
+  const puedeEnviar = faltantes.length === 0 && faltaMinimo === 0;
 
   const grupos = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -73,16 +103,18 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
   }, [productos, categorias, busqueda, categoriaActiva]);
 
   const linkWhatsApp = useMemo(() => {
-    if (carrito.length === 0 || !datosValidos) return null;
+    if (carrito.length === 0 || !puedeEnviar) return null;
     const pedido: PedidoWhatsApp = {
       items: carrito.map((i) => ({
         nombre: i.nombre,
         cantidad: i.cantidad,
         precioUnitarioCentavos: i.precioUnitarioCentavos,
+        adicionales: i.adicionales,
       })),
       totalCentavos: total,
       entrega,
-      costoEnvioCentavos: costoEnvio,
+      costoEnvioCentavos: envio.costoCentavos,
+      zona: envio.tipo === "zona" ? envio.nombre : undefined,
       direccion: entrega === "envio" ? direccion.trim() : undefined,
       nombreCliente: nombre.trim(),
       telefono: telefono.trim(),
@@ -98,13 +130,13 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
     carrito,
     total,
     entrega,
-    costoEnvio,
+    envio,
     direccion,
     nombre,
     telefono,
     horario,
     notas,
-    datosValidos,
+    puedeEnviar,
     local.whatsapp,
   ]);
 
@@ -118,6 +150,8 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
     );
   const cambiar = (id: number, cantidad: number) =>
     setCarrito((c) => cambiarCantidad(c, id, cantidad));
+  const alternar = (id: number, adicional: AdicionalCarrito) =>
+    setCarrito((c) => alternarAdicional(c, id, adicional));
 
   return (
     <>
@@ -146,6 +180,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
               variant="menu"
               horarios={local.horarios}
               cerradoHoy={local.cerradoHoy}
+              inicial={local.estado}
             />
           </div>
 
@@ -208,7 +243,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
 
         {/* Aviso de cerrado (no bloquea: se puede seguir pidiendo). */}
         <div className="mx-auto max-w-md lg:max-w-6xl lg:px-6">
-          <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} />
+          <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} inicial={local.estado} />
         </div>
 
         <div className="mx-auto max-w-md lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-6">
@@ -228,9 +263,11 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
                     <ProductoCard
                       key={p.id}
                       producto={p}
-                      cantidad={cantidadDe(p.id)}
+                      item={itemDe(p.id)}
+                      adicionales={adicionales}
                       onAgregar={() => agregar(p)}
                       onCambiar={(n) => cambiar(p.id, n)}
+                      onAdicional={(a) => alternar(p.id, a)}
                     />
                   ))}
                 </div>
@@ -271,32 +308,9 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
                 </p>
               ) : (
                 <>
-                  <ul className="mt-4 space-y-1.5">
-                    {carrito.map((i) => (
-                      <li
-                        key={i.productoId}
-                        className="flex items-baseline justify-between gap-3 text-[13px] text-ink"
-                      >
-                        <span className="min-w-0">
-                          <span className="font-semibold">{i.cantidad}x</span>{" "}
-                          {i.nombre}
-                        </span>
-                        <span className="shrink-0 font-display font-bold">
-                          {precioCorto(i.cantidad * i.precioUnitarioCentavos)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
+                  <ListaItems items={carrito} className="mt-4 text-[13px]" />
                   <div className="mt-3 space-y-0.5 border-t border-line pt-3 text-[13px]">
-                    {costoEnvio > 0 ? (
-                      <>
-                        <Fila
-                          etiqueta="Subtotal"
-                          valor={precioCorto(total - costoEnvio)}
-                        />
-                        <Fila etiqueta="Envío" valor={precioCorto(costoEnvio)} />
-                      </>
-                    ) : null}
+                    <FilasEnvio envio={envio} total={total} />
                     <div className="flex items-baseline justify-between pt-0.5">
                       <span className="font-display text-[15px] font-extrabold text-ink">
                         Total
@@ -320,9 +334,8 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
               </button>
               <p className="mt-2 text-center text-[11px] text-muted">
                 Pagás al recibir
-                {entrega === "envio"
-                  ? ` · Envío ${precioCorto(local.costoEnvioCentavos)}`
-                  : " · Retirás en el local"}
+                {" · "}
+                {textoEnvio(envio)}
               </p>
             </div>
           </aside>
@@ -357,9 +370,8 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
           )}
           <p className="mt-2 text-center text-[11px] text-muted">
             Pagás al recibir
-            {entrega === "envio"
-              ? ` · Envío ${precioCorto(local.costoEnvioCentavos)} a tu zona`
-              : " · Retirás en el local"}
+            {" · "}
+            {textoEnvio(envio)}
           </p>
         </div>
       </div>
@@ -369,7 +381,12 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
           items={carrito}
           entrega={entrega}
           onEntrega={setEntrega}
-          costoEnvioCentavos={local.costoEnvioCentavos}
+          zonas={zonas}
+          zonaId={zonaId}
+          onZona={setZonaId}
+          envio={envio}
+          minimoCentavos={local.minimoPedidoCentavos}
+          faltaMinimo={faltaMinimo}
           total={total}
           nombre={nombre}
           onNombre={setNombre}
@@ -381,7 +398,7 @@ export default function MenuPublico({ productos, categorias, local }: Props) {
           onHorario={setHorario}
           notas={notas}
           onNotas={setNotas}
-          datosValidos={datosValidos}
+          faltantes={faltantes}
           linkWhatsApp={linkWhatsApp}
           onCerrar={() => setCheckoutAbierto(false)}
         />
@@ -394,7 +411,12 @@ function CheckoutSheet({
   items,
   entrega,
   onEntrega,
-  costoEnvioCentavos,
+  zonas,
+  zonaId,
+  onZona,
+  envio,
+  minimoCentavos,
+  faltaMinimo,
   total,
   nombre,
   onNombre,
@@ -406,14 +428,19 @@ function CheckoutSheet({
   onHorario,
   notas,
   onNotas,
-  datosValidos,
+  faltantes,
   linkWhatsApp,
   onCerrar,
 }: {
   items: ItemCarrito[];
   entrega: TipoEntrega;
   onEntrega: (e: TipoEntrega) => void;
-  costoEnvioCentavos: number;
+  zonas: ZonaEnvioPublica[];
+  zonaId: number | null;
+  onZona: (id: number | null) => void;
+  envio: EnvioPedido;
+  minimoCentavos: number;
+  faltaMinimo: number;
   total: number;
   nombre: string;
   onNombre: (v: string) => void;
@@ -425,12 +452,10 @@ function CheckoutSheet({
   onHorario: (v: string) => void;
   notas: string;
   onNotas: (v: string) => void;
-  datosValidos: boolean;
+  faltantes: string[];
   linkWhatsApp: string | null;
   onCerrar: () => void;
 }) {
-  const envio = entrega === "envio" ? costoEnvioCentavos : 0;
-  const subtotal = total - envio;
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center lg:items-center"
@@ -460,21 +485,7 @@ function CheckoutSheet({
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <ul className="mb-4 space-y-1.5">
-            {items.map((i) => (
-              <li
-                key={i.productoId}
-                className="flex items-baseline justify-between gap-3 text-[13.5px] text-ink"
-              >
-                <span className="min-w-0">
-                  <span className="font-semibold">{i.cantidad}x</span> {i.nombre}
-                </span>
-                <span className="shrink-0 font-display font-bold">
-                  {precioCorto(i.cantidad * i.precioUnitarioCentavos)}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ListaItems items={items} className="mb-4 text-[13.5px]" />
 
           <div
             role="tablist"
@@ -514,6 +525,9 @@ function CheckoutSheet({
               inputMode="tel"
               autoComplete="tel"
             />
+            {entrega === "envio" && zonas.length > 0 ? (
+              <SelectorZona zonas={zonas} zonaId={zonaId} onZona={onZona} />
+            ) : null}
             {entrega === "envio" ? (
               <Field
                 id="co-direccion"
@@ -543,12 +557,7 @@ function CheckoutSheet({
 
         <div className="border-t border-line px-4 pb-5 pt-3">
           <div className="mb-3 space-y-0.5 text-[13px]">
-            {envio > 0 ? (
-              <>
-                <Fila etiqueta="Subtotal" valor={precioCorto(subtotal)} />
-                <Fila etiqueta="Envío" valor={precioCorto(envio)} />
-              </>
-            ) : null}
+            <FilasEnvio envio={envio} total={total} />
             <div className="flex items-baseline justify-between pt-0.5">
               <span className="font-display text-[15px] font-extrabold text-ink">
                 Total
@@ -579,19 +588,126 @@ function CheckoutSheet({
                 Pedir por WhatsApp
               </div>
               <p className="mt-2 text-center text-[12px] text-muted">
-                Completá{" "}
-                {datosValidos
-                  ? "los datos"
-                  : entrega === "envio"
-                    ? "nombre, teléfono y dirección"
-                    : "nombre y teléfono"}{" "}
-                para enviar el pedido.
+                {faltaMinimo > 0
+                  ? `El mínimo para envío es ${precioCorto(minimoCentavos)}: te faltan ${precioCorto(faltaMinimo)}. También podés retirarlo en el local.`
+                  : faltantes.length > 0
+                    ? `Para enviar el pedido falta: ${faltantes.join(", ")}.`
+                    : "No pudimos armar el mensaje. Llamanos y te tomamos el pedido."}
               </p>
             </>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+// Qué se le dice al cliente del envío, según lo que ya eligió.
+function textoEnvio(envio: EnvioPedido): string {
+  switch (envio.tipo) {
+    case "retira":
+      return "Retirás en el local";
+    case "a-confirmar":
+      return "El envío se confirma por WhatsApp";
+    case "falta-zona":
+      return "El envío depende de tu zona";
+    case "zona":
+      return envio.costoCentavos > 0
+        ? `Envío ${precioCorto(envio.costoCentavos)} a ${envio.nombre}`
+        : `Envío sin cargo a ${envio.nombre}`;
+  }
+}
+
+// Desglose del envío arriba del total. El que retira ve solo el total.
+function FilasEnvio({ envio, total }: { envio: EnvioPedido; total: number }) {
+  if (envio.tipo === "retira") return null;
+  const costo =
+    envio.tipo === "zona"
+      ? envio.costoCentavos > 0
+        ? precioCorto(envio.costoCentavos)
+        : "Sin cargo"
+      : envio.tipo === "falta-zona"
+        ? "Según tu zona"
+        : "A confirmar";
+  return (
+    <>
+      <Fila etiqueta="Subtotal" valor={precioCorto(total - envio.costoCentavos)} />
+      <Fila etiqueta="Envío" valor={costo} />
+    </>
+  );
+}
+
+function SelectorZona({
+  zonas,
+  zonaId,
+  onZona,
+}: {
+  zonas: ZonaEnvioPublica[];
+  zonaId: number | null;
+  onZona: (id: number | null) => void;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor="co-zona"
+        className="mb-1 block text-[12.5px] font-semibold text-muted"
+      >
+        Zona de envío
+      </label>
+      <div className="relative">
+        <select
+          id="co-zona"
+          value={zonaId ?? ""}
+          onChange={(e) => onZona(e.target.value === "" ? null : Number(e.target.value))}
+          className="h-12 w-full appearance-none rounded-xl border border-line bg-surface pl-3.5 pr-10 text-[16px] text-ink outline-none transition focus:border-olive-400 focus:ring-2 focus:ring-olive-500"
+        >
+          <option value="">Elegí tu zona…</option>
+          {zonas.map((z) => (
+            <option key={z.id} value={z.id}>
+              {z.nombre} ·{" "}
+              {z.costoEnvioCentavos > 0 ? precioCorto(z.costoEnvioCentavos) : "sin cargo"}
+            </option>
+          ))}
+        </select>
+        <svg
+          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={2}
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// Lo que lleva el pedido, con los adicionales debajo de cada ítem. La comparten el
+// panel de escritorio y la hoja de datos.
+function ListaItems({ items, className }: { items: ItemCarrito[]; className: string }) {
+  return (
+    <ul className={`space-y-1.5 ${className}`}>
+      {items.map((i) => (
+        <li
+          key={i.productoId}
+          className="flex items-baseline justify-between gap-3 text-ink"
+        >
+          <span className="min-w-0">
+            <span className="font-semibold">{i.cantidad}x</span> {i.nombre}
+            {i.adicionales.length > 0 ? (
+              <span className="block text-[12px] text-muted">
+                + {i.adicionales.map((a) => a.nombre).join(", ")}
+              </span>
+            ) : null}
+          </span>
+          <span className="shrink-0 font-display font-bold">
+            {precioCorto(subtotalItemCentavos(i))}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -696,79 +812,157 @@ function Chip({
 
 function ProductoCard({
   producto,
-  cantidad,
+  item,
+  adicionales,
   onAgregar,
   onCambiar,
+  onAdicional,
 }: {
   producto: ProductoMenu;
-  cantidad: number;
+  item: ItemCarrito | undefined;
+  adicionales: AdicionalCarrito[];
   onAgregar: () => void;
   onCambiar: (cantidad: number) => void;
+  onAdicional: (adicional: AdicionalCarrito) => void;
 }) {
+  const cantidad = item?.cantidad ?? 0;
   const enCarrito = cantidad > 0;
   return (
     <article
-      className={`mb-3 flex gap-3 rounded-2xl bg-surface p-3 shadow-card ${
+      className={`mb-3 rounded-2xl bg-surface p-3 shadow-card ${
         enCarrito ? "border-2 border-olive-300" : "border border-line"
       }`}
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <h3 className="font-display text-[15px] font-bold tracking-tight text-ink">
-            {producto.nombre}
-          </h3>
-          {producto.destacado ? (
-            <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
-              Más pedido
+      <div className="flex gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="font-display text-[15px] font-bold tracking-tight text-ink">
+              {producto.nombre}
+            </h3>
+            {producto.destacado ? (
+              <span className="rounded bg-accent/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent">
+                Más pedido
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
+            {producto.descripcion}
+          </p>
+          <div className="mt-2 font-display text-[16px] font-extrabold text-ink">
+            {precioCorto(producto.precioCentavos)}
+          </div>
+        </div>
+
+        {enCarrito ? (
+          <div className="flex shrink-0 items-center gap-2 self-center rounded-full bg-olive-600 px-1.5 py-1 text-cream">
+            <button
+              type="button"
+              aria-label={`Quitar uno de ${producto.nombre}`}
+              onClick={() => onCambiar(cantidad - 1)}
+              className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
+            >
+              <IconMenos />
+            </button>
+            <span className="w-4 text-center font-bold" aria-live="polite">
+              {cantidad}
             </span>
-          ) : null}
-        </div>
-        <p className="mt-0.5 text-[12.5px] leading-snug text-muted">
-          {producto.descripcion}
-        </p>
-        <div className="mt-2 font-display text-[16px] font-extrabold text-ink">
-          {precioCorto(producto.precioCentavos)}
-        </div>
+            <button
+              type="button"
+              aria-label={`Agregar uno de ${producto.nombre}`}
+              onClick={() => onCambiar(cantidad + 1)}
+              className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
+            >
+              <IconMas />
+            </button>
+          </div>
+        ) : (
+          <div className="relative shrink-0">
+            <div className="grid h-20 w-20 place-items-center rounded-xl bg-olive-100 text-olive-400">
+              <IconBolsa />
+            </div>
+            <button
+              type="button"
+              aria-label={`Agregar ${producto.nombre}`}
+              onClick={onAgregar}
+              className="absolute -bottom-2 -right-2 grid h-11 w-11 place-items-center rounded-full bg-olive-600 text-cream shadow-lg transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-800"
+            >
+              <IconMas />
+            </button>
+          </div>
+        )}
       </div>
 
-      {enCarrito ? (
-        <div className="flex shrink-0 items-center gap-2 self-center rounded-full bg-olive-600 px-1.5 py-1 text-cream">
-          <button
-            type="button"
-            aria-label={`Quitar uno de ${producto.nombre}`}
-            onClick={() => onCambiar(cantidad - 1)}
-            className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
-          >
-            <IconMenos />
-          </button>
-          <span className="w-4 text-center font-bold" aria-live="polite">
-            {cantidad}
-          </span>
-          <button
-            type="button"
-            aria-label={`Agregar uno de ${producto.nombre}`}
-            onClick={() => onCambiar(cantidad + 1)}
-            className="grid h-9 w-9 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cream"
-          >
-            <IconMas />
-          </button>
-        </div>
-      ) : (
-        <div className="relative shrink-0">
-          <div className="grid h-20 w-20 place-items-center rounded-xl bg-olive-100 text-olive-400">
-            <IconBolsa />
-          </div>
-          <button
-            type="button"
-            aria-label={`Agregar ${producto.nombre}`}
-            onClick={onAgregar}
-            className="absolute -bottom-2 -right-2 grid h-11 w-11 place-items-center rounded-full bg-olive-600 text-cream shadow-lg transition active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-800"
-          >
-            <IconMas />
-          </button>
-        </div>
-      )}
+      {item && adicionales.length > 0 ? (
+        <SelectorAdicionales
+          item={item}
+          adicionales={adicionales}
+          onAdicional={onAdicional}
+        />
+      ) : null}
     </article>
+  );
+}
+
+// Aparece recién cuando el producto está en el pedido: así la carta queda limpia.
+function SelectorAdicionales({
+  item,
+  adicionales,
+  onAdicional,
+}: {
+  item: ItemCarrito;
+  adicionales: AdicionalCarrito[];
+  onAdicional: (adicional: AdicionalCarrito) => void;
+}) {
+  const [abierto, setAbierto] = useState(false);
+  const elegidos = item.adicionales.length;
+  return (
+    <div className="mt-2 border-t border-line pt-1">
+      <button
+        type="button"
+        aria-expanded={abierto}
+        aria-label={`Adicionales de ${item.nombre}`}
+        onClick={() => setAbierto((v) => !v)}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left text-[13px] font-semibold text-olive-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500"
+      >
+        <span className="min-w-0">
+          {elegidos > 0
+            ? `+ ${item.adicionales.map((a) => a.nombre).join(", ")}`
+            : "+ Adicionales"}
+        </span>
+        <span className="shrink-0 text-[12px] text-muted">
+          {abierto ? "Listo" : elegidos > 0 ? "Cambiar" : "Elegir"}
+        </span>
+      </button>
+      {abierto ? (
+        <div className="pb-1">
+          {item.cantidad > 1 ? (
+            <p className="mb-2 text-[12px] text-muted">
+              Se suman a cada unidad. Si querés distintas, aclaralo al final del pedido.
+            </p>
+          ) : null}
+          <div className="flex flex-wrap gap-2">
+            {adicionales.map((a) => {
+              const elegido = item.adicionales.some((x) => x.id === a.id);
+              return (
+                <button
+                  key={a.id}
+                  type="button"
+                  aria-pressed={elegido}
+                  onClick={() => onAdicional(a)}
+                  className={`min-h-11 rounded-full px-3.5 text-[13px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500 ${
+                    elegido
+                      ? "bg-olive-600 text-cream"
+                      : "border border-line bg-cream text-ink"
+                  }`}
+                >
+                  {a.nombre} · {precioCorto(a.precioCentavos)}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

@@ -1,19 +1,23 @@
 import Link from 'next/link';
-import { LOCAL } from '@/lib/config-local';
 import { precioCorto } from '@/lib/dinero';
 import { formatearFechaHoraCordoba } from '@/lib/fechas';
 import type { PedidoArmado } from '@/lib/pedidos/armado';
 import { type EstadoPedido, puedeEditar } from '@/lib/pedidos/estado';
 import { armarComanda, armarComprobante, type DatosTicket } from '@/lib/pedidos/ticket';
 import { calcularVuelto } from '@/lib/pedidos/vuelto';
+import { telefonoLegible } from '@/lib/telefono';
+import type { ConfiguracionLocal } from '@/lib/db/configuracion';
+import type { PedidoConDetalles } from '@/lib/db/pedidos';
 import {
   envioPedido,
+  ESTADO_BADGE,
+  ESTADO_LABEL_LARGO,
+  FORMA_PAGO_LABEL,
   horaCorta,
-  type PedidoMuestra,
+  ORIGEN_LABEL,
   subtotalPedido,
-  zonaMuestraPorId,
-} from '../_datos-muestra';
-import { ESTADO_BADGE, ESTADO_LABEL_LARGO, FORMA_PAGO_LABEL, ORIGEN_LABEL } from '../_presentacion';
+  textoEntrega,
+} from '../_presentacion';
 import { AccionesPedido } from './acciones-pedido';
 import { ImpresionTicket } from './impresion-ticket';
 
@@ -31,10 +35,17 @@ const PASOS_ENVIO: Paso[] = [
   { estado: 'entregado', label: 'Entregado' },
 ];
 
-export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAdmin: boolean }) {
+export function DetallePedido({
+  pedido,
+  local,
+  esAdmin,
+}: {
+  pedido: PedidoConDetalles;
+  local: Pick<ConfiguracionLocal, 'nombre' | 'direccion' | 'whatsapp'>;
+  esAdmin: boolean;
+}) {
   const subtotal = subtotalPedido(pedido);
   const envio = envioPedido(pedido);
-  const zona = zonaMuestraPorId(pedido.zonaEnvioId);
   const pasos = pedido.entregaDomicilio ? PASOS_ENVIO : PASOS_RETIRA;
   const pasoActual = pasos.findIndex((p) => p.estado === pedido.estado);
   const vuelto =
@@ -50,7 +61,7 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
       cantidad: d.cantidad,
       precioUnitarioCentavos: d.precioUnitarioCentavos,
       subtotalCentavos: d.subtotalCentavos,
-      adicionales: (d.adicionales ?? []).map((a) => ({
+      adicionales: d.adicionales.map((a) => ({
         nombre: a.nombre,
         precioCentavos: a.precioCentavos,
       })),
@@ -62,9 +73,9 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
     totalCentavos: pedido.totalCentavos,
   };
   const datosTicket: DatosTicket = {
-    nombreLocal: LOCAL.nombre,
-    direccionLocal: LOCAL.direccion,
-    telefonoLocal: LOCAL.telefonoDisplay,
+    nombreLocal: local.nombre,
+    direccionLocal: local.direccion,
+    telefonoLocal: telefonoLegible(local.whatsapp),
     nroPedido: pedido.id,
     fecha: pedido.creadoEn,
     entrega: pedido.entregaDomicilio ? 'envio' : 'retira',
@@ -152,7 +163,7 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
                   <div>
                     <div className="text-[15px] font-semibold">{d.nombreProducto}</div>
                     <div className="text-[12.5px] text-muted">{precioCorto(d.precioUnitarioCentavos)} c/u</div>
-                    {d.adicionales && d.adicionales.length > 0 ? (
+                    {d.adicionales.length > 0 ? (
                       <div className="mt-1 flex flex-wrap gap-1">
                         {d.adicionales.map((a, j) => (
                           <span
@@ -184,7 +195,7 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
             </div>
             {pedido.entregaDomicilio ? (
               <div className="flex justify-between text-muted">
-                <span>Envío · {zona?.nombre ?? '—'}</span>
+                <span>{textoEntrega(pedido)}</span>
                 <span>{precioCorto(envio)}</span>
               </div>
             ) : null}
@@ -236,7 +247,7 @@ export function DetallePedido({ pedido, esAdmin }: { pedido: PedidoMuestra; esAd
               {pedido.clienteTelefono ? <Dato label="Teléfono" valor={pedido.clienteTelefono} /> : null}
               <Dato
                 label="Entrega"
-                valor={pedido.entregaDomicilio ? `Envío · ${zona?.nombre ?? '—'}` : 'Retira en el local'}
+                valor={textoEntrega(pedido, 'Retira en el local')}
               />
               {pedido.entregaDomicilio && pedido.direccion ? (
                 <Dato label="Dirección" valor={pedido.direccion} />

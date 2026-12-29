@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
 import type { EstadoPedido } from '@/lib/pedidos/estado';
-import { horaCorta, type PedidoMuestra, zonaMuestraPorId } from '../_datos-muestra';
-import { ESTADO_BADGE, ESTADO_LABEL, ORIGEN_LABEL } from '../_presentacion';
-import { AvisoSonoro } from './aviso-sonoro';
+import type { PedidoConDetalles } from '@/lib/db/pedidos';
+import { ESTADO_BADGE, ESTADO_LABEL, horaCorta, ORIGEN_LABEL, textoEntrega } from '../_presentacion';
+import { useColaAlDia } from './use-cola-al-dia';
 
 type FiltroEstado = 'todos' | EstadoPedido;
 type FiltroEntrega = 'todos' | 'envio' | 'retira';
-type FiltroOrigen = 'todos' | PedidoMuestra['origen'];
+type FiltroOrigen = 'todos' | PedidoConDetalles['origen'];
 
 const COLS = 'grid-cols-[64px_72px_minmax(0,1fr)_150px_96px_108px_120px_40px]';
 
@@ -30,17 +30,25 @@ const ORIGENES: { valor: FiltroOrigen; label: string }[] = [
   { valor: 'telefono', label: 'Teléfono' },
 ];
 
-function nombreMostrado(p: PedidoMuestra): string {
+function nombreMostrado(p: PedidoConDetalles): string {
   return p.clienteNombre ?? 'Mostrador';
 }
 
-export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fecha: string }) {
+export function ListaPedidos({
+  pedidos,
+  firma,
+}: {
+  pedidos: PedidoConDetalles[];
+  // Estado de la cola al leerla: con esto se sabe si después cambió algo.
+  firma: string;
+}) {
   const [busqueda, setBusqueda] = useState('');
   const [estado, setEstado] = useState<FiltroEstado>('todos');
   const [entrega, setEntrega] = useState<FiltroEntrega>('todos');
   const [origen, setOrigen] = useState<FiltroOrigen>('todos');
 
   const ids = useMemo(() => pedidos.map((p) => p.id), [pedidos]);
+  const conectado = useColaAlDia(ids, firma);
 
   const filtrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase().replace(/^#/, '');
@@ -60,23 +68,11 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fec
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-end justify-between px-7 pb-4 pt-6 celular:flex-col celular:items-stretch celular:gap-3 celular:px-4 celular:pb-3 celular:pt-4">
-        <div>
-          <h1 className="font-display text-[26px] font-extrabold tracking-tight">Pedidos</h1>
-          <p className="text-[14px] text-muted">
-            {fecha} · {pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'}
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5 celular:grid celular:grid-cols-2">
-          <AvisoSonoro ids={ids} />
-          <Link
-            href="/admin/pedidos/nuevo"
-            className="flex h-12 items-center gap-2 rounded-xl bg-olive-600 px-5 font-display text-[15px] font-bold text-cream celular:justify-center celular:px-2 celular:whitespace-nowrap"
-          >
-            <span className="text-[20px] leading-none">+</span> Nuevo pedido
-          </Link>
-        </div>
-      </header>
+      {conectado ? null : (
+        <p role="status" className="px-7 pb-3 text-[13px] font-semibold text-terra celular:px-4">
+          Sin conexión: la lista puede estar desactualizada.
+        </p>
+      )}
 
       {/* Filtros */}
       <div className="flex flex-wrap items-center gap-2.5 px-7 pb-3 celular:flex-col celular:flex-nowrap celular:items-stretch celular:px-4">
@@ -154,44 +150,41 @@ export function ListaPedidos({ pedidos, fecha }: { pedidos: PedidoMuestra[]; fec
               No hay pedidos para este filtro.
             </p>
           ) : (
-            filtrados.map((p) => {
-              const zona = zonaMuestraPorId(p.zonaEnvioId);
-              return (
-                <Link
-                  key={p.id}
-                  href={`/admin/pedidos/${p.id}`}
-                  className={`grid ${COLS} items-center gap-2 border-b border-line px-5 py-3 text-[14px] last:border-b-0 hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-1 celular:px-4`}
-                >
-                  <span className="contents celular:flex celular:items-baseline celular:gap-2">
-                    <span className="font-bold">#{p.id}</span>
-                    <span className="text-muted">{horaCorta(p.creadoEn)}</span>
+            filtrados.map((p) => (
+              <Link
+                key={p.id}
+                href={`/admin/pedidos/${p.id}`}
+                className={`grid ${COLS} items-center gap-2 border-b border-line px-5 py-3 text-[14px] last:border-b-0 hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-1 celular:px-4`}
+              >
+                <span className="contents celular:flex celular:items-baseline celular:gap-2">
+                  <span className="font-bold">#{p.id}</span>
+                  <span className="text-muted">{horaCorta(p.creadoEn)}</span>
+                </span>
+                <span className="truncate celular:col-start-1 celular:row-start-2 celular:whitespace-normal">
+                  {nombreMostrado(p)}
+                  {p.clienteTelefono ? (
+                    <span className="text-muted"> · {p.clienteTelefono}</span>
+                  ) : null}
+                </span>
+                <span className="contents celular:col-span-2 celular:row-start-3 celular:flex celular:items-baseline celular:justify-between celular:gap-3">
+                  <span className="truncate text-muted celular:text-[13px]">
+                    {textoEntrega(p)}
                   </span>
-                  <span className="truncate celular:col-start-1 celular:row-start-2 celular:whitespace-normal">
-                    {nombreMostrado(p)}
-                    {p.clienteTelefono ? (
-                      <span className="text-muted"> · {p.clienteTelefono}</span>
-                    ) : null}
+                  <span className="text-[12px] text-muted celular:shrink-0">{ORIGEN_LABEL[p.origen]}</span>
+                </span>
+                <span className="font-semibold celular:col-start-2 celular:row-start-2 celular:text-right">
+                  {precioCorto(p.totalCentavos)}
+                </span>
+                <span className="celular:col-start-2 celular:row-start-1 celular:text-right">
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-bold ${ESTADO_BADGE[p.estado]}`}
+                  >
+                    {ESTADO_LABEL[p.estado]}
                   </span>
-                  <span className="contents celular:col-span-2 celular:row-start-3 celular:flex celular:items-baseline celular:justify-between celular:gap-3">
-                    <span className="truncate text-muted celular:text-[13px]">
-                      {p.entregaDomicilio ? `Envío · ${zona?.nombre ?? '—'}` : 'Retira'}
-                    </span>
-                    <span className="text-[12px] text-muted celular:shrink-0">{ORIGEN_LABEL[p.origen]}</span>
-                  </span>
-                  <span className="font-semibold celular:col-start-2 celular:row-start-2 celular:text-right">
-                    {precioCorto(p.totalCentavos)}
-                  </span>
-                  <span className="celular:col-start-2 celular:row-start-1 celular:text-right">
-                    <span
-                      className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-bold ${ESTADO_BADGE[p.estado]}`}
-                    >
-                      {ESTADO_LABEL[p.estado]}
-                    </span>
-                  </span>
-                  <span className="text-right text-muted celular:hidden">›</span>
-                </Link>
-              );
-            })
+                </span>
+                <span className="text-right text-muted celular:hidden">›</span>
+              </Link>
+            ))
           )}
         </div>
         <p className="mt-3 text-center text-[12.5px] text-muted">

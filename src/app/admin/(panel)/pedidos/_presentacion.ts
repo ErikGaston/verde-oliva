@@ -1,4 +1,6 @@
+import type { PedidoConDetalles } from '@/lib/db/pedidos';
 import type { pedidos } from '@/lib/db/schema';
+import { formatearFechaHoraCordoba } from '@/lib/fechas';
 import type { EstadoPedido } from '@/lib/pedidos/estado';
 
 type OrigenPedido = typeof pedidos.$inferSelect['origen'];
@@ -42,3 +44,30 @@ export const FORMA_PAGO_LABEL: Record<FormaPagoPedido, string> = {
   transferencia: 'Transferencia',
   tarjeta: 'Tarjeta',
 };
+
+/** Suma de las líneas (sin envío). */
+export function subtotalPedido(p: PedidoConDetalles): number {
+  return p.detalles.reduce((acc, d) => acc + d.subtotalCentavos, 0);
+}
+
+/**
+ * Costo de envío del pedido. El total ya incluye el ajuste (VO-24), así que se
+ * despeja: envío = total − subtotal + descuento − recargo.
+ */
+export function envioPedido(p: PedidoConDetalles): number {
+  return p.totalCentavos - subtotalPedido(p) + p.descuentoCentavos - p.recargoCentavos;
+}
+
+/** Texto de la entrega: "Envío · Centro" (zona real del pedido) o `retira`. */
+export function textoEntrega(
+  p: Pick<PedidoConDetalles, 'entregaDomicilio' | 'zonaNombre'>,
+  retira = 'Retira',
+): string {
+  if (!p.entregaDomicilio) return retira;
+  return p.zonaNombre ? `Envío · ${p.zonaNombre}` : 'Envío';
+}
+
+/** Solo la hora "HH:mm" en zona Córdoba, reutilizando el formateador central. */
+export function horaCorta(d: Date): string {
+  return formatearFechaHoraCordoba(d).split(' ')[1] ?? '';
+}

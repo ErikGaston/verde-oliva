@@ -10,6 +10,8 @@ import { listarProductos } from '@/lib/db/productos';
 import { listarRubros } from '@/lib/db/rubros';
 import { listarZonas } from '@/lib/db/zonas';
 import { puedeEditar } from '@/lib/pedidos/estado';
+import { idDeRuta } from '@/lib/ruta';
+import { EsqueletoTomarPedido } from '../../../_components/esqueletos';
 import {
   type PedidoInicial,
   TomarPedido,
@@ -19,39 +21,23 @@ export const metadata: Metadata = {
   title: 'Editar pedido · Verde Oliva',
 };
 
-// Ruta dinámica por id, no se prerenderiza.
-export const instant = false;
+type Params = Promise<{ id: string }>;
 
-export default async function EditarPedidoPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
-  const idNum = Number(id);
-  if (!Number.isInteger(idNum) || idNum <= 0) notFound();
-
-  // La lectura (dinámica) va dentro de un límite de Suspense para no bloquear el
-  // prerender bajo cacheComponents (patrón de productos).
+export default function EditarPedidoPage({ params }: { params: Params }) {
   return (
-    <Suspense
-      fallback={
-        <div className="grid h-full place-items-center text-[14px] text-muted">
-          Cargando pedido…
-        </div>
-      }
-    >
-      <ContenidoEditar idNum={idNum} />
+    <Suspense fallback={<EsqueletoTomarPedido titulo="Editar pedido" verPedido />}>
+      <ContenidoEditar params={params} />
     </Suspense>
   );
 }
 
-async function ContenidoEditar({ idNum }: { idNum: number }) {
+async function ContenidoEditar({ params }: { params: Params }) {
   await connection();
+  const id = await idDeRuta(params);
   const session = await auth();
   const esAdmin = session?.user?.rol === 'admin';
   const [pedido, productos, rubros, zonas, adicionales, libreta] = await Promise.all([
-    obtenerPedido(idNum),
+    obtenerPedido(id),
     listarProductos(),
     listarRubros(),
     listarZonas(),
@@ -114,8 +100,11 @@ async function ContenidoEditar({ idNum }: { idNum: number }) {
           : '',
   };
 
+  // La key sale de los datos: al reabrir un pedido recién editado, el router muestra
+  // primero su copia vieja; cuando llegan los nuevos, el carrito arranca de cero.
   return (
     <TomarPedido
+      key={JSON.stringify(inicial)}
       productos={productos}
       rubros={rubros}
       zonas={zonas}

@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState } from 'react';
+import { useActionState, useId } from 'react';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { guardarUsuario, eliminarUsuario, type ResultadoUsuario } from '../acciones';
 import type { UsuarioMuestra } from '../_datos-muestra';
 
@@ -9,6 +10,7 @@ const INICIAL: ResultadoUsuario = { estado: 'inicial' };
 
 export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
   const esEdicion = usuario !== undefined;
+  const id = useId();
   const [guardado, accionGuardar, guardando] = useActionState(guardarUsuario, INICIAL);
   const [borrado, accionEliminar, eliminando] = useActionState(eliminarUsuario, INICIAL);
 
@@ -18,18 +20,18 @@ export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
   return (
     <div className="flex w-full flex-1 flex-col rounded-2xl border border-line bg-surface p-7 celular:p-4">
       {esEdicion && (
-        <form id="form-eliminar-usuario" action={accionEliminar} className="hidden">
+        <form id={`${id}-form-eliminar-usuario`} action={accionEliminar} className="hidden">
           <input type="hidden" name="id" value={usuario.id} readOnly />
         </form>
       )}
 
-      <form id="form-usuario" action={accionGuardar} className="grid grid-cols-2 gap-5 celular:grid-cols-1">
+      <form id={`${id}-form-usuario`} onReset={conservarLoEscrito} action={accionGuardar} className="grid grid-cols-2 gap-5 celular:grid-cols-1">
         {esEdicion && <input type="hidden" name="id" value={usuario.id} readOnly />}
 
         <div>
-          <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">Nombre</label>
+          <label htmlFor={`${id}-nombre`} className="text-[13px] font-semibold text-muted">Nombre</label>
           <input
-            id="nombre"
+            id={`${id}-nombre`}
             name="nombre"
             defaultValue={usuario?.nombre ?? ''}
             className="mt-1.5 h-[52px] w-full rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
@@ -38,9 +40,9 @@ export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
         </div>
 
         <div>
-          <label htmlFor="email" className="text-[13px] font-semibold text-muted">Email</label>
+          <label htmlFor={`${id}-email`} className="text-[13px] font-semibold text-muted">Email</label>
           <input
-            id="email"
+            id={`${id}-email`}
             name="email"
             inputMode="email"
             defaultValue={usuario?.email ?? ''}
@@ -50,9 +52,9 @@ export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
         </div>
 
         <div>
-          <label htmlFor="password" className="text-[13px] font-semibold text-muted">Contraseña</label>
+          <label htmlFor={`${id}-password`} className="text-[13px] font-semibold text-muted">Contraseña</label>
           <input
-            id="password"
+            id={`${id}-password`}
             name="password"
             type="password"
             autoComplete="new-password"
@@ -66,10 +68,10 @@ export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
         </div>
 
         <div>
-          <label htmlFor="rol" className="text-[13px] font-semibold text-muted">Rol</label>
+          <label htmlFor={`${id}-rol`} className="text-[13px] font-semibold text-muted">Rol</label>
           <div className="relative mt-1.5">
             <select
-              id="rol"
+              id={`${id}-rol`}
               name="rol"
               defaultValue={usuario?.rol ?? 'operador'}
               className="h-[52px] w-full appearance-none rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
@@ -101,14 +103,14 @@ export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
         {esEdicion ? (
           <button
             type="submit"
-            form="form-eliminar-usuario"
+            form={`${id}-form-eliminar-usuario`}
             disabled={eliminando}
             className="flex h-12 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold text-terra celular:justify-center disabled:opacity-50"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13" />
             </svg>
-            Eliminar usuario
+            {eliminando ? 'Eliminando…' : 'Eliminar usuario'}
           </button>
         ) : (
           <span className="celular:hidden" />
@@ -122,7 +124,7 @@ export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
           </Link>
           <button
             type="submit"
-            form="form-usuario"
+            form={`${id}-form-usuario`}
             disabled={guardando}
             className="h-12 rounded-xl bg-olive-600 px-7 font-display text-[15px] font-bold text-cream disabled:opacity-50"
           >

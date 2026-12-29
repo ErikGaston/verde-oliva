@@ -57,6 +57,13 @@
       "when": 1798052974306,
       "tag": "0007_smiling_callisto",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798518630323,
+      "tag": "0008_configuracion",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 # VO-30 — Fichaje en el POS (RRHH)
 
-**Última revisión:** 2026-12-23 · Sesión [ce3654]
+**Última revisión:** 2026-12-29 · Sesión [ce3654]
 
 Segundo ticket de la Fase 1.c (RRHH, módulo 11.2 de
 [`docs/producto/modulos.md`](../../producto/modulos.md)). Pantalla de fichaje en el POS: el empleado
@@ -47,6 +47,13 @@ VO-1:
   se re-verifica el build completo cuando el tree quede verde).
 - **No verificable en Chrome**: el kiosco con datos reales necesita empleados + marcas (VO-1). El
   dominio queda cubierto por tests.
+
+## Correcciones
+
+- **29/12/2026**: si el último que había fichado volvía a tocar su nombre, el kiosco le mostraba el
+  "Entrada registrada" anterior en vez del teclado, y no podía marcar la salida hasta que fichara otro o
+  se recargara la página. El error de PIN de uno también le aparecía al siguiente. El PIN y el resultado
+  pasaron a `FichajeEmpleado`, que se desmonta al volver a la grilla.
 
 ## Pendiente
 

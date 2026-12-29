@@ -1,4 +1,4 @@
-import { ZONA_LOCAL } from './fechas';
+import { diaCordoba, ZONA_LOCAL } from './fechas';
 
 // Horarios de atención del local y cálculo de "¿abierto ahora?" en zona Córdoba.
 // Regla dura del proyecto: nunca calcular la hora local con UTC a mano; se usa
@@ -157,6 +157,36 @@ export function estadoDeAtencion(
 export function avisoCerrado(estado: EstadoAtencion): string | undefined {
   if (estado.abierto) return undefined;
   return estado.detalle.startsWith('Cerrado') ? estado.detalle : `Cerrado · ${estado.detalle}`;
+}
+
+// El local trabaja de noche y cierra pasada la medianoche: hasta esta hora, todavía
+// es la jornada del día anterior.
+const CORTE_JORNADA_MS = 5 * 60 * 60 * 1000;
+
+/**
+ * Jornada de trabajo ("yyyy-mm-dd") a la que pertenece un instante: el martes a las
+ * 00:20 todavía es la jornada del lunes. La usa "cerrado hoy".
+ */
+export function jornadaDe(d: Date): string {
+  return diaCordoba(new Date(d.getTime() - CORTE_JORNADA_MS));
+}
+
+/** Los 7 días guardados (índice 0 = domingo) como `HorarioSemanal`. */
+export function aHorarioSemanal(dias: readonly (readonly Tramo[])[]): HorarioSemanal {
+  return {
+    0: dias[0] ?? [],
+    1: dias[1] ?? [],
+    2: dias[2] ?? [],
+    3: dias[3] ?? [],
+    4: dias[4] ?? [],
+    5: dias[5] ?? [],
+    6: dias[6] ?? [],
+  };
+}
+
+/** Inversa de `aHorarioSemanal`: la forma que edita y guarda la configuración. */
+export function horariosComoLista(h: HorarioSemanal): Tramo[][] {
+  return ([0, 1, 2, 3, 4, 5, 6] as const).map((d) => h[d].map((t) => ({ ...t })));
 }
 
 /** Resumen legible del horario para mostrar (ej. "Todos los días 20:00 a 00:30"). */

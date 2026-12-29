@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import bcrypt from 'bcryptjs';
 import { auth } from '@/auth';
+import { esDuplicado } from '@/lib/db/errores';
 import { usuarioInputSchema } from '@/lib/validaciones/usuario';
 import {
   actualizarUsuario,
@@ -40,25 +41,6 @@ async function exigirAdmin() {
     return { ok: false as const, error: 'Solo un administrador puede gestionar usuarios.' };
   }
   return { ok: true as const, session };
-}
-
-// Unicidad de email violada = código SQLSTATE 23505. Drizzle envuelve el error
-// de postgres en un DrizzleQueryError y deja el código en `.cause`, así que se
-// recorre la cadena de causas, no solo el error de arriba.
-function esEmailDuplicado(e: unknown): boolean {
-  let actual: unknown = e;
-  for (let i = 0; i < 5 && actual; i++) {
-    if (
-      typeof actual === 'object' &&
-      actual !== null &&
-      'code' in actual &&
-      (actual as { code?: string }).code === '23505'
-    ) {
-      return true;
-    }
-    actual = (actual as { cause?: unknown }).cause;
-  }
-  return false;
 }
 
 /**
@@ -125,7 +107,7 @@ export async function guardarUsuario(
       }
     }
   } catch (e) {
-    if (esEmailDuplicado(e)) {
+    if (esDuplicado(e)) {
       return { estado: 'error', errores: { email: 'Ese email ya está en uso.' } };
     }
     throw e;

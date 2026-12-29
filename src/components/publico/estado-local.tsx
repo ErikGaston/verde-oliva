@@ -10,17 +10,16 @@ import {
 
 const sinSuscripcion = () => () => {};
 
-// El estado "abierto/cerrado" depende de la hora ACTUAL. Calcularlo en el
-// servidor rompe el prerender con cacheComponents (new Date() = dato de runtime)
-// y además quedaría congelado. Con useSyncExternalStore el snapshot de servidor
-// es null (la página prerenderiza estática, sin tocar la hora) y el cliente
-// calcula con la hora real del visitante, sin mismatch de hidratación. El
-// snapshot se cachea por inputs para cumplir el contrato de getSnapshot (mismo
-// objeto si no cambió nada).
+// "Abierto/cerrado" depende de la hora ACTUAL. El servidor lo calcula al armar la página
+// (`inicial`), así ya viene en el HTML y nada se corre al hidratar; después el cliente
+// lo recalcula con su propio reloj, por si la página quedó guardada. El snapshot se
+// cachea por inputs para cumplir el contrato de getSnapshot (mismo objeto si no cambió
+// nada).
 function useEstadoLocal(
   horarios: HorarioSemanal,
   cerradoHoy: boolean,
-): EstadoAtencion | null {
+  inicial: EstadoAtencion,
+): EstadoAtencion {
   const cache = useRef<{ key: string; value: EstadoAtencion } | null>(null);
   const key = `${JSON.stringify(horarios)}|${cerradoHoy}`;
   const snapshotCliente = () => {
@@ -32,21 +31,22 @@ function useEstadoLocal(
     }
     return cache.current.value;
   };
-  return useSyncExternalStore(sinSuscripcion, snapshotCliente, () => null);
+  return useSyncExternalStore(sinSuscripcion, snapshotCliente, () => inicial);
 }
 
 /** Pastilla "Abierto/Cerrado" con el estilo de cada superficie. */
 export function EstadoBadge({
   horarios,
   cerradoHoy,
+  inicial,
   variant,
 }: {
   horarios: HorarioSemanal;
   cerradoHoy: boolean;
+  inicial: EstadoAtencion;
   variant: "landing" | "menu";
 }) {
-  const estado = useEstadoLocal(horarios, cerradoHoy);
-  if (!estado) return null; // aún sin calcular (SSR / antes de montar)
+  const estado = useEstadoLocal(horarios, cerradoHoy, inicial);
 
   if (variant === "landing") {
     return (
@@ -71,12 +71,14 @@ export function EstadoBadge({
 export function BannerCerrado({
   horarios,
   cerradoHoy,
+  inicial,
 }: {
   horarios: HorarioSemanal;
   cerradoHoy: boolean;
+  inicial: EstadoAtencion;
 }) {
-  const estado = useEstadoLocal(horarios, cerradoHoy);
-  const aviso = estado ? avisoCerrado(estado) : undefined;
+  const estado = useEstadoLocal(horarios, cerradoHoy, inicial);
+  const aviso = avisoCerrado(estado);
   if (!aviso) return null;
   return (
     <div className="flex items-center gap-2 border-b border-line bg-amber/20 px-5 py-2.5 text-[13px] font-semibold text-ink">

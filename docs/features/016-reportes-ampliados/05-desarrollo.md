@@ -1,6 +1,6 @@
 # 016 — Reportes ampliados · Desarrollo (VO-28)
 
-> **Última revisión:** 2026-12-23 · Sesión `[5b6865]`
+> **Última revisión:** 2026-12-29 · Sesión `[5b6865]`
 
 ## Qué se hizo
 
@@ -38,3 +38,10 @@ justify-end` a las columnas (vale para "Ventas por día" y para "Horas pico" nue
 
 ## Gate 2 — commit + push a `development`
 Erik aprobó "directamente con /feature". Entregado = pusheado a `development` (Railway sin conectar).
+
+## Actualización 2026-12-29 — con datos reales
+
+> Reemplaza lo que arriba figura como pendiente de VO-1.
+
+Commit `81e83af`. Todos los cortes salen de pedidos reales y van también al Excel. Se borraron los datos de
+muestra.

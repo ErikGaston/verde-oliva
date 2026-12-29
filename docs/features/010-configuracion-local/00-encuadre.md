@@ -1,6 +1,6 @@
 # VO-22 — Configuración del local
 
-**Última revisión:** 2026-12-22 · Sesión [8d8703]
+**Última revisión:** 2026-12-29 · Sesión [8d8703]
 
 ## Proceso: /feature compacto
 
@@ -63,3 +63,11 @@ entonces la ruta existe pero no hay botón que lleve a ella.
 ## Gate 2 — publicar
 
 Commit + push a `development` (directiva de Erik de no frenar; persistencia pend. VO-1).
+
+## Actualización 2026-12-29 — con datos reales
+
+> Reemplaza lo que arriba figura como pendiente de VO-1.
+
+Commit `09e0409`. Tabla `configuracion` de fila única (migración `0008_configuracion`), solo `admin`. La
+landing, el menú, el WhatsApp y los tickets usan lo guardado; si nunca se guardó, valen los valores iniciales
+(la landing también los usa si la base no responde). "Cerrado hoy" guarda la jornada, así que se apaga solo.

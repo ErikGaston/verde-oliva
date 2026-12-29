@@ -1,6 +1,6 @@
 # VO-23 — Horarios + aviso "cerrado" en la cara pública
 
-**Última revisión:** 2026-12-22 · Sesión [8d8703]
+**Última revisión:** 2026-12-29 · Sesión [8d8703]
 
 ## Proceso: /feature compacto
 
@@ -39,9 +39,10 @@ Avisa pero **deja seguir** viendo el menú y armando el pedido (regla del ticket
   `textoHorario`). Reutiliza `ZONA_LOCAL` de `fechas.ts`.
 - `src/lib/config-local.ts`: `horarios` (estructura semanal de muestra) + `cerradoHoy` reemplazan a
   `horarioTexto`/`abierto`.
-- `src/components/publico/estado-local.tsx` (**client**): `EstadoBadge` + `BannerCerrado` calculan el
-  estado con la hora real del visitante vía `useSyncExternalStore` (snapshot de servidor = null → la
-  página prerenderiza estática sin tocar la hora, y el cliente completa, sin mismatch de hidratación).
+- `src/components/publico/estado-local.tsx` (**client**): `EstadoBadge` + `BannerCerrado`. El servidor calcula
+  el estado al armar la página y viene en el HTML; después el cliente lo recalcula con la hora real del
+  visitante vía `useSyncExternalStore`. *(29/12/2026: antes el servidor no lo mandaba y el aviso aparecía al
+  hidratar, empujando la página.)*
 - `src/components/publico/{landing,menu-publico}.tsx`: usan esos componentes para el badge y el banner.
 - `src/app/page.tsx` y `src/app/menu/page.tsx`: pasan `horarios` + `cerradoHoy` (datos estáticos); el
   `horarioTexto` de la landing se deriva con `textoHorario` (puro). Las páginas quedan **estáticas**.
@@ -73,3 +74,10 @@ completo _y_ verificación visual en Chrome; ninguno reemplaza al otro.**
 ## Gate 2 — publicar
 
 Commit + push a `development`.
+
+## Actualización 2026-12-29 — con datos reales
+
+> Reemplaza lo que arriba figura como pendiente de VO-1.
+
+Commit `09e0409`. Los 7 días se guardan en `configuracion.horarios` y la cara pública los lee en cada visita.
+La jornada cambia a las 05:00, para que "Cerrado hoy" cubra también la madrugada.

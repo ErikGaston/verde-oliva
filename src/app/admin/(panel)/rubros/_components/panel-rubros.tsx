@@ -1,75 +1,82 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useOptimistic, useState, useTransition } from 'react';
+import { type Direccion, type Rubro, reordenar, rubrosOrdenados } from '@/lib/rubros/rubros';
 import {
-  type Direccion,
-  type Rubro,
-  reordenar,
-  rubrosOrdenados,
-  siguientePosicion,
-} from '@/lib/rubros/rubros';
-import { rubroInputSchema } from '@/lib/validaciones/rubro';
+  agregarRubro,
+  cambiarActivoRubro,
+  eliminarRubro,
+  ordenarRubro,
+  renombrarRubro,
+  type ResultadoRubro,
+} from '../acciones';
 
-// ABM de rubros (VO-21). Sin base todavía (VO-1): el orden, el alta, el
-// renombrado, el activar/desactivar y el borrado se ven al instante pero NO
-// persisten — se guardan cuando se conecte la base. La lógica de orden vive en
-// src/lib/rubros/rubros.ts (con test).
+// ABM de rubros (VO-21). Cada cambio se guarda al toque, sin botón de "guardar". El
+// orden, el activo y la baja se ven en el momento (useOptimistic) y, si el servidor
+// los rechaza, la lista vuelve sola a lo que está guardado.
+type Cambio =
+  | { tipo: 'mover'; id: number; direccion: Direccion }
+  | { tipo: 'activo'; id: number; activo: boolean }
+  | { tipo: 'borrar'; id: number };
 
-function validarNombre(
-  nombre: string,
-  rubros: readonly Rubro[],
-  exceptoId: number | null,
-): { ok: true; nombre: string } | { ok: false; error: string } {
-  const parsed = rubroInputSchema.safeParse({ nombre });
-  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
-  const limpio = parsed.data.nombre;
-  const duplicado = rubros.some(
-    (r) => r.id !== exceptoId && r.nombre.toLowerCase() === limpio.toLowerCase(),
-  );
-  if (duplicado) return { ok: false, error: 'Ya existe un rubro con ese nombre.' };
-  return { ok: true, nombre: limpio };
+function aplicar(rubros: Rubro[], cambio: Cambio): Rubro[] {
+  switch (cambio.tipo) {
+    case 'mover':
+      return reordenar(rubros, cambio.id, cambio.direccion);
+    case 'activo':
+      return rubros.map((r) => (r.id === cambio.id ? { ...r, activo: cambio.activo } : r));
+    case 'borrar':
+      return rubros.filter((r) => r.id !== cambio.id);
+  }
 }
 
+const SIN_CONEXION = 'No se pudo guardar. Revisá la conexión y probá de nuevo.';
+
 export function PanelRubros({
-  rubrosIniciales,
+  rubros: guardados,
   productosPorRubro,
 }: {
-  rubrosIniciales: Rubro[];
+  rubros: Rubro[];
   productosPorRubro: Record<number, number>;
 }) {
-  const [rubros, setRubros] = useState<Rubro[]>(() => rubrosOrdenados(rubrosIniciales));
+  const [optimistas, aplicarOptimista] = useOptimistic(guardados, aplicar);
+  const rubros = rubrosOrdenados(optimistas);
+  const [guardando, iniciar] = useTransition();
   const [nombreNuevo, setNombreNuevo] = useState('');
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [nombreEdit, setNombreEdit] = useState('');
   const [error, setError] = useState<string | null>(null);
 
-  // Id temporal para los rubros creados en esta vista (negativo para no chocar
-  // con los ids reales; al conectar la base, el alta real le asigna el suyo).
-  const proximoIdTemporal = useMemo(
-    () => Math.min(0, ...rubros.map((r) => r.id)) - 1,
-    [rubros],
-  );
+  // Corre la acción, mostrando antes el cambio optimista si lo hay. `alGuardar` corre
+  // solo si el servidor lo aceptó.
+  function guardar(
+    accion: () => Promise<ResultadoRubro>,
+    opciones: { cambio?: Cambio; alGuardar?: () => void } = {},
+  ) {
+    setError(null);
+    iniciar(async () => {
+      if (opciones.cambio) aplicarOptimista(opciones.cambio);
+      try {
+        const resultado = await accion();
+        if (resultado.ok) opciones.alGuardar?.();
+        else setError(resultado.error);
+      } catch {
+        setError(SIN_CONEXION);
+      }
+    });
+  }
 
   function agregar() {
-    const v = validarNombre(nombreNuevo, rubros, null);
-    if (!v.ok) {
-      setError(v.error);
-      return;
-    }
-    setRubros([
-      ...rubros,
-      { id: proximoIdTemporal, nombre: v.nombre, posicion: siguientePosicion(rubros), activo: true },
-    ]);
-    setNombreNuevo('');
-    setError(null);
+    guardar(() => agregarRubro(nombreNuevo), { alGuardar: () => setNombreNuevo('') });
   }
 
   function mover(id: number, direccion: Direccion) {
-    setRubros((prev) => reordenar(prev, id, direccion));
+    guardar(() => ordenarRubro(id, direccion), { cambio: { tipo: 'mover', id, direccion } });
   }
 
-  function alternarActivo(id: number) {
-    setRubros((prev) => prev.map((r) => (r.id === id ? { ...r, activo: !r.activo } : r)));
+  function alternarActivo(r: Rubro) {
+    const activo = !r.activo;
+    guardar(() => cambiarActivoRubro(r.id, activo), { cambio: { tipo: 'activo', id: r.id, activo } });
   }
 
   function empezarEdicion(r: Rubro) {
@@ -79,29 +86,16 @@ export function PanelRubros({
   }
 
   function guardarEdicion(id: number) {
-    const v = validarNombre(nombreEdit, rubros, id);
-    if (!v.ok) {
-      setError(v.error);
-      return;
-    }
-    setRubros((prev) => prev.map((r) => (r.id === id ? { ...r, nombre: v.nombre } : r)));
-    setEditandoId(null);
-    setError(null);
+    guardar(() => renombrarRubro(id, nombreEdit), { alGuardar: () => setEditandoId(null) });
   }
 
   function borrar(id: number) {
     if ((productosPorRubro[id] ?? 0) > 0) return;
-    setRubros((prev) =>
-      rubrosOrdenados(prev.filter((r) => r.id !== id)).map((r, idx) => ({ ...r, posicion: idx + 1 })),
-    );
+    guardar(() => eliminarRubro(id), { cambio: { tipo: 'borrar', id } });
   }
 
   return (
     <div className="flex flex-1 flex-col overflow-hidden px-7 pb-7 celular:px-4 celular:pb-6">
-      <div className="mb-3 rounded-xl border border-amber/30 bg-amber/10 px-4 py-2.5 text-[13px] text-amber">
-        Vista de muestra · el orden y los cambios se guardan cuando se conecte la base (VO-1).
-      </div>
-
       {/* Alta de rubro */}
       <div className="mb-4 flex items-center gap-2.5 celular:flex-col celular:items-stretch">
         <input
@@ -111,12 +105,14 @@ export function PanelRubros({
             if (e.key === 'Enter') agregar();
           }}
           placeholder="Nombre del nuevo rubro…"
+          aria-label="Nombre del nuevo rubro"
           className="h-13 flex-1 rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400 celular:flex-none"
         />
         <button
           type="button"
           onClick={agregar}
-          className="flex h-13 items-center gap-2 rounded-xl bg-olive-600 px-6 font-display text-[15px] font-bold text-cream celular:justify-center"
+          disabled={guardando}
+          className="flex h-13 items-center gap-2 rounded-xl bg-olive-600 px-6 font-display text-[15px] font-bold text-cream disabled:opacity-60 celular:justify-center"
         >
           <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
             <path d="M12 5v14M5 12h14" />
@@ -193,6 +189,7 @@ export function PanelRubros({
                         if (e.key === 'Escape') setEditandoId(null);
                       }}
                       autoFocus
+                      aria-label={`Nombre de ${r.nombre}`}
                       className="h-11 w-full rounded-lg border border-olive-400 bg-cream px-3 text-[16px] font-semibold outline-none celular:col-start-1 celular:row-start-1 celular:min-w-0"
                     />
                   ) : (
@@ -208,7 +205,7 @@ export function PanelRubros({
                   <div className="flex justify-center celular:col-start-2 celular:row-start-1 celular:row-span-2 celular:justify-end">
                     <button
                       type="button"
-                      onClick={() => alternarActivo(r.id)}
+                      onClick={() => alternarActivo(r)}
                       role="switch"
                       aria-checked={r.activo}
                       aria-label={`${r.activo ? 'Desactivar' : 'Activar'} ${r.nombre}`}

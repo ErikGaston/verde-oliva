@@ -2,14 +2,15 @@
 
 import { useActionState, useMemo, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { buscarClientePorTelefono, type ClienteLibreta } from '@/lib/clientes/libreta';
 import { subtotalLinea, totalPedido } from '@/lib/pedidos/calculo';
 import { calcularVuelto, pagoSuficiente } from '@/lib/pedidos/vuelto';
 import type { FormaPago } from '@/lib/validaciones/pedido';
 import { cerrarPedido, editarPedido, type ResultadoPedido } from '../acciones';
-import type { AdicionalMuestra } from '../../../adicionales/_datos-muestra';
-import type { ProductoMuestra } from '../../../productos/_datos-muestra';
-import type { ZonaMuestra } from '../../_datos-muestra';
+import type { Adicional } from '@/lib/db/adicionales';
+import type { ProductoAdmin } from '@/lib/db/productos';
+import type { ZonaAdmin } from '@/lib/db/zonas';
 import { rubrosVisibles, type Rubro } from '@/lib/rubros/rubros';
 
 const INICIAL: ResultadoPedido = { estado: 'inicial' };
@@ -74,10 +75,10 @@ export function TomarPedido({
   inicial,
   esAdmin = false,
 }: {
-  productos: ProductoMuestra[];
+  productos: ProductoAdmin[];
   rubros: readonly Rubro[];
-  zonas: ZonaMuestra[];
-  adicionalesDisponibles: AdicionalMuestra[];
+  zonas: ZonaAdmin[];
+  adicionalesDisponibles: Adicional[];
   libreta: ClienteLibreta[];
   modo?: 'nuevo' | 'editar';
   pedidoId?: number;
@@ -120,6 +121,8 @@ export function TomarPedido({
   }, [disponibles, rubroActivo, busqueda]);
 
   const zona = zonas.find((z) => z.id === zonaId);
+  // Se ofrecen las zonas activas y, al editar, la que el pedido ya tenía.
+  const zonasOfrecidas = zonas.filter((z) => z.activa || z.id === inicial?.zonaId);
   const costoEnvio = entregaDomicilio && zona ? zona.costoEnvioCentavos : 0;
   const lineasCalc = items.map((i) => ({
     cantidad: i.cantidad,
@@ -170,7 +173,7 @@ export function TomarPedido({
   const unidades = items.reduce((acc, i) => acc + i.cantidad, 0);
   const cantidadDe = (id: number) => items.find((i) => i.id === id)?.cantidad ?? 0;
 
-  function agregar(p: ProductoMuestra) {
+  function agregar(p: ProductoAdmin) {
     setItems((prev) => {
       const existe = prev.find((i) => i.id === p.id);
       if (existe) return prev.map((i) => (i.id === p.id ? { ...i, cantidad: i.cantidad + 1 } : i));
@@ -187,7 +190,7 @@ export function TomarPedido({
 
   // Tilda/destilda un adicional en una línea (VO-27). El adicional aplica a toda
   // la línea (todas sus unidades); el precio se suma por unidad en el cálculo.
-  function alternarAdicional(lineaId: number, adic: AdicionalMuestra) {
+  function alternarAdicional(lineaId: number, adic: Adicional) {
     setItems((prev) =>
       prev.map((i) => {
         if (i.id !== lineaId) return i;
@@ -315,6 +318,7 @@ export function TomarPedido({
       {/* DERECHA — pedido actual */}
       <form
         action={accion}
+        onReset={conservarLoEscrito}
         className={`flex w-[360px] shrink-0 flex-col border-l border-line bg-surface celular:w-full celular:border-l-0 ${
           verPedido ? '' : 'celular:hidden'
         }`}
@@ -455,7 +459,7 @@ export function TomarPedido({
                 className="h-12 w-full appearance-none rounded-xl border border-line bg-surface px-4 text-[14px] outline-none focus:border-olive-400 celular:text-[16px]"
               >
                 <option value="">Elegí la zona de envío…</option>
-                {zonas.map((z) => (
+                {zonasOfrecidas.map((z) => (
                   <option key={z.id} value={z.id}>
                     {z.nombre} · {precioCorto(z.costoEnvioCentavos)}
                   </option>

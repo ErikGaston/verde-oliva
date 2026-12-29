@@ -65,13 +65,42 @@ export async function guardarZona(
   if (id === null) {
     await crearZona(parsed.data);
   } else {
-    const actualizada = await actualizarZona(id, parsed.data);
+    // Editar no toca `activa`: eso se cambia con el interruptor de la lista.
+    const { nombre } = parsed.data;
+    const actualizada = await actualizarZona(id, { nombre, costoEnvioCentavos });
     if (!actualizada) {
       return { estado: 'error', errores: { form: 'No se encontró la zona.' } };
     }
   }
 
   revalidatePath('/admin/zonas');
+  revalidatePath('/menu');
+  return { estado: 'ok' };
+}
+
+/**
+ * Activa o desactiva una zona. Una inactiva no se ofrece en el menú público ni al
+ * tomar un pedido, pero los pedidos que ya la usaron la conservan.
+ */
+export async function cambiarActivaZona(
+  _prev: ResultadoZona,
+  formData: FormData,
+): Promise<ResultadoZona> {
+  const session = await auth();
+  if (!session) {
+    return { estado: 'error', errores: { form: 'Tenés que iniciar sesión.' } };
+  }
+
+  const id = Number(formData.get('id'));
+  if (!Number.isInteger(id)) {
+    return { estado: 'error', errores: { form: 'Zona inválida.' } };
+  }
+  if (!(await actualizarZona(id, { activa: formData.get('activa') === '1' }))) {
+    return { estado: 'error', errores: { form: 'No se encontró la zona.' } };
+  }
+
+  revalidatePath('/admin/zonas');
+  revalidatePath('/menu');
   return { estado: 'ok' };
 }
 
@@ -104,5 +133,6 @@ export async function eliminarZona(
   }
 
   revalidatePath('/admin/zonas');
+  revalidatePath('/menu');
   return { estado: 'ok' };
 }

@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useActionState, useState } from 'react';
+import { useActionState, useId, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { guardarProducto, eliminarProducto, type ResultadoProducto } from '../acciones';
-import type { ProductoMuestra } from '../_datos-muestra';
+import type { ProductoAdmin } from '@/lib/db/productos';
 import type { Rubro } from '@/lib/rubros/rubros';
 
 const INICIAL: ResultadoProducto = { estado: 'inicial' };
@@ -18,10 +19,11 @@ export function FormProducto({
   producto,
   rubros,
 }: {
-  producto?: ProductoMuestra;
+  producto?: ProductoAdmin;
   rubros: readonly Rubro[];
 }) {
   const esEdicion = producto !== undefined;
+  const id = useId();
   const [guardado, accionGuardar, guardando] = useActionState(guardarProducto, INICIAL);
   const [borrado, accionEliminar, eliminando] = useActionState(eliminarProducto, INICIAL);
   const [disponible, setDisponible] = useState(producto?.disponible ?? true);
@@ -33,19 +35,19 @@ export function FormProducto({
     <div className="max-w-[760px] rounded-2xl border border-line bg-surface p-7 celular:p-4">
       {/* Form separado para la baja (sin anidar): el botón lo referencia por id. */}
       {esEdicion && (
-        <form id="form-eliminar" action={accionEliminar} className="hidden">
+        <form id={`${id}-form-eliminar`} action={accionEliminar} className="hidden">
           <input type="hidden" name="id" value={producto.id} readOnly />
         </form>
       )}
 
-      <form id="form-producto" action={accionGuardar} className="space-y-5">
+      <form id={`${id}-form-producto`} onReset={conservarLoEscrito} action={accionGuardar} className="space-y-5">
         {esEdicion && <input type="hidden" name="id" value={producto.id} readOnly />}
         <div>
-          <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">
+          <label htmlFor={`${id}-nombre`} className="text-[13px] font-semibold text-muted">
             Nombre del producto
           </label>
           <input
-            id="nombre"
+            id={`${id}-nombre`}
             name="nombre"
             defaultValue={producto?.nombre ?? ''}
             className="mt-1.5 h-13 w-full rounded-xl border border-line bg-cream px-4 py-3.5 text-[16px] outline-none focus:border-olive-400"
@@ -55,10 +57,10 @@ export function FormProducto({
 
         <div className="grid grid-cols-2 gap-5 celular:grid-cols-1">
           <div>
-            <label htmlFor="rubroId" className="text-[13px] font-semibold text-muted">Rubro</label>
+            <label htmlFor={`${id}-rubroId`} className="text-[13px] font-semibold text-muted">Rubro</label>
             <div className="relative mt-1.5">
               <select
-                id="rubroId"
+                id={`${id}-rubroId`}
                 name="rubroId"
                 defaultValue={producto?.rubroId ?? ''}
                 className="h-[52px] w-full appearance-none rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
@@ -76,11 +78,11 @@ export function FormProducto({
             </div>
           </div>
           <div>
-            <label htmlFor="precio" className="text-[13px] font-semibold text-muted">Precio</label>
+            <label htmlFor={`${id}-precio`} className="text-[13px] font-semibold text-muted">Precio</label>
             <div className="mt-1.5 flex h-[52px] items-center rounded-xl border border-line bg-cream px-4 focus-within:border-olive-400">
               <span className="mr-1 text-[16px] font-semibold text-muted">$</span>
               <input
-                id="precio"
+                id={`${id}-precio`}
                 name="precio"
                 inputMode="numeric"
                 defaultValue={producto ? precioEnPesos(producto.precioCentavos) : ''}
@@ -93,11 +95,11 @@ export function FormProducto({
         </div>
 
         <div>
-          <label htmlFor="descripcion" className="text-[13px] font-semibold text-muted">
+          <label htmlFor={`${id}-descripcion`} className="text-[13px] font-semibold text-muted">
             Descripción <span className="font-normal text-muted/70">(se ve en el menú público)</span>
           </label>
           <textarea
-            id="descripcion"
+            id={`${id}-descripcion`}
             name="descripcion"
             rows={2}
             defaultValue={producto?.descripcion ?? ''}
@@ -141,14 +143,14 @@ export function FormProducto({
         {esEdicion ? (
           <button
             type="submit"
-            form="form-eliminar"
+            form={`${id}-form-eliminar`}
             disabled={eliminando}
             className="flex h-12 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold text-terra celular:justify-center disabled:opacity-50"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13" />
             </svg>
-            Eliminar producto
+            {eliminando ? 'Eliminando…' : 'Eliminar producto'}
           </button>
         ) : (
           <span className="celular:hidden" />
@@ -162,7 +164,7 @@ export function FormProducto({
           </Link>
           <button
             type="submit"
-            form="form-producto"
+            form={`${id}-form-producto`}
             disabled={guardando}
             className="h-12 rounded-xl bg-olive-600 px-7 font-display text-[15px] font-bold text-cream disabled:opacity-50"
           >

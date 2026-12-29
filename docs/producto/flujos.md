@@ -1,6 +1,6 @@
 # Flujos de usuario
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-29
 
 Los recorridos de punta a punta del MVP, con sus **criterios de aceptación** (condiciones que lo dan
 por terminado). Un flujo que no se puede demostrar en pocos minutos conviene partirlo en partes más
@@ -13,14 +13,16 @@ está la vista de conjunto.
 
 1. Entra a la landing y abre el **catálogo**.
 2. Ve productos **disponibles** con precio real, por rubro.
-3. Agrega productos y cantidades; ve el **total**.
+3. Agrega productos, cantidades y **adicionales**; ve el **total**.
 4. Elige **envío** (y **zona**) o **retira**.
 5. Carga **nombre, teléfono**, dirección (si envío) y **hora** (opcional).
 6. Confirma → se abre **WhatsApp** con el pedido escrito en el mensaje, hacia el número del local.
 
 **Criterios de aceptación:**
 - El catálogo muestra solo productos `disponible = true` con el precio vigente.
-- El total refleja productos × cantidades (+ costo de la zona si es envío).
+- El total refleja productos y adicionales × cantidades (+ costo de la zona si es envío; sin zonas
+  cargadas, el envío figura "a confirmar").
+- Con envío, no deja enviar por debajo del **mínimo de pedido** configurado.
 - El mensaje de WhatsApp sale **legible y completo** (ítems, cantidades, total, entrega, datos, hora).
 - No hay pago online; el mensaje deja claro que **se paga al recibir**.
 - La web **no guarda** el pedido (solo arma el mensaje).

@@ -1,6 +1,6 @@
 # Features
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-29
 
 Acá vive la documentación de cada **funcionalidad** construida con el workflow **`/feature`** (skill
 `feature` del proyecto). **Una carpeta por feature**, nombrada `NNN-slug/` (número correlativo +
@@ -10,24 +10,24 @@ slug en kebab-case). Ejemplo: `001-catalogo-publico/`, `002-alta-de-pedido-admin
 
 | # | Feature | Ticket | Estado |
 |---|---|---|---|
-| [001](001-login-admin/00-plan.md) | Login del admin | VO-3 | 🛠️ desarrollado (tsc/lint/build OK, pusheado) · QA funcional pend. VO-1 |
-| [002](002-shell-admin/00-plan.md) | Shell del admin + Inicio | VO-4 | 🛠️ desarrollado (tsc/lint/build OK) · datos reales pend. VO-1/VO-9 |
-| [003](003-productos-admin/00-plan.md) | Productos (ABM) del admin | VO-5 | 🛠️ desarrollado (tsc/lint/build OK) · persistencia en stub pend. VO-1 |
-| [004](004-aumento-rubro/00-plan.md) | Aumento de precio por rubro | VO-6 | 🛠️ desarrollado (tsc/lint/build OK) · aplicar en stub pend. VO-1 |
-| [005](005-zonas-envio/00-encuadre.md) | Zonas de envío (ABM) | VO-7 | 🛠️ desarrollado (tsc/lint/build OK 0/0) · persistencia en stub pend. VO-1 |
-| [006](006-usuarios-admin/00-plan.md) | Usuarios / staff del admin | VO-13 | 🛠️ desarrollado (tsc/lint/build OK) · diseño por mockup aprobado · persistencia en stub pend. VO-1 |
-| [007](007-reportes/00-encuadre.md) | Reportes de ventas | VO-12 | 🛠️ desarrollado (tsc/lint/build OK 0/0) · datos reales pend. VO-1/VO-9 |
-| [008](008-tomar-pedido/00-plan.md) | Tomar pedido (admin) | VO-8 | 🛠️ desarrollado (tsc/lint/build OK) · **verificado en Chrome** · persistencia+impresión pend. VO-1/VO-11 |
-| [009](009-pedidos-lista/00-plan.md) | Pedidos: lista + detalle | VO-9 | 🛠️ desarrollado (tsc/lint/build OK) · **verificado en Chrome** · imprimir pend. VO-11 · datos reales pend. VO-1 |
-| [010](010-configuracion-local/00-encuadre.md) | Configuración del local | VO-22 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 73 tests) · sin mockup · stub pend. VO-1 · link del rail pend. |
-| [011](011-horarios-cerrado/00-encuadre.md) | Horarios + aviso "cerrado" público | VO-23 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 80 tests) · **verificado en Chrome** · sin mockup · edición admin 7 días = follow-up |
-| [012](012-pedidos-estado-edicion/00-plan.md) | Pedidos: cambiar estado + editar | VO-10 | 🛠️ desarrollado (tsc/lint/build OK 0/0) · **verificado en Chrome** · persistir+imprimir pend. VO-1/VO-11 |
-| [013](013-pedido-pago/00-encuadre.md) | Pedido: forma de pago + vuelto + ajuste | VO-24 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 21 tests) · **verificado en Chrome** · migración borrador · persistir+imprimir pend. VO-1/VO-11 |
-| [014](014-pedido-en-camino/00-encuadre.md) | Pedido: responsable + "en camino" + timestamps | VO-25 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 98 tests) · **verificado en Chrome** · migración borrador · persistir pend. VO-1 |
-| [016](016-reportes-ampliados/00-encuadre.md) | Reportes ampliados: % cancelados, horas pico, top productos, cortes rubro/origen/zona | VO-28 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 106 tests) · **verificado en Chrome** · sin migración · export pend. VO-1 |
-| [018](018-libreta-clientes/00-encuadre.md) | Libreta de clientes: autocompletar nombre/dirección por teléfono al tomar el pedido | VO-26 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 111 tests) · **verificado en Chrome** · sin migración (libreta derivada) · datos reales pend. VO-1 |
-| [020](020-rubros-entidad/00-encuadre.md) | Rubros como entidad: ordenables + activo, ABM, `categoria`→`rubroId`, orden del menú | VO-21 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 138 tests) · **verificado en Chrome** · migración 0005/0006 borrador · persistir pend. VO-1 |
-| [023](023-aviso-sonoro/00-encuadre.md) | Aviso sonoro de pedidos nuevos: toggle + bip Web Audio, persistido por POS | VO-32 | 🛠️ desarrollado (tsc/lint/build OK 0/0, 155 tests) · **verificado en Chrome** · disparo real pend. VO-1 |
+| [001](001-login-admin/00-plan.md) | Login del admin | VO-3 | 🚀 publicada (23/12) |
+| [002](002-shell-admin/00-plan.md) | Shell del admin + Inicio | VO-4 | 🧪 terminado con datos reales (29/12), en `development` |
+| [003](003-productos-admin/00-plan.md) | Productos (ABM) del admin | VO-5 | 🚀 publicada, con datos reales (28/12) |
+| [004](004-aumento-rubro/00-plan.md) | Aumento de precio por rubro | VO-6 | 🚀 publicada, con datos reales (28/12) |
+| [005](005-zonas-envio/00-encuadre.md) | Zonas de envío (ABM) | VO-7 | 🚀 publicada, con datos reales (28/12) · activar/desactivar desde la lista: 29/12, en `development` |
+| [006](006-usuarios-admin/00-plan.md) | Usuarios / staff del admin | VO-13 | 🚀 publicada, con datos reales (28/12) |
+| [007](007-reportes/00-encuadre.md) | Reportes de ventas | VO-12 | 🧪 terminado con datos reales (29/12), en `development`, con export a Excel |
+| [008](008-tomar-pedido/00-plan.md) | Tomar pedido (admin) | VO-8 | 🚀 publicada, con datos reales (28/12) |
+| [009](009-pedidos-lista/00-plan.md) | Pedidos: lista + detalle | VO-9 | 🚀 publicada, con datos reales (28/12) |
+| [010](010-configuracion-local/00-encuadre.md) | Configuración del local | VO-22 | 🧪 terminado con datos reales (29/12), en `development` · migración 0008 |
+| [011](011-horarios-cerrado/00-encuadre.md) | Horarios + aviso "cerrado" público | VO-23 | 🧪 terminado con datos reales (29/12), en `development` |
+| [012](012-pedidos-estado-edicion/00-plan.md) | Pedidos: cambiar estado + editar | VO-10 | 🚀 publicada, con datos reales (28/12) |
+| [013](013-pedido-pago/00-encuadre.md) | Pedido: forma de pago + vuelto + ajuste | VO-24 | 🚀 publicada, con datos reales (28/12) |
+| [014](014-pedido-en-camino/00-encuadre.md) | Pedido: responsable + "en camino" + timestamps | VO-25 | 🚀 publicada, con datos reales (28/12) |
+| [016](016-reportes-ampliados/00-encuadre.md) | Reportes ampliados: % cancelados, horas pico, top productos, cortes rubro/origen/zona | VO-28 | 🧪 terminado con datos reales (29/12), en `development` |
+| [018](018-libreta-clientes/00-encuadre.md) | Libreta de clientes: autocompletar nombre/dirección por teléfono al tomar el pedido | VO-26 | 🚀 publicada, con datos reales (28/12) |
+| [020](020-rubros-entidad/00-encuadre.md) | Rubros como entidad: ordenables + activo, ABM, `categoria`→`rubroId`, orden del menú | VO-21 | 🧪 terminado con datos reales (29/12), en `development` |
+| [023](023-aviso-sonoro/00-encuadre.md) | Aviso sonoro de pedidos nuevos: toggle + bip Web Audio, persistido por POS | VO-32 | 🧪 terminado con datos reales (29/12), en `development` · falta oírlo en la POS |
 
 > Estados: 🔍 investigando/plan · ✅ aprobada (Gate 1) · 🛠️ en desarrollo · 🧪 lista para publicar · 🚀 publicada.
 

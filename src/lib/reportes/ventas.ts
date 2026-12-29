@@ -30,6 +30,29 @@ export function ticketPromedio(pedidos: PedidoVenta[]): number {
   return Math.round(totalVendido(pedidos) / cantidad);
 }
 
+/** Números del día para el inicio del admin (VO-4). Los cancelados no cuentan. */
+export interface ResumenDia {
+  pedidos: number;
+  envios: number;
+  retiran: number;
+  vendidoCentavos: number;
+  promedioCentavos: number;
+}
+
+export function resumenDelDia(
+  pedidos: (PedidoVenta & { entregaDomicilio: boolean })[],
+): ResumenDia {
+  const vendidos = pedidos.filter(cuenta);
+  const envios = vendidos.filter((p) => p.entregaDomicilio).length;
+  return {
+    pedidos: vendidos.length,
+    envios,
+    retiran: vendidos.length - envios,
+    vendidoCentavos: totalVendido(pedidos),
+    promedioCentavos: ticketPromedio(pedidos),
+  };
+}
+
 // ───────────────────────────── Reportes ampliados (VO-28) ─────────────────────────────
 // Todos los cortes de plata excluyen cancelados (un cancelado no factura). El único
 // que los cuenta es `porcentajeCancelados` (van en el denominador).
@@ -98,6 +121,21 @@ export function topProductos(pedidos: PedidoAnalisis[], limite = 5): ProductoVen
         a.nombreProducto.localeCompare(b.nombreProducto, 'es'),
     )
     .slice(0, limite);
+}
+
+/** Ventas por día ("yyyy-mm-dd", no cancelados), del más viejo al más nuevo. */
+export function ventasPorDia(
+  pedidos: PedidoAnalisis[],
+  dia: (d: Date) => string,
+): { dia: string; totalCentavos: number }[] {
+  const map = new Map<string, number>();
+  for (const p of pedidos.filter(cuenta)) {
+    const d = dia(p.fecha);
+    map.set(d, (map.get(d) ?? 0) + p.totalCentavos);
+  }
+  return [...map.entries()]
+    .map(([d, totalCentavos]) => ({ dia: d, totalCentavos }))
+    .sort((a, b) => a.dia.localeCompare(b.dia));
 }
 
 /** Agrupa valores en grupos ordenados de mayor a menor total. */

@@ -4,9 +4,11 @@ import {
   cantidadVendidos,
   pedidosPorHora,
   porcentajeCancelados,
+  resumenDelDia,
   ticketPromedio,
   topProductos,
   totalVendido,
+  ventasPorDia,
   ventasPorOrigen,
   ventasPorRubro,
   ventasPorZona,
@@ -139,5 +141,32 @@ test('pedidos por hora agrupa por la hora dada; excluye cancelados', () => {
       [20, 2],
       [21, 1],
     ],
+  );
+});
+
+test('resumen del día: envíos, retiros y plata sin contar cancelados', () => {
+  assert.deepEqual(
+    resumenDelDia([
+      { totalCentavos: 1000, estado: 'entregado', entregaDomicilio: true },
+      { totalCentavos: 2001, estado: 'en_preparacion', entregaDomicilio: false },
+      { totalCentavos: 9999, estado: 'cancelado', entregaDomicilio: true },
+    ]),
+    { pedidos: 2, envios: 1, retiran: 1, vendidoCentavos: 3001, promedioCentavos: 1501 },
+  );
+  assert.deepEqual(resumenDelDia([]), {
+    pedidos: 0, envios: 0, retiran: 0, vendidoCentavos: 0, promedioCentavos: 0,
+  });
+});
+
+test('ventas por día: agrupa, excluye cancelados y ordena por fecha', () => {
+  const p = (iso: string, totalCentavos: number, estado: PedidoAnalisis['estado'] = 'entregado'): PedidoAnalisis => ({
+    fecha: new Date(iso), totalCentavos, estado, origen: 'mostrador', zonaNombre: null, detalles: [],
+  });
+  assert.deepEqual(
+    ventasPorDia(
+      [p('2026-12-02T12:00:00Z', 5), p('2026-12-01T12:00:00Z', 7), p('2026-12-02T13:00:00Z', 1), p('2026-12-03T12:00:00Z', 9, 'cancelado')],
+      (d) => d.toISOString().slice(0, 10),
+    ),
+    [{ dia: '2026-12-01', totalCentavos: 7 }, { dia: '2026-12-02', totalCentavos: 6 }],
   );
 });

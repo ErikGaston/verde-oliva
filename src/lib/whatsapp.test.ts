@@ -21,14 +21,16 @@ test('deja claro que se paga al recibir', () => {
   assert.match(msg, /Pago: al recibir/);
 });
 
-test('incluye envío con dirección y desglosa el costo', () => {
+test('incluye envío con zona y dirección y desglosa el costo', () => {
   const msg = construirMensajePedido({
     ...pedidoBase,
     entrega: 'envio',
+    zona: 'Mi Valle Golf',
     costoEnvioCentavos: 120000,
     direccion: 'San Martín 123',
   });
   assert.match(msg, /Entrega: Envío a domicilio/);
+  assert.match(msg, /Zona: Mi Valle Golf/);
   assert.match(msg, /Dirección: San Martín 123/);
   assert.match(msg, /Subtotal: \$17\.300/);
   assert.match(msg, /Envío: \$1\.200/);
@@ -74,4 +76,31 @@ test('un texto con caracteres especiales no rompe la URL', () => {
 
 test('rechaza un número inválido', () => {
   assert.throws(() => construirLinkWhatsApp('123', pedidoBase));
+});
+
+test('los adicionales van debajo de su ítem y suman por unidad', () => {
+  const msg = construirMensajePedido({
+    items: [
+      {
+        nombre: 'Lomito completo',
+        cantidad: 2,
+        precioUnitarioCentavos: 850000,
+        adicionales: [{ nombre: 'Cheddar', precioCentavos: 50000 }],
+      },
+    ],
+    totalCentavos: 1800000,
+  });
+  assert.match(msg, /• 2x Lomito completo — \$18\.000\n {3}\+ Cheddar \(\$500 c\/u\)/);
+});
+
+test('sin zona, el envío va a confirmar y el total aclara que no lo incluye', () => {
+  const msg = construirMensajePedido({ ...pedidoBase, entrega: 'envio', direccion: 'San Martín 123' });
+  assert.match(msg, /Envío: a confirmar/);
+  assert.match(msg, /Total sin envío: \$18\.500/);
+});
+
+test('una zona sin costo lo dice', () => {
+  const msg = construirMensajePedido({ ...pedidoBase, entrega: 'envio', zona: 'Centro', costoEnvioCentavos: 0 });
+  assert.match(msg, /Envío: sin cargo/);
+  assert.match(msg, /Total: \$18\.500/);
 });
