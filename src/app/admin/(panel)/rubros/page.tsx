@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { auth } from '@/auth';
 import { contarProductosPorRubro, listarRubros } from '@/lib/db/rubros';
+import { EsqueletoRubros } from '../_components/esqueletos';
 import { PanelRubros } from './_components/panel-rubros';
 
 export const metadata: Metadata = { title: 'Rubros · Verde Oliva' };
@@ -21,13 +22,7 @@ export default function RubrosPage() {
         </div>
       </header>
 
-      <Suspense
-        fallback={
-          <div className="grid flex-1 place-items-center text-[14px] text-muted">
-            Cargando rubros…
-          </div>
-        }
-      >
+      <Suspense fallback={<EsqueletoRubros />}>
         <ContenidoRubros />
       </Suspense>
     </div>

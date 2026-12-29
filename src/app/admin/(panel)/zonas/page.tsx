@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { listarZonas } from '@/lib/db/zonas';
+import { EsqueletoListaConForm } from '../_components/esqueletos';
 import { PanelZonas } from './_components/panel-zonas';
 
 export const metadata: Metadata = { title: 'Zonas de envío · Verde Oliva' };
@@ -15,13 +16,7 @@ export default function ZonasPage() {
           El costo de envío sale de la zona que elegís al tomar el pedido.
         </p>
       </header>
-      <Suspense
-        fallback={
-          <div className="grid flex-1 place-items-center text-[14px] text-muted">
-            Cargando zonas…
-          </div>
-        }
-      >
+      <Suspense fallback={<EsqueletoListaConForm etiqueta="Cargando zonas" />}>
         <ContenidoZonas />
       </Suspense>
     </>

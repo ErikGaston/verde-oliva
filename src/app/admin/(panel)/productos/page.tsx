@@ -4,34 +4,26 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { listarProductos } from '@/lib/db/productos';
 import { listarRubros } from '@/lib/db/rubros';
+import { DatoEnLinea, EsqueletoProductos } from '../_components/esqueletos';
 import { ListaProductos } from './_components/lista-productos';
 
 export const metadata: Metadata = { title: 'Productos · Verde Oliva' };
 
-export default function ProductosPage() {
-  // La lista se arma con los productos reales de la base en cada request. Bajo
-  // cacheComponents la lectura dinámica va dentro de un límite de Suspense.
-  return (
-    <Suspense
-      fallback={
-        <div className="grid h-full place-items-center text-[14px] text-muted">
-          Cargando productos…
-        </div>
-      }
-    >
-      <ContenidoProductos />
-    </Suspense>
-  );
-}
-
-async function ContenidoProductos() {
-  // `connection()` marca la lectura como dependiente del request (reemplaza a
-  // `export const dynamic`, incompatible con cacheComponents).
+// Lee los productos reales en cada pedido de página. `connection()` lo marca como
+// dependiente del request (reemplaza a `export const dynamic`, incompatible con
+// cacheComponents).
+async function cargar() {
   await connection();
   const [productos, rubros] = await Promise.all([listarProductos(), listarRubros()]);
-  const rubrosConProductos = new Set(
-    productos.map((p) => p.rubroId).filter((id): id is number => id !== null),
-  ).size;
+  return { productos, rubros };
+}
+
+type Datos = ReturnType<typeof cargar>;
+
+export default function ProductosPage() {
+  // Se lee una sola vez, sin esperar: el título y los botones ya se ven, y cada parte
+  // espera adentro de su propio Suspense.
+  const datos = cargar();
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -39,7 +31,9 @@ async function ContenidoProductos() {
         <div>
           <h1 className="font-display text-[26px] font-extrabold tracking-tight">Productos</h1>
           <p className="text-[14px] text-muted">
-            {productos.length} productos · {rubrosConProductos} rubros
+            <Suspense fallback={<DatoEnLinea />}>
+              <Cantidades datos={datos} />
+            </Suspense>
           </p>
         </div>
         <div className="flex items-center gap-2.5 celular:grid celular:grid-cols-2">
@@ -64,7 +58,20 @@ async function ContenidoProductos() {
         </div>
       </header>
 
-      <ListaProductos productos={productos} rubros={rubros} />
+      <Suspense fallback={<EsqueletoProductos />}>
+        <Contenido datos={datos} />
+      </Suspense>
     </div>
   );
+}
+
+async function Cantidades({ datos }: { datos: Datos }) {
+  const { productos } = await datos;
+  const conRubro = productos.map((p) => p.rubroId).filter((id) => id !== null);
+  return `${productos.length} productos · ${new Set(conRubro).size} rubros`;
+}
+
+async function Contenido({ datos }: { datos: Datos }) {
+  const { productos, rubros } = await datos;
+  return <ListaProductos productos={productos} rubros={rubros} />;
 }

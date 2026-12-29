@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 import { auth } from '@/auth';
 import { listarAdicionales } from '@/lib/db/adicionales';
+import { EsqueletoListaConForm } from '../_components/esqueletos';
 import { PanelAdicionales } from './_components/panel-adicionales';
 
 export const metadata: Metadata = { title: 'Adicionales · Verde Oliva' };
@@ -18,13 +19,7 @@ export default function AdicionalesPage() {
           web.
         </p>
       </header>
-      <Suspense
-        fallback={
-          <div className="grid flex-1 place-items-center text-[14px] text-muted">
-            Cargando adicionales…
-          </div>
-        }
-      >
+      <Suspense fallback={<EsqueletoListaConForm etiqueta="Cargando adicionales" />}>
         <ContenidoAdicionales />
       </Suspense>
     </>

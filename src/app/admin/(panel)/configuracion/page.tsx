@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { auth } from '@/auth';
 import { obtenerConfiguracion } from '@/lib/db/configuracion';
 import { horariosComoLista } from '@/lib/horarios';
+import { EsqueletoConfiguracion } from '../_components/esqueletos';
 import { PanelConfiguracion } from './_components/panel-configuracion';
 
 export const metadata: Metadata = { title: 'Configuración · Verde Oliva' };
@@ -18,13 +19,7 @@ export default function ConfiguracionPage() {
           Nombre, WhatsApp, mínimo de pedido, horarios y estado de hoy.
         </p>
       </header>
-      <Suspense
-        fallback={
-          <div className="grid flex-1 place-items-center text-[14px] text-muted">
-            Cargando configuración…
-          </div>
-        }
-      >
+      <Suspense fallback={<EsqueletoConfiguracion />}>
         <ContenidoConfiguracion />
       </Suspense>
     </>

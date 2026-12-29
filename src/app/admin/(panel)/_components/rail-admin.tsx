@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, type ReactNode } from 'react';
+import { Suspense, use, useRef, type ReactNode } from 'react';
+import { useFormStatus } from 'react-dom';
 import { cerrarSesion } from '../actions';
 
 type Item = { href: string; label: string; icon: ReactNode };
@@ -151,7 +152,8 @@ const ROL_LABEL: Record<string, string> = {
   operador: 'Operador',
 };
 
-type PropsRail = { nombre?: string | null; rol?: string | null };
+export type SesionRail = { nombre?: string | null; rol?: string | null };
+type PropsRail = { sesion: Promise<SesionRail> };
 
 function Marca() {
   return (
@@ -167,81 +169,51 @@ function Marca() {
   );
 }
 
-// Links + usuario. Lo comparten el rail de la POS y el menú del celular
-// (`alNavegar` cierra ese menú al tocar un link).
-function Navegacion({ nombre, rol, alNavegar }: PropsRail & { alNavegar?: () => void }) {
-  const pathname = usePathname();
-  const esAdmin = rol === 'admin';
-  const visibles = esAdmin ? [...items, ...itemsSoloAdmin] : items;
-  const activo = hrefActivo(pathname, visibles);
-  const inicial = (nombre ?? 'A').trim().charAt(0).toUpperCase();
+function LinkRail({ item, activo, alNavegar, children }: {
+  item: Item;
+  activo: boolean;
+  alNavegar?: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <Link
+      href={item.href}
+      onClick={alNavegar}
+      aria-current={activo ? 'page' : undefined}
+      className={`flex h-11 items-center gap-3 rounded-xl px-4 celular:h-12 ${
+        activo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
+      }`}
+    >
+      {item.icon}
+      {children ?? item.label}
+    </Link>
+  );
+}
 
+// Links + usuario. Lo comparten el rail de la POS y el menú del celular
+// (`alNavegar` cierra ese menú al tocar un link). Los links de todos se ven enseguida;
+// los del administrador y el usuario esperan la sesión, cada uno en su Suspense.
+function Navegacion({ sesion, alNavegar }: PropsRail & { alNavegar?: () => void }) {
   return (
     <>
       <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3 text-[15px] font-semibold celular:space-y-1">
-        {items.map((it) => {
-          const esActivo = it.href === activo;
-          return (
-            <Link
-              key={it.href}
-              href={it.href}
-              onClick={alNavegar}
-              aria-current={esActivo ? 'page' : undefined}
-              className={`flex h-11 items-center gap-3 rounded-xl px-4 celular:h-12 ${
-                esActivo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
-              }`}
-            >
-              {it.icon}
-              {it.label}
-            </Link>
-          );
-        })}
-
-        {esAdmin && (
-          <>
-            <div className="my-2 border-t border-white/10" />
-            {itemsSoloAdmin.map((it) => {
-              const esActivo = it.href === activo;
-              return (
-                <Link
-                  key={it.href}
-                  href={it.href}
-                  onClick={alNavegar}
-                  aria-current={esActivo ? 'page' : undefined}
-                  className={`flex h-11 items-center gap-3 rounded-xl px-4 celular:h-12 ${
-                    esActivo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
-                  }`}
-                >
-                  {it.icon}
-                  <span className="flex-1">{it.label}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-wide opacity-60">Admin</span>
-                </Link>
-              );
-            })}
-          </>
-        )}
+        {/* La ruta actual tampoco se sabe al prerenderizar las pantallas con id: mientras
+            tanto van los mismos links, sin resaltar. */}
+        <Suspense fallback={<Links lista={items} alNavegar={alNavegar} />}>
+          <LinksConActivo alNavegar={alNavegar} />
+        </Suspense>
+        <Suspense fallback={null}>
+          <LinksDelAdministrador sesion={sesion} alNavegar={alNavegar} />
+        </Suspense>
       </nav>
 
       <div className="border-t border-white/10 p-3">
         <div className="flex items-center gap-3 px-2 py-2">
-          <div className="grid h-9 w-9 place-items-center rounded-full bg-cream/20 font-bold text-cream">
-            {inicial}
-          </div>
-          <div className="min-w-0 flex-1 leading-tight">
-            <div className="truncate text-[13px] font-semibold text-cream">
-              {nombre ?? 'Usuario'}
-            </div>
-            <div className="truncate text-[11px] text-cream/50">
-              {rol ? (ROL_LABEL[rol] ?? rol) : 'Admin'}
-            </div>
-          </div>
+          <Suspense fallback={<UsuarioCargando />}>
+            <Usuario sesion={sesion} />
+          </Suspense>
           <form action={cerrarSesion}>
-            <button
-              type="submit"
-              className="rounded-lg px-2 py-1 text-[12px] font-semibold text-cream/70 hover:bg-white/5 hover:text-cream celular:h-11 celular:px-3"
-            >
-              Salir
-            </button>
+            <BotonSalir />
           </form>
         </div>
       </div>
@@ -249,7 +221,78 @@ function Navegacion({ nombre, rol, alNavegar }: PropsRail & { alNavegar?: () => 
   );
 }
 
-export function RailAdmin({ nombre, rol }: PropsRail) {
+function useActivo(): string | undefined {
+  return hrefActivo(usePathname(), [...items, ...itemsSoloAdmin]);
+}
+
+function Links({ lista, activo, alNavegar }: {
+  lista: Item[];
+  activo?: string;
+  alNavegar?: () => void;
+}) {
+  return lista.map((it) => (
+    <LinkRail key={it.href} item={it} activo={it.href === activo} alNavegar={alNavegar} />
+  ));
+}
+
+function LinksConActivo({ alNavegar }: { alNavegar?: () => void }) {
+  return <Links lista={items} activo={useActivo()} alNavegar={alNavegar} />;
+}
+
+function LinksDelAdministrador({ sesion, alNavegar }: PropsRail & { alNavegar?: () => void }) {
+  const activo = useActivo();
+  if (use(sesion).rol !== 'admin') return null;
+  return (
+    <>
+      <div className="my-2 border-t border-white/10" />
+      {itemsSoloAdmin.map((it) => (
+        <LinkRail key={it.href} item={it} activo={it.href === activo} alNavegar={alNavegar}>
+          <span className="flex-1">{it.label}</span>
+          <span className="text-[10px] font-bold uppercase tracking-wide opacity-60">Admin</span>
+        </LinkRail>
+      ))}
+    </>
+  );
+}
+
+function Usuario({ sesion }: PropsRail) {
+  const { nombre, rol } = use(sesion);
+  return (
+    <>
+      <div className="grid h-9 w-9 place-items-center rounded-full bg-cream/20 font-bold text-cream">
+        {(nombre ?? 'A').trim().charAt(0).toUpperCase()}
+      </div>
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="truncate text-[13px] font-semibold text-cream">{nombre ?? 'Usuario'}</div>
+        <div className="truncate text-[11px] text-cream/50">{rol ? (ROL_LABEL[rol] ?? rol) : 'Admin'}</div>
+      </div>
+    </>
+  );
+}
+
+function UsuarioCargando() {
+  return (
+    <>
+      <span className="h-9 w-9 rounded-full bg-cream/20" />
+      <span className="h-[30px] min-w-0 flex-1" />
+    </>
+  );
+}
+
+function BotonSalir() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="rounded-lg px-2 py-1 text-[12px] font-semibold text-cream/70 hover:bg-white/5 hover:text-cream disabled:opacity-60 celular:h-11 celular:px-3"
+    >
+      {pending ? 'Saliendo…' : 'Salir'}
+    </button>
+  );
+}
+
+export function RailAdmin({ sesion }: PropsRail) {
   return (
     <>
       {/* Con todos los ítems del administrador entra justo en los 768 px de la POS; si la
@@ -258,9 +301,9 @@ export function RailAdmin({ nombre, rol }: PropsRail) {
         <div className="border-b border-white/10 px-5 py-5">
           <Marca />
         </div>
-        <Navegacion nombre={nombre} rol={rol} />
+        <Navegacion sesion={sesion} />
       </aside>
-      <BarraCelular nombre={nombre} rol={rol} />
+      <BarraCelular sesion={sesion} />
     </>
   );
 }
@@ -268,7 +311,7 @@ export function RailAdmin({ nombre, rol }: PropsRail) {
 // En celular el rail se reemplaza por una barra fija arriba con el menú. El menú es
 // un <dialog> nativo: el navegador se ocupa del foco, de Escape y de bloquear el
 // fondo, sin librerías (la POS y los celulares del local son modestos).
-function BarraCelular({ nombre, rol }: PropsRail) {
+function BarraCelular({ sesion }: PropsRail) {
   const menu = useRef<HTMLDialogElement>(null);
   const cerrar = () => menu.current?.close();
 
@@ -324,7 +367,7 @@ function BarraCelular({ nombre, rol }: PropsRail) {
               </svg>
             </button>
           </div>
-          <Navegacion nombre={nombre} rol={rol} alNavegar={cerrar} />
+          <Navegacion sesion={sesion} alNavegar={cerrar} />
         </div>
       </dialog>
     </>

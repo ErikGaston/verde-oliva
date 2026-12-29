@@ -7,6 +7,7 @@ import { listarClientesLibreta } from '@/lib/db/pedidos';
 import { listarProductos } from '@/lib/db/productos';
 import { listarRubros } from '@/lib/db/rubros';
 import { listarZonas } from '@/lib/db/zonas';
+import { EsqueletoTomarPedido } from '../../_components/esqueletos';
 import { TomarPedido } from './_components/tomar-pedido';
 
 export const metadata: Metadata = { title: 'Tomar pedido · Verde Oliva' };
@@ -16,13 +17,7 @@ export default function NuevoPedidoPage() {
   // los ids que se guardan en el pedido (producto, zona, adicional) son válidos.
   // Bajo cacheComponents la lectura dinámica va dentro de un límite de Suspense.
   return (
-    <Suspense
-      fallback={
-        <div className="grid h-full place-items-center text-[14px] text-muted">
-          Cargando…
-        </div>
-      }
-    >
+    <Suspense fallback={<EsqueletoTomarPedido titulo="Tomar pedido" />}>
       <ContenidoNuevoPedido />
     </Suspense>
   );

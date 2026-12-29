@@ -6,7 +6,6 @@ import { precioCorto } from '@/lib/dinero';
 import type { EstadoPedido } from '@/lib/pedidos/estado';
 import type { PedidoConDetalles } from '@/lib/db/pedidos';
 import { ESTADO_BADGE, ESTADO_LABEL, horaCorta, ORIGEN_LABEL, textoEntrega } from '../_presentacion';
-import { AvisoSonoro } from './aviso-sonoro';
 import { useColaAlDia } from './use-cola-al-dia';
 
 type FiltroEstado = 'todos' | EstadoPedido;
@@ -37,11 +36,9 @@ function nombreMostrado(p: PedidoConDetalles): string {
 
 export function ListaPedidos({
   pedidos,
-  fecha,
   firma,
 }: {
   pedidos: PedidoConDetalles[];
-  fecha: string;
   // Estado de la cola al leerla: con esto se sabe si después cambió algo.
   firma: string;
 }) {
@@ -71,29 +68,11 @@ export function ListaPedidos({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <header className="flex items-end justify-between px-7 pb-4 pt-6 celular:flex-col celular:items-stretch celular:gap-3 celular:px-4 celular:pb-3 celular:pt-4">
-        <div>
-          <h1 className="font-display text-[26px] font-extrabold tracking-tight">Pedidos</h1>
-          <p className="text-[14px] text-muted">
-            {fecha ? `${fecha} · ` : ''}
-            {pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'}
-          </p>
-          {conectado ? null : (
-            <p role="status" className="text-[13px] font-semibold text-terra">
-              Sin conexión: la lista puede estar desactualizada.
-            </p>
-          )}
-        </div>
-        <div className="flex items-center gap-2.5 celular:grid celular:grid-cols-2">
-          <AvisoSonoro />
-          <Link
-            href="/admin/pedidos/nuevo"
-            className="flex h-12 items-center gap-2 rounded-xl bg-olive-600 px-5 font-display text-[15px] font-bold text-cream celular:justify-center celular:px-2 celular:whitespace-nowrap"
-          >
-            <span className="text-[20px] leading-none">+</span> Nuevo pedido
-          </Link>
-        </div>
-      </header>
+      {conectado ? null : (
+        <p role="status" className="px-7 pb-3 text-[13px] font-semibold text-terra celular:px-4">
+          Sin conexión: la lista puede estar desactualizada.
+        </p>
+      )}
 
       {/* Filtros */}
       <div className="flex flex-wrap items-center gap-2.5 px-7 pb-3 celular:flex-col celular:flex-nowrap celular:items-stretch celular:px-4">

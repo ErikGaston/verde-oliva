@@ -485,3 +485,7 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   - **Pantallas de error**: si fallaba una lectura desaparecía todo el panel y salía un texto en inglés. Ahora hay
     `error.tsx` (panel y público), `global-error.tsx` y `not-found.tsx`, en castellano, con "Probar de nuevo" y
     sin perder el menú del panel.
+  - **Skeletons en el panel**: todas las pantallas decían "Cargando…" en el medio y tapaban el título y los
+    botones. Ahora el menú, el título y los botones se ven enseguida y en lugar de los datos va la forma de cada
+    pantalla (`(panel)/_components/esqueletos.tsx`). El menú ya no espera a la sesión, y al cambiar de mes en Horas
+    la flecha avisa que está cargando.

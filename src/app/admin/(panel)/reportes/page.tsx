@@ -6,6 +6,7 @@ import { auth } from '@/auth';
 import { pedidosDelRango } from '@/lib/db/reportes';
 import { diaCordoba } from '@/lib/fechas';
 import { leerRango, rangosRapidos } from '@/lib/reportes/rango';
+import { EsqueletoReportes } from '../_components/esqueletos';
 import { PanelReportes } from './_components/panel-reportes';
 
 export const metadata: Metadata = { title: 'Reportes · Verde Oliva' };
@@ -24,13 +25,7 @@ export default function ReportesPage({ searchParams }: { searchParams: Parametro
         <h1 className="font-display text-[26px] font-extrabold tracking-tight">Reporte de ventas</h1>
         <p className="text-[14px] text-muted">Pedidos y total vendido por rango de fechas.</p>
       </header>
-      <Suspense
-        fallback={
-          <div className="grid flex-1 place-items-center text-[14px] text-muted">
-            Cargando reporte…
-          </div>
-        }
-      >
+      <Suspense fallback={<EsqueletoReportes />}>
         <ContenidoReportes searchParams={searchParams} />
       </Suspense>
     </>
