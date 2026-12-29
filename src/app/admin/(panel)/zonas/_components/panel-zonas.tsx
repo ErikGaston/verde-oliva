@@ -2,6 +2,7 @@
 
 import { useActionState, useRef, useState, type ComponentProps } from 'react';
 import { precioCorto } from '@/lib/dinero';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { llevarAlFormEnCelular } from '../../_components/llevar-al-form';
 import { cambiarActivaZona, eliminarZona, guardarZona, type ResultadoZona } from '../acciones';
 import type { ZonaAdmin } from '@/lib/db/zonas';
@@ -164,7 +165,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
         <h2 className="font-display text-[16px] font-bold tracking-tight">
           {editando ? 'Editar zona' : 'Nueva zona'}
         </h2>
-        <form action={action} className="mt-4 space-y-4">
+        <form onReset={conservarLoEscrito} action={action} className="mt-4 space-y-4">
           {editando && <input type="hidden" name="id" value={editando.id} readOnly />}
           <div>
             <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">

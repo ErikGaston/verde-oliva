@@ -476,3 +476,9 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   - **Datos viejos al reabrir**: editar un pedido, producto, empleado o usuario recién guardado mostraba los
     datos de antes, y volver a guardar pisaba el cambio. Es el hallazgo del 28/12: se resolvió con una `key`
     que sale de los datos del registro.
+  - **Aumento por rubro**: después de aplicar un aumento, la lista volvía a mostrar el primer rubro mientras el
+    formulario seguía con el elegido, así que el siguiente aumento podía ir a un rubro distinto del que se veía.
+    Lo mismo con la zona al tomar un pedido si faltaba un dato. Es un comportamiento de React (vacía el form al
+    terminar la acción); se cancela con `src/lib/formulario.ts`.
+  - **Lo escrito ya no se borra** cuando un guardado falla: productos, empleados, usuarios, zonas y la nota del
+    pedido.

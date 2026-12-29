@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { buscarClientePorTelefono, type ClienteLibreta } from '@/lib/clientes/libreta';
 import { subtotalLinea, totalPedido } from '@/lib/pedidos/calculo';
 import { calcularVuelto, pagoSuficiente } from '@/lib/pedidos/vuelto';
@@ -317,6 +318,7 @@ export function TomarPedido({
       {/* DERECHA — pedido actual */}
       <form
         action={accion}
+        onReset={conservarLoEscrito}
         className={`flex w-[360px] shrink-0 flex-col border-l border-line bg-surface celular:w-full celular:border-l-0 ${
           verPedido ? '' : 'celular:hidden'
         }`}

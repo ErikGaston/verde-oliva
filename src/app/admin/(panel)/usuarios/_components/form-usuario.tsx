@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useActionState } from 'react';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { guardarUsuario, eliminarUsuario, type ResultadoUsuario } from '../acciones';
 import type { UsuarioMuestra } from '../_datos-muestra';
 
@@ -23,7 +24,7 @@ export function FormUsuario({ usuario }: { usuario?: UsuarioMuestra }) {
         </form>
       )}
 
-      <form id="form-usuario" action={accionGuardar} className="grid grid-cols-2 gap-5 celular:grid-cols-1">
+      <form id="form-usuario" onReset={conservarLoEscrito} action={accionGuardar} className="grid grid-cols-2 gap-5 celular:grid-cols-1">
         {esEdicion && <input type="hidden" name="id" value={usuario.id} readOnly />}
 
         <div>

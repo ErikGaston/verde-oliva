@@ -2,6 +2,7 @@
 
 import { useActionState, useMemo, useState } from 'react';
 import { pesosACentavos, precioCorto } from '@/lib/dinero';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { aplicarAumento, type Aumento } from '@/lib/precios/aumento';
 import { aplicarAumentoARubro, type ResultadoProducto } from '../acciones';
 import type { ProductoAdmin } from '@/lib/db/productos';
@@ -66,7 +67,7 @@ export function AumentoRubro({
   return (
     <div className="grid grid-cols-[420px_1fr] gap-5 celular:grid-cols-1 celular:gap-4">
       {/* Panel de configuración */}
-      <form action={accion} className="h-fit rounded-2xl border border-line bg-surface p-6 celular:p-4">
+      <form onReset={conservarLoEscrito} action={accion} className="h-fit rounded-2xl border border-line bg-surface p-6 celular:p-4">
         <input type="hidden" name="tipo" value={tipo} readOnly />
         <input type="hidden" name="rubroId" value={rubroId ?? ''} readOnly />
         <div className="space-y-5">

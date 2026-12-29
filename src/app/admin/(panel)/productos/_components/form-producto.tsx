@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import { precioCorto } from '@/lib/dinero';
+import { conservarLoEscrito } from '@/lib/formulario';
 import { guardarProducto, eliminarProducto, type ResultadoProducto } from '../acciones';
 import type { ProductoAdmin } from '@/lib/db/productos';
 import type { Rubro } from '@/lib/rubros/rubros';
@@ -38,7 +39,7 @@ export function FormProducto({
         </form>
       )}
 
-      <form id="form-producto" action={accionGuardar} className="space-y-5">
+      <form id="form-producto" onReset={conservarLoEscrito} action={accionGuardar} className="space-y-5">
         {esEdicion && <input type="hidden" name="id" value={producto.id} readOnly />}
         <div>
           <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">
