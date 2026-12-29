@@ -64,9 +64,9 @@ export function AumentoRubro({
   const errores = resultado.estado === 'error' ? resultado.errores : {};
 
   return (
-    <div className="grid grid-cols-[420px_1fr] gap-5">
+    <div className="grid grid-cols-[420px_1fr] gap-5 celular:grid-cols-1 celular:gap-4">
       {/* Panel de configuración */}
-      <form action={accion} className="h-fit rounded-2xl border border-line bg-surface p-6">
+      <form action={accion} className="h-fit rounded-2xl border border-line bg-surface p-6 celular:p-4">
         <input type="hidden" name="tipo" value={tipo} readOnly />
         <input type="hidden" name="rubroId" value={rubroId ?? ''} readOnly />
         <div className="space-y-5">
@@ -118,7 +118,7 @@ export function AumentoRubro({
                 inputMode="numeric"
                 value={valor}
                 onChange={(e) => setValor(e.target.value)}
-                className="flex-1 bg-transparent font-display text-[20px] font-bold outline-none"
+                className="flex-1 bg-transparent font-display text-[20px] font-bold outline-none celular:min-w-0"
               />
               {tipo === 'porcentaje' && <span className="text-[18px] font-semibold text-muted">%</span>}
             </div>
@@ -144,13 +144,13 @@ export function AumentoRubro({
 
       {/* Vista previa */}
       <section className="h-fit overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3 celular:flex-wrap celular:gap-x-3 celular:px-4">
           <h2 className="font-display text-[15px] font-bold tracking-tight">
             Vista previa · {rubroNombre} {detalle}
           </h2>
           <span className="text-[12.5px] text-muted">Todavía no se aplicó</span>
         </div>
-        <div className="grid grid-cols-[1fr_120px_40px_120px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted">
+        <div className="grid grid-cols-[1fr_120px_40px_120px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted celular:grid-cols-[minmax(0,1fr)_72px_16px_76px] celular:px-4">
           <span>Producto</span>
           <span className="text-right">Ahora</span>
           <span />
@@ -164,7 +164,7 @@ export function AumentoRubro({
             return (
               <div
                 key={p.id}
-                className={`grid grid-cols-[1fr_120px_40px_120px] items-center gap-2 px-5 py-2.5 text-[14px] ${
+                className={`grid grid-cols-[1fr_120px_40px_120px] items-center gap-2 px-5 py-2.5 text-[14px] celular:grid-cols-[minmax(0,1fr)_72px_16px_76px] celular:px-4 ${
                   i < productosDelRubro.length - 1 ? 'border-b border-line' : ''
                 }`}
               >

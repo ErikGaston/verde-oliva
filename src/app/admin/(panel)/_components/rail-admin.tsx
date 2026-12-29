@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cerrarSesion } from '../actions';
 
 type Item = { href: string; label: string; icon: ReactNode };
@@ -142,13 +142,25 @@ const ROL_LABEL: Record<string, string> = {
   operador: 'Operador',
 };
 
-export function RailAdmin({
-  nombre,
-  rol,
-}: {
-  nombre?: string | null;
-  rol?: string | null;
-}) {
+type PropsRail = { nombre?: string | null; rol?: string | null };
+
+function Marca() {
+  return (
+    <div className="flex items-center gap-3">
+      <div className="grid h-10 w-10 place-items-center rounded-lg bg-cream">
+        <span className="font-display font-extrabold text-olive-800">VO</span>
+      </div>
+      <div className="leading-tight">
+        <div className="font-display font-extrabold text-cream">Verde Oliva</div>
+        <div className="text-[11px] text-cream/60">Admin</div>
+      </div>
+    </div>
+  );
+}
+
+// Links + usuario. Lo comparten el rail de la POS y el menú del celular
+// (`alNavegar` cierra ese menú al tocar un link).
+function Navegacion({ nombre, rol, alNavegar }: PropsRail & { alNavegar?: () => void }) {
   const pathname = usePathname();
   const esAdmin = rol === 'admin';
   const visibles = esAdmin ? [...items, ...itemsSoloAdmin] : items;
@@ -156,17 +168,7 @@ export function RailAdmin({
   const inicial = (nombre ?? 'A').trim().charAt(0).toUpperCase();
 
   return (
-    <aside className="flex w-[216px] shrink-0 flex-col bg-olive-800 text-cream/90">
-      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-        <div className="grid h-10 w-10 place-items-center rounded-lg bg-cream">
-          <span className="font-display font-extrabold text-olive-800">VO</span>
-        </div>
-        <div className="leading-tight">
-          <div className="font-display font-extrabold text-cream">Verde Oliva</div>
-          <div className="text-[11px] text-cream/60">Admin</div>
-        </div>
-      </div>
-
+    <>
       <nav className="flex-1 space-y-1 p-3 text-[15px] font-semibold">
         {items.map((it) => {
           const esActivo = it.href === activo;
@@ -174,6 +176,7 @@ export function RailAdmin({
             <Link
               key={it.href}
               href={it.href}
+              onClick={alNavegar}
               aria-current={esActivo ? 'page' : undefined}
               className={`flex h-12 items-center gap-3 rounded-xl px-4 ${
                 esActivo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
@@ -194,6 +197,7 @@ export function RailAdmin({
                 <Link
                   key={it.href}
                   href={it.href}
+                  onClick={alNavegar}
                   aria-current={esActivo ? 'page' : undefined}
                   className={`flex h-12 items-center gap-3 rounded-xl px-4 ${
                     esActivo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
@@ -225,13 +229,93 @@ export function RailAdmin({
           <form action={cerrarSesion}>
             <button
               type="submit"
-              className="rounded-lg px-2 py-1 text-[12px] font-semibold text-cream/70 hover:bg-white/5 hover:text-cream"
+              className="rounded-lg px-2 py-1 text-[12px] font-semibold text-cream/70 hover:bg-white/5 hover:text-cream celular:h-11 celular:px-3"
             >
               Salir
             </button>
           </form>
         </div>
       </div>
-    </aside>
+    </>
+  );
+}
+
+export function RailAdmin({ nombre, rol }: PropsRail) {
+  return (
+    <>
+      <aside className="flex w-[216px] shrink-0 flex-col bg-olive-800 text-cream/90 celular:hidden">
+        <div className="border-b border-white/10 px-5 py-5">
+          <Marca />
+        </div>
+        <Navegacion nombre={nombre} rol={rol} />
+      </aside>
+      <BarraCelular nombre={nombre} rol={rol} />
+    </>
+  );
+}
+
+// En celular el rail se reemplaza por una barra fija arriba con el menú. El menú es
+// un <dialog> nativo: el navegador se ocupa del foco, de Escape y de bloquear el
+// fondo, sin librerías (la POS y los celulares del local son modestos).
+function BarraCelular({ nombre, rol }: PropsRail) {
+  const menu = useRef<HTMLDialogElement>(null);
+  const cerrar = () => menu.current?.close();
+
+  return (
+    <>
+      <div className="sticky top-0 z-40 hidden h-14 shrink-0 items-center justify-between gap-2 bg-olive-800 px-2 text-cream celular:flex">
+        <button
+          type="button"
+          onClick={() => menu.current?.showModal()}
+          aria-label="Abrir menú"
+          aria-haspopup="dialog"
+          className="grid h-11 w-11 place-items-center rounded-xl"
+        >
+          <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <Link href="/admin" className="flex h-11 items-center font-display text-[17px] font-extrabold">
+          Verde Oliva
+        </Link>
+        <Link
+          href="/admin/pedidos/nuevo"
+          aria-label="Tomar pedido"
+          className="grid h-11 w-11 place-items-center rounded-xl"
+        >
+          <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </Link>
+      </div>
+
+      <dialog
+        ref={menu}
+        data-menu-admin=""
+        aria-label="Menú del admin"
+        // Tocar fuera del menú (el fondo pertenece al propio <dialog>) lo cierra.
+        onClick={(e) => {
+          if (e.target === e.currentTarget) cerrar();
+        }}
+        className="m-0 h-dvh max-h-none w-[280px] max-w-[85vw] bg-olive-800 text-cream/90 backdrop:bg-ink/50"
+      >
+        <div className="flex min-h-full flex-col">
+          <div className="flex items-center justify-between border-b border-white/10 py-3 pr-2 pl-5">
+            <Marca />
+            <button
+              type="button"
+              onClick={cerrar}
+              aria-label="Cerrar menú"
+              className="grid h-11 w-11 place-items-center rounded-xl"
+            >
+              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
+          <Navegacion nombre={nombre} rol={rol} alNavegar={cerrar} />
+        </div>
+      </dialog>
+    </>
   );
 }

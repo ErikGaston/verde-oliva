@@ -145,7 +145,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
     <button
       type="button"
       onClick={() => aplicarPreset(p)}
-      className={`h-9 rounded-lg px-3.5 font-semibold ${
+      className={`h-9 rounded-lg px-3.5 font-semibold celular:h-10 celular:flex-1 celular:px-1 ${
         preset === p ? 'bg-olive-700 text-cream' : 'text-muted hover:bg-cream'
       }`}
     >
@@ -156,10 +156,10 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
   return (
     <div className="flex flex-1 flex-col overflow-hidden">
       {/* Toolbar: rango + presets + exportar */}
-      <div className="flex flex-wrap items-center gap-2.5 px-7 pb-4">
-        <label className="flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-3.5">
-          <CalendarIcon className="h-5 w-5 text-muted" />
-          <span className="text-[14px] text-muted">Desde</span>
+      <div className="flex flex-wrap items-center gap-2.5 px-7 pb-4 celular:grid celular:grid-cols-2 celular:px-4 celular:pb-3">
+        <label className="flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-3.5 celular:h-auto celular:min-w-0 celular:flex-col celular:items-stretch celular:gap-0 celular:px-3 celular:py-2">
+          <CalendarIcon className="h-5 w-5 text-muted celular:hidden" />
+          <span className="text-[14px] text-muted celular:text-[12px]">Desde</span>
           <input
             type="date"
             value={desde}
@@ -167,13 +167,13 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
               setDesde(e.target.value);
               setPreset('custom');
             }}
-            className="bg-transparent text-[15px] font-semibold outline-none"
+            className="bg-transparent text-[15px] font-semibold outline-none celular:h-7 celular:w-full celular:min-w-0 celular:text-[16px]"
           />
         </label>
-        <span className="text-muted">—</span>
-        <label className="flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-3.5">
-          <CalendarIcon className="h-5 w-5 text-muted" />
-          <span className="text-[14px] text-muted">Hasta</span>
+        <span className="text-muted celular:hidden">—</span>
+        <label className="flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-3.5 celular:h-auto celular:min-w-0 celular:flex-col celular:items-stretch celular:gap-0 celular:px-3 celular:py-2">
+          <CalendarIcon className="h-5 w-5 text-muted celular:hidden" />
+          <span className="text-[14px] text-muted celular:text-[12px]">Hasta</span>
           <input
             type="date"
             value={hasta}
@@ -181,10 +181,10 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
               setHasta(e.target.value);
               setPreset('custom');
             }}
-            className="bg-transparent text-[15px] font-semibold outline-none"
+            className="bg-transparent text-[15px] font-semibold outline-none celular:h-7 celular:w-full celular:min-w-0 celular:text-[16px]"
           />
         </label>
-        <div className="ml-1 flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px]">
+        <div className="ml-1 flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] celular:col-span-2 celular:ml-0">
           {presetBtn('hoy', 'Hoy')}
           {presetBtn('mes', 'Este mes')}
           {presetBtn('pasado', 'Mes pasado')}
@@ -192,39 +192,39 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
         <button
           type="button"
           onClick={() => setAvisoExport(true)}
-          className="ml-auto flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold"
+          className="ml-auto flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold celular:col-span-2 celular:ml-0 celular:justify-center"
         >
           <ExportIcon className="h-5 w-5 text-muted" /> Exportar
         </button>
       </div>
 
       {avisoExport && (
-        <p className="mx-7 mb-3 rounded-lg border border-line bg-surface px-4 py-2 text-[13px] text-muted">
+        <p className="mx-7 mb-3 celular:mx-4 rounded-lg border border-line bg-surface px-4 py-2 text-[13px] text-muted">
           La exportación a Excel se habilita cuando se conecte la base (VO-1).
         </p>
       )}
 
-      <div className="no-sb flex-1 overflow-y-auto px-7 pb-7">
+      <div className="no-sb flex-1 overflow-y-auto px-7 pb-7 celular:px-4 celular:pb-6">
         {/* Totales */}
-        <div className="grid grid-cols-4 gap-4">
-          <div className="rounded-2xl bg-olive-700 p-5 text-cream">
+        <div className="grid grid-cols-4 gap-4 celular:grid-cols-2 celular:gap-3">
+          <div className="rounded-2xl bg-olive-700 p-5 text-cream celular:col-span-2 celular:p-4">
             <div className="text-[13px] font-semibold text-cream/70">Total vendido</div>
             <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight">{precioCorto(total)}</div>
             <div className="mt-0.5 text-[12.5px] text-cream/60">{corto(desde)} al {corto(hasta)}</div>
           </div>
-          <div className="rounded-2xl border border-line bg-surface p-5">
+          <div className="rounded-2xl border border-line bg-surface p-5 celular:p-4">
             <div className="text-[13px] font-semibold text-muted">Pedidos</div>
-            <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight">{cantidad}</div>
+            <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight celular:text-[24px]">{cantidad}</div>
             <div className="mt-0.5 text-[12.5px] text-muted">{envios} envío · {retiran} retiran</div>
           </div>
-          <div className="rounded-2xl border border-line bg-surface p-5">
+          <div className="rounded-2xl border border-line bg-surface p-5 celular:p-4">
             <div className="text-[13px] font-semibold text-muted">Ticket promedio</div>
-            <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight">{precioCorto(ticket)}</div>
+            <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight celular:text-[24px]">{precioCorto(ticket)}</div>
             <div className="mt-0.5 text-[12.5px] text-muted">Por pedido</div>
           </div>
-          <div className="rounded-2xl border border-line bg-surface p-5">
+          <div className="rounded-2xl border border-line bg-surface p-5 celular:col-span-2 celular:p-4">
             <div className="text-[13px] font-semibold text-muted">Cancelados</div>
-            <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight">{pctCancelados}%</div>
+            <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight celular:text-[24px]">{pctCancelados}%</div>
             <div className="mt-0.5 text-[12.5px] text-muted">{cancelados} de {filtrados.length} pedidos</div>
           </div>
         </div>
@@ -236,15 +236,15 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
         ) : (
           <>
             {/* Ventas por día + Horas pico */}
-            <div className="mt-4 grid grid-cols-2 gap-4">
-              <div className="rounded-2xl border border-line bg-surface p-5">
+            <div className="mt-4 grid grid-cols-2 gap-4 celular:grid-cols-1">
+              <div className="rounded-2xl border border-line bg-surface p-5 celular:p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="font-display text-[15px] font-bold tracking-tight">Ventas por día</h2>
                   <span className="text-[12.5px] text-muted">por fecha</span>
                 </div>
-                <div className="flex h-32 items-end gap-2">
+                <div className="no-sb flex h-32 items-end gap-2 celular:gap-1 celular:overflow-x-auto">
                   {porDia.map(([dia, monto]) => (
-                    <div key={dia} className="flex h-full flex-1 flex-col items-center justify-end gap-1" title={`${corto(dia)}: ${precioCorto(monto)}`}>
+                    <div key={dia} className="flex h-full flex-1 flex-col items-center justify-end gap-1 celular:min-w-[18px]" title={`${corto(dia)}: ${precioCorto(monto)}`}>
                       <div
                         className="w-full rounded-t bg-olive-400"
                         style={{ height: `${Math.max(4, Math.round((monto / maxDia) * 100))}%` }}
@@ -255,16 +255,16 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-line bg-surface p-5">
+              <div className="rounded-2xl border border-line bg-surface p-5 celular:p-4">
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="font-display text-[15px] font-bold tracking-tight">Horas pico</h2>
                   <span className="text-[12.5px] text-muted">pedidos por hora</span>
                 </div>
-                <div className="flex h-32 items-end gap-2">
+                <div className="no-sb flex h-32 items-end gap-2 celular:gap-1 celular:overflow-x-auto">
                   {porHora.map((h) => (
                     <div
                       key={h.hora}
-                      className="flex h-full flex-1 flex-col items-center justify-end gap-1"
+                      className="flex h-full flex-1 flex-col items-center justify-end gap-1 celular:min-w-[18px]"
                       title={`${h.hora} h: ${h.cantidad} ${h.cantidad === 1 ? 'pedido' : 'pedidos'}`}
                     >
                       <div
@@ -279,7 +279,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
             </div>
 
             {/* Top de productos */}
-            <div className="mt-4 rounded-2xl border border-line bg-surface p-5">
+            <div className="mt-4 rounded-2xl border border-line bg-surface p-5 celular:p-4">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-display text-[15px] font-bold tracking-tight">Top de productos</h2>
                 <span className="text-[12.5px] text-muted">por cantidad vendida</span>
@@ -308,7 +308,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
             </div>
 
             {/* Ventas por rubro / origen / zona */}
-            <div className="mt-4 rounded-2xl border border-line bg-surface p-5">
+            <div className="mt-4 rounded-2xl border border-line bg-surface p-5 celular:p-4">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-display text-[15px] font-bold tracking-tight">Ventas por…</h2>
                 <div className="flex gap-1 rounded-xl border border-line bg-canvas p-1 text-[13px]">
@@ -321,7 +321,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
                       key={valor}
                       type="button"
                       onClick={() => setDim(valor)}
-                      className={`h-8 rounded-lg px-3.5 font-semibold ${
+                      className={`h-8 rounded-lg px-3.5 font-semibold celular:h-10 ${
                         dim === valor ? 'bg-surface text-ink shadow-sm' : 'text-muted'
                       }`}
                     >
@@ -337,7 +337,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
               ) : (
                 <div className="flex flex-col gap-3">
                   {desglose.map((g) => (
-                    <div key={g.clave} className="grid grid-cols-[130px_1fr_110px] items-center gap-3">
+                    <div key={g.clave} className="grid grid-cols-[130px_1fr_110px] items-center gap-3 celular:grid-cols-[84px_minmax(0,1fr)_92px]">
                       <span className="truncate text-[14px] font-semibold">{g.clave}</span>
                       <div className="h-4 overflow-hidden rounded-full bg-olive-100">
                         <div
@@ -359,7 +359,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
 
             {/* Tabla de pedidos del período */}
             <div className="mt-4 overflow-hidden rounded-2xl border border-line bg-surface">
-              <div className="grid grid-cols-[100px_90px_1fr_120px_130px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted">
+              <div className="grid grid-cols-[100px_90px_1fr_120px_130px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted celular:hidden">
                 <span>Fecha</span>
                 <span>#</span>
                 <span>Cliente</span>
@@ -369,15 +369,17 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
               {filas.map((p, i) => (
                 <div
                   key={p.id}
-                  className={`grid grid-cols-[100px_90px_1fr_120px_130px] items-center gap-2 px-5 py-2.5 text-[14px] ${
+                  className={`grid grid-cols-[100px_90px_1fr_120px_130px] items-center gap-2 px-5 py-2.5 text-[14px] celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-0.5 celular:px-4 ${
                     i < filas.length - 1 ? 'border-b border-line' : ''
                   } ${p.estado === 'cancelado' ? 'text-muted line-through' : ''}`}
                 >
-                  <span className="text-muted">{corto(diaCordoba(p.fecha))}</span>
-                  <span className="font-bold">#{p.id}</span>
-                  <span>{p.clienteNombre ?? 'Mostrador'}</span>
-                  <span className="text-muted">{p.entregaDomicilio ? 'Envío' : 'Retira'}</span>
-                  <span className="text-right font-display font-bold">{precioCorto(p.totalCentavos)}</span>
+                  <span className="contents celular:flex celular:items-baseline celular:gap-2">
+                    <span className="text-muted">{corto(diaCordoba(p.fecha))}</span>
+                    <span className="font-bold">#{p.id}</span>
+                  </span>
+                  <span className="celular:col-start-1 celular:row-start-2">{p.clienteNombre ?? 'Mostrador'}</span>
+                  <span className="text-muted celular:col-start-2 celular:row-start-2 celular:text-right">{p.entregaDomicilio ? 'Envío' : 'Retira'}</span>
+                  <span className="text-right font-display font-bold celular:col-start-2 celular:row-start-1">{precioCorto(p.totalCentavos)}</span>
                 </div>
               ))}
             </div>

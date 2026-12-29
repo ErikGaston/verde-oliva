@@ -45,7 +45,7 @@ export function FormularioLogin() {
             autoComplete="current-password"
             aria-invalid={estado.error ? true : undefined}
             aria-describedby={estado.error ? errorId : undefined}
-            className="h-14 flex-1 bg-transparent px-4 text-[16px] outline-none"
+            className="h-14 flex-1 bg-transparent px-4 text-[16px] outline-none celular:min-w-0"
           />
           <button
             type="button"

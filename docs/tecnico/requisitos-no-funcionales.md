@@ -1,6 +1,6 @@
 # Requisitos no funcionales
 
-> **Última revisión:** 2026-12-17
+> **Última revisión:** 2026-12-29
 
 Las cualidades del sistema que no son "qué hace" sino "cómo tiene que comportarse": rendimiento,
 disponibilidad, seguridad, etc. Varias ya viven como reglas en `.claude/rules/`; acá se consolidan y
@@ -14,6 +14,10 @@ El admin corre en el **POS VYSE S600**: i5-2520M (2 núcleos, 2011), 8 GB DDR3, 
 - **Server Components por defecto**; mínimo JS en el cliente; bundle chico.
 - Sin animaciones ni imágenes pesadas en el admin.
 - Diseñar a **1366×768**; targets grandes, sin hover (táctil).
+- El admin **también se usa desde el celular** (VO-33): por debajo de 1024 px manda la variante
+  `celular:` de Tailwind (`globals.css`), que solo suma clases; la POS no cambia. Es solo `screen`,
+  para que el ticket impreso en 80 mm no tome ese layout. Pantalla nueva del admin → probarla también
+  a 360 px.
 - Si se pone lento, el salto barato de hardware es **SSD**, no RAM (el cuello es el disco → riesgo N9).
 - La cara pública es **mobile-first** (probar a 360 px); importa el peso en redes móviles.
 

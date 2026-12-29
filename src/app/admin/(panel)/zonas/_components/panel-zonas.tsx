@@ -1,7 +1,8 @@
 'use client';
 
-import { useActionState, useState, type ComponentProps } from 'react';
+import { useActionState, useRef, useState, type ComponentProps } from 'react';
 import { precioCorto } from '@/lib/dinero';
+import { llevarAlFormEnCelular } from '../../_components/llevar-al-form';
 import { eliminarZona, guardarZona, type ResultadoZona } from '../acciones';
 import type { ZonaAdmin } from '@/lib/db/zonas';
 
@@ -44,6 +45,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
   const [estado, action, pendiente] = useActionState(guardarZona, estadoInicial);
   const [estadoBaja, accionBaja, eliminando] = useActionState(eliminarZona, estadoInicial);
   const [editando, setEditando] = useState<ZonaAdmin | null>(null);
+  const formRef = useRef<HTMLElement>(null);
   // `gen` sube con cada guardado exitoso para remontar (limpiar) los inputs,
   // tanto en alta como en edición.
   const [gen, setGen] = useState(0);
@@ -64,10 +66,10 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
   }
 
   return (
-    <div className="no-sb grid flex-1 grid-cols-[1fr_380px] gap-5 overflow-y-auto px-7 pb-7">
+    <div className="no-sb grid flex-1 grid-cols-[1fr_380px] gap-5 overflow-y-auto px-7 pb-7 celular:grid-cols-1 celular:content-start celular:gap-4 celular:px-4 celular:pb-6">
       {/* Listado de zonas */}
       <section className="h-fit overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="grid grid-cols-[1fr_140px_100px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted">
+        <div className="grid grid-cols-[1fr_140px_100px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted celular:hidden">
           <span>Zona</span>
           <span className="text-right">Precio de envío</span>
           <span className="text-right">Acciones</span>
@@ -81,23 +83,26 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
           zonas.map((z, i) => (
             <div
               key={z.id}
-              className={`grid grid-cols-[1fr_140px_100px] items-center gap-2 px-5 py-3.5 text-[15px] hover:bg-cream ${
+              className={`grid grid-cols-[1fr_140px_100px] items-center gap-2 px-5 py-3.5 text-[15px] hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-0.5 celular:px-4 celular:py-3 ${
                 i < zonas.length - 1 ? 'border-b border-line' : ''
               } ${z.activa ? '' : 'opacity-60'}`}
             >
               <span className="flex items-center gap-2.5 font-semibold">
-                <PinIcon className="h-5 w-5 text-olive-500" />
+                <PinIcon className="h-5 w-5 text-olive-500 celular:shrink-0" />
                 {z.nombre}
               </span>
-              <span className="text-right font-display font-bold">
+              <span className="text-right font-display font-bold celular:col-start-1 celular:row-start-2 celular:pl-[30px] celular:text-left">
                 {precioCorto(z.costoEnvioCentavos)}
               </span>
-              <span className="flex justify-end gap-1.5">
+              <span className="flex justify-end gap-1.5 celular:col-start-2 celular:row-start-1 celular:row-span-2">
                 <button
                   type="button"
-                  onClick={() => setEditando(z)}
+                  onClick={() => {
+                    setEditando(z);
+                    llevarAlFormEnCelular(formRef.current);
+                  }}
                   aria-label={`Editar ${z.nombre}`}
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream"
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream celular:h-11 celular:w-11"
                 >
                   <EditIcon className="h-4 w-4" />
                 </button>
@@ -107,7 +112,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
                     type="submit"
                     disabled={eliminando}
                     aria-label={`Eliminar ${z.nombre}`}
-                    className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream text-terra disabled:opacity-50"
+                    className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream celular:h-11 celular:w-11 text-terra disabled:opacity-50"
                   >
                     <TrashIcon className="h-4 w-4" />
                   </button>
@@ -125,7 +130,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
       </section>
 
       {/* Form de alta / edición */}
-      <section className="h-fit rounded-2xl border border-line bg-surface p-6">
+      <section ref={formRef} className="h-fit rounded-2xl border border-line bg-surface p-6 celular:scroll-mt-20 celular:p-4">
         <h2 className="font-display text-[16px] font-bold tracking-tight">
           {editando ? 'Editar zona' : 'Nueva zona'}
         </h2>
@@ -159,7 +164,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
                 key={`costo-${editando?.id ?? 'nuevo'}-${gen}`}
                 defaultValue={editando ? String(Math.round(editando.costoEnvioCentavos / 100)) : ''}
                 placeholder="0"
-                className="flex-1 bg-transparent text-[16px] font-semibold outline-none"
+                className="flex-1 bg-transparent text-[16px] font-semibold outline-none celular:min-w-0"
               />
             </div>
             {errores.costoEnvioCentavos && (
@@ -185,7 +190,7 @@ export function PanelZonas({ zonas }: { zonas: ZonaAdmin[] }) {
             <button
               type="button"
               onClick={() => setEditando(null)}
-              className="w-full text-[13px] font-semibold text-muted hover:text-ink"
+              className="w-full text-[13px] font-semibold text-muted hover:text-ink celular:h-11"
             >
               Cancelar edición
             </button>

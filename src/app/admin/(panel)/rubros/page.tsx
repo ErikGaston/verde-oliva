@@ -15,7 +15,7 @@ export default function RubrosPage() {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <header className="flex items-end justify-between px-7 pb-4 pt-6">
+      <header className="flex items-end justify-between px-7 pb-4 pt-6 celular:flex-col celular:items-stretch celular:gap-3 celular:px-4 celular:pb-3 celular:pt-4">
         <div>
           <h1 className="font-display text-[26px] font-extrabold tracking-tight">Rubros</h1>
           <p className="text-[14px] text-muted">

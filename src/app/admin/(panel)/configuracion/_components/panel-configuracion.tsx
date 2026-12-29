@@ -62,16 +62,16 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
     setHorarios((prev) => prev.map(() => prev[dia].map((t) => ({ ...t }))));
 
   return (
-    <div className="no-sb flex-1 overflow-y-auto px-7 pb-7">
+    <div className="no-sb flex-1 overflow-y-auto px-7 pb-7 celular:px-4 celular:pb-6">
       <form action={action} className="flex min-h-full flex-col gap-5">
         <p className="rounded-xl border border-line bg-surface px-4 py-2.5 text-[13px] text-muted">
           Estos datos los usa la cara pública (menú y pedido por WhatsApp). Mientras no se conecte la
           base (VO-1) la pantalla valida pero no guarda.
         </p>
 
-        <div className="grid flex-1 grid-cols-2 gap-5">
+        <div className="grid flex-1 grid-cols-2 gap-5 celular:flex-none celular:grid-cols-1">
           {/* Datos del local */}
-          <section className="h-fit rounded-2xl border border-line bg-surface p-6">
+          <section className="h-fit rounded-2xl border border-line bg-surface p-6 celular:p-4">
             <h2 className="font-display text-[16px] font-bold tracking-tight">Datos del local</h2>
             <div className="mt-4 space-y-4">
               <div>
@@ -88,7 +88,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
           </section>
 
           {/* Pedidos y contacto */}
-          <section className="h-fit rounded-2xl border border-line bg-surface p-6">
+          <section className="h-fit rounded-2xl border border-line bg-surface p-6 celular:p-4">
             <h2 className="font-display text-[16px] font-bold tracking-tight">Pedidos y contacto</h2>
             <div className="mt-4 space-y-4">
               <div>
@@ -114,7 +114,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
                     inputMode="numeric"
                     defaultValue={config.minimoPedidoCentavos ? String(Math.round(config.minimoPedidoCentavos / 100)) : ''}
                     placeholder="0"
-                    className="flex-1 bg-transparent text-[16px] font-semibold outline-none"
+                    className="flex-1 bg-transparent text-[16px] font-semibold outline-none celular:min-w-0"
                   />
                 </div>
                 <p className="mt-1 text-[12.5px] text-muted">0 = sin mínimo. Aplica solo a pedidos con envío.</p>
@@ -125,7 +125,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
         </div>
 
         {/* Horarios de atención (VO-23) */}
-        <section className="rounded-2xl border border-line bg-surface p-6">
+        <section className="rounded-2xl border border-line bg-surface p-6 celular:p-4">
           <h2 className="font-display text-[16px] font-bold tracking-tight">Horarios de atención</h2>
           <p className="mt-0.5 text-[13px] text-muted">
             Los tramos en que el local abre, por día. Un día sin tramos = cerrado. Si el cierre es
@@ -137,24 +137,24 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
             {DIAS_NOMBRE.map((nombre, dia) => (
               <div
                 key={dia}
-                className="flex items-start gap-4 rounded-xl border border-line bg-cream px-4 py-3"
+                className="flex items-start gap-4 rounded-xl border border-line bg-cream px-4 py-3 celular:flex-col celular:gap-2 celular:px-3"
               >
-                <span className="w-24 shrink-0 pt-2 text-[15px] font-semibold">{nombre}</span>
-                <div className="flex flex-1 flex-wrap items-center gap-2.5">
+                <span className="w-24 shrink-0 pt-2 text-[15px] font-semibold celular:w-auto celular:pt-0">{nombre}</span>
+                <div className="flex flex-1 flex-wrap items-center gap-2.5 celular:w-full celular:flex-none">
                   {horarios[dia].length === 0 && (
                     <span className="py-2 text-[14px] text-muted">Cerrado</span>
                   )}
                   {horarios[dia].map((t, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5"
+                      className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-2 py-1.5 celular:w-full"
                     >
                       <input
                         type="time"
                         value={t.abre}
                         onChange={(e) => setHora(dia, idx, 'abre', e.target.value)}
                         aria-label={`${nombre}: hora de apertura`}
-                        className="h-10 rounded-md border border-line bg-cream px-2 text-[15px] outline-none focus:border-olive-400"
+                        className="h-10 rounded-md border border-line bg-cream px-2 text-[15px] outline-none focus:border-olive-400 celular:h-11 celular:min-w-0 celular:flex-1 celular:px-1.5 celular:text-[16px]"
                       />
                       <span className="text-[14px] text-muted">a</span>
                       <input
@@ -162,13 +162,13 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
                         value={t.cierra}
                         onChange={(e) => setHora(dia, idx, 'cierra', e.target.value)}
                         aria-label={`${nombre}: hora de cierre`}
-                        className="h-10 rounded-md border border-line bg-cream px-2 text-[15px] outline-none focus:border-olive-400"
+                        className="h-10 rounded-md border border-line bg-cream px-2 text-[15px] outline-none focus:border-olive-400 celular:h-11 celular:min-w-0 celular:flex-1 celular:px-1.5 celular:text-[16px]"
                       />
                       <button
                         type="button"
                         onClick={() => quitarTramo(dia, idx)}
                         aria-label={`Quitar este tramo de ${nombre}`}
-                        className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-md bg-cream text-[20px] leading-none text-terra"
+                        className="ml-0.5 flex h-9 w-9 items-center justify-center rounded-md bg-cream text-[20px] leading-none text-terra celular:ml-0 celular:h-11 celular:w-10 celular:shrink-0"
                       >
                         ×
                       </button>
@@ -177,7 +177,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
                   <button
                     type="button"
                     onClick={() => agregarTramo(dia)}
-                    className="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] font-semibold text-olive-700"
+                    className="h-10 rounded-lg border border-line bg-surface px-3 text-[14px] font-semibold text-olive-700 celular:h-11"
                   >
                     + tramo
                   </button>
@@ -185,7 +185,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
                     <button
                       type="button"
                       onClick={() => aplicarATodos(dia)}
-                      className="h-10 rounded-lg px-3 text-[13px] font-semibold text-muted"
+                      className="h-10 rounded-lg px-3 text-[13px] font-semibold text-muted celular:h-11"
                     >
                       Aplicar a todos
                     </button>
@@ -199,7 +199,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
         </section>
 
         {/* Estado de hoy */}
-        <section className="rounded-2xl border border-line bg-surface p-6">
+        <section className="rounded-2xl border border-line bg-surface p-6 celular:p-4">
           <div className="flex items-center justify-between gap-4">
             <div>
               <h2 className="font-display text-[16px] font-bold tracking-tight">Cerrado hoy</h2>
@@ -224,7 +224,7 @@ export function PanelConfiguracion({ config }: { config: ConfigLocalInput }) {
         </section>
 
         {/* Guardar */}
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 celular:flex-col celular:items-stretch">
           <div aria-live="polite">
             {estado.estado === 'pendiente' && (
               <p className="text-[13px] font-semibold text-olive-700">{estado.mensaje}</p>

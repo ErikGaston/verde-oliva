@@ -23,14 +23,14 @@ export function FormEmpleado({
   const err = (campo: string): string | undefined => errores[campo];
 
   return (
-    <div className="flex w-full flex-1 flex-col rounded-2xl border border-line bg-surface p-7">
+    <div className="flex w-full flex-1 flex-col rounded-2xl border border-line bg-surface p-7 celular:p-4">
       {esEdicion && (
         <form id="form-eliminar-empleado" action={accionEliminar} className="hidden">
           <input type="hidden" name="id" value={empleado.id} readOnly />
         </form>
       )}
 
-      <form id="form-empleado" action={accionGuardar} className="grid grid-cols-2 gap-5">
+      <form id="form-empleado" action={accionGuardar} className="grid grid-cols-2 gap-5 celular:grid-cols-1">
         {esEdicion && <input type="hidden" name="id" value={empleado.id} readOnly />}
 
         <div>
@@ -112,13 +112,13 @@ export function FormEmpleado({
         </p>
       )}
 
-      <div className="mt-auto flex items-center justify-between border-t border-line pt-5">
+      <div className="mt-auto flex items-center justify-between border-t border-line pt-5 celular:mt-6 celular:flex-col-reverse celular:items-stretch celular:gap-3">
         {esEdicion ? (
           <button
             type="submit"
             form="form-eliminar-empleado"
             disabled={eliminando}
-            className="flex h-12 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold text-terra disabled:opacity-50"
+            className="flex h-12 items-center gap-2 rounded-xl px-4 text-[14px] font-semibold text-terra celular:justify-center disabled:opacity-50"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
               <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13" />
@@ -126,9 +126,9 @@ export function FormEmpleado({
             Eliminar empleado
           </button>
         ) : (
-          <span />
+          <span className="celular:hidden" />
         )}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2.5 celular:grid celular:grid-cols-2">
           <Link
             href="/admin/empleados"
             className="grid h-12 place-items-center rounded-xl border border-line bg-surface px-6 text-[15px] font-semibold"

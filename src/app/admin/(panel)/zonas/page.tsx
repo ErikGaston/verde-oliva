@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'Zonas de envío · Verde Oliva' };
 export default function ZonasPage() {
   return (
     <>
-      <header className="px-7 pb-4 pt-6">
+      <header className="px-7 pb-4 pt-6 celular:px-4 celular:pb-3 celular:pt-4">
         <h1 className="font-display text-[26px] font-extrabold tracking-tight">Zonas de envío</h1>
         <p className="text-[14px] text-muted">
           El costo de envío sale de la zona que elegís al tomar el pedido.
