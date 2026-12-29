@@ -47,3 +47,25 @@ export function diaCordoba(d: Date): string {
 export function horaCordoba(d: Date): number {
   return Number(partesCordoba(d).hour) % 24;
 }
+
+// Córdoba es UTC-3 fijo, sin horario de verano (mismo criterio que `marcasDelMes`).
+const DESFASE_CORDOBA = '-03:00';
+
+/** true si el texto es un día real en formato "yyyy-mm-dd" (rechaza "2026-02-31"). */
+export function esDia(texto: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(texto)) return false;
+  const d = new Date(`${texto}T12:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === texto;
+}
+
+/** Instante en que empieza el día local "yyyy-mm-dd" (00:00 en Córdoba). */
+export function inicioDiaCordoba(dia: string): Date {
+  return new Date(`${dia}T00:00:00${DESFASE_CORDOBA}`);
+}
+
+/** Suma (o resta) días a un "yyyy-mm-dd". Opera sobre el calendario, sin zona. */
+export function sumarDias(dia: string, dias: number): string {
+  const d = new Date(`${dia}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}

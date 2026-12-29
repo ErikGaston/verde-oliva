@@ -69,6 +69,11 @@ const items: Item[] = [
       </svg>
     ),
   },
+];
+
+// Solo el administrador ve estos ítems (decisión D2: lo que toca plata o
+// configuración); van aparte, abajo del rail, con un divisor.
+const itemsSoloAdmin: Item[] = [
   {
     href: '/admin/reportes',
     label: 'Reportes',
@@ -78,11 +83,6 @@ const items: Item[] = [
       </svg>
     ),
   },
-];
-
-// Solo el administrador ve estos ítems (usuarios VO-13, configuración VO-22);
-// van aparte, abajo del rail, con un divisor.
-const itemsSoloAdmin: Item[] = [
   {
     href: '/admin/empleados',
     label: 'Empleados',

@@ -1,50 +1,52 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { auth } from '@/auth';
+import { LOCAL } from '@/lib/config-local';
+import { contarEnPreparacion, resumenDe, ultimosPedidos } from '@/lib/db/reportes';
 import { precioCorto } from '@/lib/dinero';
-import { ZONA_LOCAL } from '@/lib/fechas';
-import {
-  STATS_MUESTRA,
-  ULTIMOS_PEDIDOS_MUESTRA,
-  type EstadoPedido,
-} from './_datos-muestra';
+import { diaCordoba, ZONA_LOCAL } from '@/lib/fechas';
+import { estadoDeAtencion } from '@/lib/horarios';
+import { ESTADO_BADGE, ESTADO_LABEL } from './pedidos/_presentacion';
 
 export const metadata: Metadata = {
   title: 'Inicio · Verde Oliva',
 };
 
-// Depende de la sesión (saludo), no se prerenderiza.
+// Depende de la sesión (saludo) y de los pedidos del día, no se prerenderiza.
 export const instant = false;
 
-const ESTADO_BADGE: Record<EstadoPedido, { label: string; clase: string }> = {
-  en_preparacion: { label: 'En prep.', clase: 'bg-amber/10 text-amber' },
-  listo: { label: 'Listo', clase: 'bg-olive-100 text-olive-700' },
-  en_camino: { label: 'En camino', clase: 'bg-olive-100 text-olive-700' },
-  entregado: { label: 'Entregado', clase: 'bg-olive-100 text-olive-700' },
-  cancelado: { label: 'Cancelado', clase: 'bg-red-100 text-red-700' },
-};
-
-function fechaHoy(): string {
+function fechaLarga(d: Date): string {
   const texto = new Intl.DateTimeFormat('es-AR', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
     timeZone: ZONA_LOCAL,
-  }).format(new Date());
+  }).format(d);
   return texto.charAt(0).toUpperCase() + texto.slice(1);
 }
 
+// Lo que toca plata o catálogo es solo del administrador (decisión D2), así que el
+// operador no ve el acceso a Reportes ni el total vendido.
 const ACCESOS = [
   { href: '/admin/pedidos', titulo: 'Pedidos', nota: 'Ver y gestionar' },
   { href: '/admin/productos', titulo: 'Productos', nota: 'Precios y menú' },
   { href: '/admin/zonas', titulo: 'Zonas de envío', nota: 'Nombre y precio' },
-  { href: '/admin/reportes', titulo: 'Reportes', nota: 'Ventas por fecha' },
+  { href: '/admin/reportes', titulo: 'Reportes', nota: 'Ventas por fecha', soloAdmin: true },
 ];
 
 export default async function InicioAdmin() {
   const session = await auth();
   const nombre = session?.user?.name ?? 'equipo';
-  const stats = STATS_MUESTRA;
+  const esAdmin = session?.user?.rol === 'admin';
+
+  const ahora = new Date();
+  const [hoy, enPreparacion, ultimos] = await Promise.all([
+    resumenDe(diaCordoba(ahora)),
+    contarEnPreparacion(),
+    ultimosPedidos(),
+  ]);
+  const atencion = estadoDeAtencion(LOCAL.horarios, LOCAL.cerradoHoy, ahora);
+  const accesos = ACCESOS.filter((a) => esAdmin || !a.soloAdmin);
 
   return (
     <>
@@ -54,7 +56,10 @@ export default async function InicioAdmin() {
             Hola, {nombre}
           </h1>
           <p className="text-[14px] text-muted">
-            {fechaHoy()} · <span className="font-semibold text-olive-700">Local abierto</span>
+            {fechaLarga(ahora)} ·{' '}
+            <span className={`font-semibold ${atencion.abierto ? 'text-olive-700' : 'text-terra'}`}>
+              Local {atencion.abierto ? 'abierto' : 'cerrado'}
+            </span>
           </p>
         </div>
         <Link
@@ -69,30 +74,34 @@ export default async function InicioAdmin() {
       </header>
 
       <div className="flex-1 overflow-y-auto px-7 pb-6 celular:px-4">
-        {/* Stats del día (datos de muestra) */}
-        <div className="grid grid-cols-3 gap-4 celular:grid-cols-2 celular:gap-3">
+        {/* Números del día */}
+        <div
+          className={`grid gap-4 celular:grid-cols-2 celular:gap-3 ${esAdmin ? 'grid-cols-3' : 'grid-cols-2'}`}
+        >
           <article className="rounded-2xl border border-line bg-surface p-5 celular:p-4">
             <div className="text-[13px] font-semibold text-muted">Pedidos de hoy</div>
             <div className="mt-1 font-display text-[34px] font-extrabold tracking-tight">
-              {stats.pedidosHoy}
+              {hoy.pedidos}
             </div>
             <div className="mt-0.5 text-[12.5px] text-muted">
-              {stats.enviados} enviados · {stats.retiran} retiran
+              {hoy.envios} envío · {hoy.retiran} retiran
             </div>
           </article>
-          <article className="rounded-2xl border border-line bg-surface p-5 celular:order-first celular:col-span-2 celular:p-4">
-            <div className="text-[13px] font-semibold text-muted">Vendido hoy</div>
-            <div className="mt-1 font-display text-[34px] font-extrabold tracking-tight">
-              {precioCorto(stats.vendidoCentavos)}
-            </div>
-            <div className="mt-0.5 text-[12.5px] text-muted">
-              Promedio {precioCorto(stats.promedioCentavos)} / pedido
-            </div>
-          </article>
+          {esAdmin ? (
+            <article className="rounded-2xl border border-line bg-surface p-5 celular:order-first celular:col-span-2 celular:p-4">
+              <div className="text-[13px] font-semibold text-muted">Vendido hoy</div>
+              <div className="mt-1 font-display text-[34px] font-extrabold tracking-tight">
+                {precioCorto(hoy.vendidoCentavos)}
+              </div>
+              <div className="mt-0.5 text-[12.5px] text-muted">
+                Promedio {precioCorto(hoy.promedioCentavos)} / pedido
+              </div>
+            </article>
+          ) : null}
           <article className="rounded-2xl border border-line bg-surface p-5 celular:p-4">
             <div className="text-[13px] font-semibold text-muted">En preparación</div>
             <div className="mt-1 font-display text-[34px] font-extrabold tracking-tight text-amber">
-              {stats.enPreparacion}
+              {enPreparacion}
             </div>
             <div className="mt-0.5 text-[12.5px] text-muted">Pendientes de cerrar</div>
           </article>
@@ -100,8 +109,10 @@ export default async function InicioAdmin() {
 
         {/* Accesos */}
         <h2 className="mt-6 mb-3 font-display text-[16px] font-bold tracking-tight">Gestión</h2>
-        <div className="grid grid-cols-4 gap-4 celular:grid-cols-2 celular:gap-3">
-          {ACCESOS.map((a) => (
+        <div
+          className={`grid gap-4 celular:grid-cols-2 celular:gap-3 ${esAdmin ? 'grid-cols-4' : 'grid-cols-3'}`}
+        >
+          {accesos.map((a) => (
             <Link
               key={a.href}
               href={a.href}
@@ -118,7 +129,7 @@ export default async function InicioAdmin() {
           ))}
         </div>
 
-        {/* Últimos pedidos (datos de muestra) */}
+        {/* Últimos pedidos */}
         <div className="mt-6 mb-3 flex items-center justify-between">
           <h2 className="font-display text-[16px] font-bold tracking-tight">Últimos pedidos</h2>
           <Link href="/admin/pedidos" className="text-[13px] font-semibold text-olive-700 hover:underline celular:-my-3 celular:py-3">
@@ -133,34 +144,36 @@ export default async function InicioAdmin() {
             <span>Total</span>
             <span>Estado</span>
           </div>
-          {ULTIMOS_PEDIDOS_MUESTRA.map((p, i) => {
-            const badge = ESTADO_BADGE[p.estado];
-            const ultimo = i === ULTIMOS_PEDIDOS_MUESTRA.length - 1;
-            return (
-              <div
+          {ultimos.length === 0 ? (
+            <p className="px-5 py-8 text-center text-[14px] text-muted">
+              Todavía no hay pedidos. Tocá “Tomar pedido” para cargar el primero.
+            </p>
+          ) : (
+            ultimos.map((p) => (
+              <Link
                 key={p.id}
-                className={`grid grid-cols-[80px_1fr_120px_120px_110px] items-center gap-2 px-5 py-3 text-[14px] celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-1 celular:px-4 ${
-                  ultimo ? '' : 'border-b border-line'
-                }`}
+                href={`/admin/pedidos/${p.id}`}
+                className="grid grid-cols-[80px_1fr_120px_120px_110px] items-center gap-2 border-b border-line px-5 py-3 text-[14px] last:border-b-0 hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-1 celular:px-4"
               >
                 <span className="font-bold">#{p.id}</span>
-                <span className="celular:col-start-1 celular:row-start-2">{p.cliente}</span>
-                <span className="text-muted celular:col-start-1 celular:row-start-3 celular:text-[13px]">{p.envio ? 'Envío' : 'Retira'}</span>
-                <span className="font-semibold celular:col-start-2 celular:row-start-2 celular:text-right">{precioCorto(p.totalCentavos)}</span>
+                <span className="celular:col-start-1 celular:row-start-2">{p.clienteNombre ?? 'Mostrador'}</span>
+                <span className="text-muted celular:col-start-1 celular:row-start-3 celular:text-[13px]">
+                  {p.entregaDomicilio ? 'Envío' : 'Retira'}
+                </span>
+                <span className="font-semibold celular:col-start-2 celular:row-start-2 celular:text-right">
+                  {precioCorto(p.totalCentavos)}
+                </span>
                 <span className="celular:col-start-2 celular:row-start-1 celular:text-right">
-                  <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-bold ${badge.clase}`}>
-                    {badge.label}
+                  <span
+                    className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-bold ${ESTADO_BADGE[p.estado]}`}
+                  >
+                    {ESTADO_LABEL[p.estado]}
                   </span>
                 </span>
-              </div>
-            );
-          })}
+              </Link>
+            ))
+          )}
         </div>
-
-        <p className="mt-4 text-[12px] text-muted">
-          Los números y pedidos son datos de muestra: se conectan a la base al construir los pedidos
-          (VO-9), una vez configurada la base (VO-1).
-        </p>
       </div>
     </>
   );

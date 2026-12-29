@@ -1,6 +1,8 @@
 'use client';
 
-import { useMemo, useState, type ComponentProps } from 'react';
+import { useRouter } from 'next/navigation';
+import { useMemo, useState, useTransition, type ComponentProps } from 'react';
+import type { PedidoReporte } from '@/lib/db/reportes';
 import { precioCorto } from '@/lib/dinero';
 import { diaCordoba, horaCordoba } from '@/lib/fechas';
 import {
@@ -10,13 +12,13 @@ import {
   ticketPromedio,
   topProductos,
   totalVendido,
+  ventasPorDia,
   ventasPorOrigen,
   ventasPorRubro,
   ventasPorZona,
 } from '@/lib/reportes/ventas';
-import type { PedidoReporteMuestra } from '../_datos-muestra';
+import { mismoRango, type Rango, type RangosRapidos } from '@/lib/reportes/rango';
 
-type Preset = 'hoy' | 'mes' | 'pasado' | 'custom';
 type Dimension = 'rubro' | 'origen' | 'zona';
 
 const ORIGEN_LABEL: Record<string, string> = {
@@ -31,23 +33,10 @@ function corto(ymd: string): string {
   return `${d}/${m}`;
 }
 
-function hoyISO(): string {
-  return diaCordoba(new Date());
-}
-
-function rangoMesActual(): { desde: string; hasta: string } {
-  const hoy = hoyISO();
-  const [y, m] = hoy.split('-');
-  return { desde: `${y}-${m}-01`, hasta: hoy };
-}
-
-function rangoMesPasado(): { desde: string; hasta: string } {
-  const [y, m] = hoyISO().split('-').map(Number);
-  const anio = m === 1 ? y - 1 : y;
-  const mes = m === 1 ? 12 : m - 1;
-  const mm = String(mes).padStart(2, '0');
-  const ultimo = new Date(anio, mes, 0).getDate(); // último día del mes `mes` (1-based)
-  return { desde: `${anio}-${mm}-01`, hasta: `${anio}-${mm}-${String(ultimo).padStart(2, '0')}` };
+// Mientras se escribe el año a mano, el navegador manda valores válidos pero
+// incompletos ("0202-12-01"): recién se consulta con un año que tenga sentido.
+function rangoCompleto(r: Rango): boolean {
+  return r.desde >= '2020' && r.hasta >= '2020';
 }
 
 function CalendarIcon(props: ComponentProps<'svg'>) {
@@ -67,86 +56,75 @@ function ExportIcon(props: ComponentProps<'svg'>) {
   );
 }
 
-export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) {
-  const inicial = rangoMesActual();
-  const [desde, setDesde] = useState(inicial.desde);
-  const [hasta, setHasta] = useState(inicial.hasta);
-  const [preset, setPreset] = useState<Preset>('mes');
-  const [avisoExport, setAvisoExport] = useState(false);
+// El rango lo maneja la URL (?desde&hasta): cada rango lee sus pedidos del servidor
+// y "Exportar" baja exactamente lo que se está viendo.
+export function PanelReportes({
+  pedidos,
+  rango,
+  rapidos,
+}: {
+  pedidos: PedidoReporte[];
+  rango: Rango;
+  rapidos: RangosRapidos;
+}) {
+  const router = useRouter();
+  const [cargando, iniciarCarga] = useTransition();
   const [dim, setDim] = useState<Dimension>('rubro');
-
-  function aplicarPreset(p: Preset) {
-    setPreset(p);
-    if (p === 'hoy') {
-      const h = hoyISO();
-      setDesde(h);
-      setHasta(h);
-    } else if (p === 'mes') {
-      const r = rangoMesActual();
-      setDesde(r.desde);
-      setHasta(r.hasta);
-    } else if (p === 'pasado') {
-      const r = rangoMesPasado();
-      setDesde(r.desde);
-      setHasta(r.hasta);
-    }
+  // Lo que muestran los campos de fecha: se adelanta a la URL mientras carga el
+  // rango nuevo. Si el rango cambia por otro lado (atrás, atajos), se sincroniza en
+  // el render (patrón de React para un prop que cambió, sin useEffect).
+  const [fechas, setFechas] = useState(rango);
+  const [rangoPrevio, setRangoPrevio] = useState(rango);
+  if (!mismoRango(rango, rangoPrevio)) {
+    setRangoPrevio(rango);
+    setFechas(rango);
   }
 
-  const filtrados = useMemo(
-    () => pedidos.filter((p) => {
-      const d = diaCordoba(p.fecha);
-      return d >= desde && d <= hasta;
-    }),
-    [pedidos, desde, hasta],
-  );
+  function irA(nuevo: Rango) {
+    setFechas(nuevo);
+    if (!nuevo.desde || !nuevo.hasta || !rangoCompleto(nuevo)) return;
+    iniciarCarga(() => {
+      router.push(`/admin/reportes?desde=${nuevo.desde}&hasta=${nuevo.hasta}`, { scroll: false });
+    });
+  }
 
-  const total = totalVendido(filtrados);
-  const cantidad = cantidadVendidos(filtrados);
-  const ticket = ticketPromedio(filtrados);
-  const noCancelados = useMemo(() => filtrados.filter((p) => p.estado !== 'cancelado'), [filtrados]);
+  const { desde, hasta } = rango;
+
+  const total = totalVendido(pedidos);
+  const cantidad = cantidadVendidos(pedidos);
+  const ticket = ticketPromedio(pedidos);
+  const noCancelados = useMemo(() => pedidos.filter((p) => p.estado !== 'cancelado'), [pedidos]);
   const envios = noCancelados.filter((p) => p.entregaDomicilio).length;
   const retiran = noCancelados.length - envios;
-  const pctCancelados = porcentajeCancelados(filtrados);
-  const cancelados = filtrados.length - noCancelados.length;
+  const pctCancelados = porcentajeCancelados(pedidos);
+  const cancelados = pedidos.length - noCancelados.length;
 
   // Top de productos (por cantidad) y horas pico (pedidos por hora del día).
-  const top = useMemo(() => topProductos(filtrados, 5), [filtrados]);
+  const top = useMemo(() => topProductos(pedidos, 5), [pedidos]);
   const maxTop = Math.max(1, ...top.map((p) => p.cantidad));
-  const porHora = useMemo(() => pedidosPorHora(filtrados, horaCordoba), [filtrados]);
+  const porHora = useMemo(() => pedidosPorHora(pedidos, horaCordoba), [pedidos]);
   const maxHora = Math.max(1, ...porHora.map((h) => h.cantidad));
 
   // Desglose por dimensión (rubro / origen / zona), con el origen ya etiquetado.
   const desglose = useMemo(() => {
     if (dim === 'origen') {
-      return ventasPorOrigen(filtrados).map((g) => ({ ...g, clave: ORIGEN_LABEL[g.clave] ?? g.clave }));
+      return ventasPorOrigen(pedidos).map((g) => ({ ...g, clave: ORIGEN_LABEL[g.clave] ?? g.clave }));
     }
-    if (dim === 'zona') return ventasPorZona(filtrados);
-    return ventasPorRubro(filtrados);
-  }, [filtrados, dim]);
+    if (dim === 'zona') return ventasPorZona(pedidos);
+    return ventasPorRubro(pedidos);
+  }, [pedidos, dim]);
   const totalDesglose = Math.max(1, desglose.reduce((acc, g) => acc + g.totalCentavos, 0));
 
-  // Ventas por día (solo no cancelados), ordenadas por fecha.
-  const porDia = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const p of noCancelados) {
-      const d = diaCordoba(p.fecha);
-      map.set(d, (map.get(d) ?? 0) + p.totalCentavos);
-    }
-    return [...map.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
-  }, [noCancelados]);
-  const maxDia = Math.max(1, ...porDia.map(([, v]) => v));
+  const porDia = useMemo(() => ventasPorDia(pedidos, diaCordoba), [pedidos]);
+  const maxDia = Math.max(1, ...porDia.map((d) => d.totalCentavos));
 
-  const filas = useMemo(
-    () => [...filtrados].sort((a, b) => b.fecha.getTime() - a.fecha.getTime()),
-    [filtrados],
-  );
-
-  const presetBtn = (p: Preset, label: string) => (
+  const atajo = (r: Rango, label: string) => (
     <button
       type="button"
-      onClick={() => aplicarPreset(p)}
+      onClick={() => irA(r)}
+      aria-pressed={mismoRango(fechas, r)}
       className={`h-9 rounded-lg px-3.5 font-semibold celular:h-10 celular:flex-1 celular:px-1 ${
-        preset === p ? 'bg-olive-700 text-cream' : 'text-muted hover:bg-cream'
+        mismoRango(fechas, r) ? 'bg-olive-700 text-cream' : 'text-muted hover:bg-cream'
       }`}
     >
       {label}
@@ -162,11 +140,8 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
           <span className="text-[14px] text-muted celular:text-[12px]">Desde</span>
           <input
             type="date"
-            value={desde}
-            onChange={(e) => {
-              setDesde(e.target.value);
-              setPreset('custom');
-            }}
+            value={fechas.desde}
+            onChange={(e) => irA({ ...fechas, desde: e.target.value })}
             className="bg-transparent text-[15px] font-semibold outline-none celular:h-7 celular:w-full celular:min-w-0 celular:text-[16px]"
           />
         </label>
@@ -176,35 +151,31 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
           <span className="text-[14px] text-muted celular:text-[12px]">Hasta</span>
           <input
             type="date"
-            value={hasta}
-            onChange={(e) => {
-              setHasta(e.target.value);
-              setPreset('custom');
-            }}
+            value={fechas.hasta}
+            onChange={(e) => irA({ ...fechas, hasta: e.target.value })}
             className="bg-transparent text-[15px] font-semibold outline-none celular:h-7 celular:w-full celular:min-w-0 celular:text-[16px]"
           />
         </label>
         <div className="ml-1 flex gap-1 rounded-xl border border-line bg-surface p-1 text-[13px] celular:col-span-2 celular:ml-0">
-          {presetBtn('hoy', 'Hoy')}
-          {presetBtn('mes', 'Este mes')}
-          {presetBtn('pasado', 'Mes pasado')}
+          {atajo(rapidos.hoy, 'Hoy')}
+          {atajo(rapidos.mes, 'Este mes')}
+          {atajo(rapidos.pasado, 'Mes pasado')}
         </div>
-        <button
-          type="button"
-          onClick={() => setAvisoExport(true)}
+        <a
+          href={`/admin/reportes/export?desde=${desde}&hasta=${hasta}`}
+          download
           className="ml-auto flex h-12 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-[14px] font-semibold celular:col-span-2 celular:ml-0 celular:justify-center"
         >
           <ExportIcon className="h-5 w-5 text-muted" /> Exportar
-        </button>
+        </a>
       </div>
 
-      {avisoExport && (
-        <p className="mx-7 mb-3 celular:mx-4 rounded-lg border border-line bg-surface px-4 py-2 text-[13px] text-muted">
-          La exportación a Excel se habilita cuando se conecte la base (VO-1).
-        </p>
-      )}
-
-      <div className="no-sb flex-1 overflow-y-auto px-7 pb-7 celular:px-4 celular:pb-6">
+      <div
+        aria-busy={cargando}
+        className={`no-sb flex-1 overflow-y-auto px-7 pb-7 transition-opacity celular:px-4 celular:pb-6 ${
+          cargando ? 'opacity-50' : ''
+        }`}
+      >
         {/* Totales */}
         <div className="grid grid-cols-4 gap-4 celular:grid-cols-2 celular:gap-3">
           <div className="rounded-2xl bg-olive-700 p-5 text-cream celular:col-span-2 celular:p-4">
@@ -225,7 +196,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
           <div className="rounded-2xl border border-line bg-surface p-5 celular:col-span-2 celular:p-4">
             <div className="text-[13px] font-semibold text-muted">Cancelados</div>
             <div className="mt-1 font-display text-[36px] font-extrabold tracking-tight celular:text-[24px]">{pctCancelados}%</div>
-            <div className="mt-0.5 text-[12.5px] text-muted">{cancelados} de {filtrados.length} pedidos</div>
+            <div className="mt-0.5 text-[12.5px] text-muted">{cancelados} de {pedidos.length} pedidos</div>
           </div>
         </div>
 
@@ -243,7 +214,7 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
                   <span className="text-[12.5px] text-muted">por fecha</span>
                 </div>
                 <div className="no-sb flex h-32 items-end gap-2 celular:gap-1 celular:overflow-x-auto">
-                  {porDia.map(([dia, monto]) => (
+                  {porDia.map(({ dia, totalCentavos: monto }) => (
                     <div key={dia} className="flex h-full flex-1 flex-col items-center justify-end gap-1 celular:min-w-[18px]" title={`${corto(dia)}: ${precioCorto(monto)}`}>
                       <div
                         className="w-full rounded-t bg-olive-400"
@@ -366,11 +337,11 @@ export function PanelReportes({ pedidos }: { pedidos: PedidoReporteMuestra[] }) 
                 <span>Entrega</span>
                 <span className="text-right">Total</span>
               </div>
-              {filas.map((p, i) => (
+              {pedidos.map((p, i) => (
                 <div
                   key={p.id}
                   className={`grid grid-cols-[100px_90px_1fr_120px_130px] items-center gap-2 px-5 py-2.5 text-[14px] celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-0.5 celular:px-4 ${
-                    i < filas.length - 1 ? 'border-b border-line' : ''
+                    i < pedidos.length - 1 ? 'border-b border-line' : ''
                   } ${p.estado === 'cancelado' ? 'text-muted line-through' : ''}`}
                 >
                   <span className="contents celular:flex celular:items-baseline celular:gap-2">
