@@ -7,8 +7,7 @@ import type { ZonaInput } from '@/lib/validaciones/zona';
 // queries sueltas (regla de la skill `datos-drizzle`). Mismo patrón que
 // `productos.ts`.
 
-// Vista de zona para el admin. Estructuralmente igual a `ZonaMuestra`, que ya
-// consumen los componentes.
+// Vista de zona para el admin.
 export type ZonaAdmin = Pick<
   typeof zonasEnvio.$inferSelect,
   'id' | 'nombre' | 'costoEnvioCentavos' | 'activa'

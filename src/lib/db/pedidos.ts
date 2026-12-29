@@ -10,9 +10,7 @@ import type { PedidoInput } from '@/lib/validaciones/pedido';
 // rutas y acciones pasan por acá, no arman queries sueltas (regla de la skill
 // `datos-drizzle`). Mismo patrón que `productos.ts`.
 
-// Vista de un pedido con sus líneas para el admin. Espeja `PedidoMuestra` (ambos
-// salen del mismo `$inferSelect`): al asignar el resultado a un prop tipado
-// `PedidoMuestra` en los pages, tsc verifica que no se desalineen.
+// Vista de un pedido con sus líneas para el admin (lista y detalle).
 export type AdicionalDetalleDb = {
   adicionalId: number | null;
   nombre: string;
@@ -47,6 +45,8 @@ export type PedidoConDetalles = Pick<
   | 'creadoEn'
 > & {
   detalles: DetalleDb[];
+  // Nombre de la zona de envío, desde `zonas_envio`. `null` si el pedido se retira.
+  zonaNombre: string | null;
   // Nombres del responsable (quién tomó el pedido) y de quién lo canceló,
   // resueltos desde `usuarios` por `usuario_id`/`cancelado_por` (VO-25). `null` si
   // el pedido no tiene responsable registrado o el usuario fue borrado.
@@ -55,9 +55,10 @@ export type PedidoConDetalles = Pick<
 };
 
 // Fila que devuelve la relational query: el pedido completo + sus detalles, cada
-// uno con sus adicionales. El resultado real es un superconjunto (trae todas las
+// uno con sus adicionales, más el nombre de la zona de envío. El resultado real es un superconjunto (trae todas las
 // columnas), así que es asignable a este tipo.
 type FilaConDetalles = typeof pedidos.$inferSelect & {
+  zonaEnvio: Pick<typeof zonasEnvio.$inferSelect, 'nombre'> | null;
   detalles: (Pick<
     typeof detallesPedido.$inferSelect,
     'nombreProducto' | 'cantidad' | 'precioUnitarioCentavos' | 'subtotalCentavos'
@@ -93,6 +94,7 @@ function aPedidoConDetalles(
     entregadoEn: fila.entregadoEn,
     canceladoEn: fila.canceladoEn,
     creadoEn: fila.creadoEn,
+    zonaNombre: fila.zonaEnvio?.nombre ?? null,
     detalles: fila.detalles.map((d) => ({
       nombreProducto: d.nombreProducto,
       cantidad: d.cantidad,
@@ -125,11 +127,17 @@ async function nombresDeUsuarios(filas: FilaConDetalles[]): Promise<Map<number, 
   return new Map(filasU.map((u) => [u.id, u.nombre]));
 }
 
+// Relaciones que trae la vista de un pedido: líneas, adicionales y zona de envío.
+const CON_DETALLES = {
+  detalles: { orderBy: [asc(detallesPedido.id)], with: { adicionales: true as const } },
+  zonaEnvio: { columns: { nombre: true as const } },
+};
+
 // Lista de pedidos (más nuevos primero), con líneas y adicionales. Es la cola del
 // admin (VO-9).
 export async function listarPedidos(): Promise<PedidoConDetalles[]> {
   const filas = await db.query.pedidos.findMany({
-    with: { detalles: { orderBy: [asc(detallesPedido.id)], with: { adicionales: true } } },
+    with: CON_DETALLES,
     orderBy: [desc(pedidos.creadoEn), desc(pedidos.id)],
   });
   const nombrePorId = await nombresDeUsuarios(filas);
@@ -139,7 +147,7 @@ export async function listarPedidos(): Promise<PedidoConDetalles[]> {
 export async function obtenerPedido(id: number): Promise<PedidoConDetalles | undefined> {
   const fila = await db.query.pedidos.findFirst({
     where: eq(pedidos.id, id),
-    with: { detalles: { orderBy: [asc(detallesPedido.id)], with: { adicionales: true } } },
+    with: CON_DETALLES,
   });
   if (!fila) return undefined;
   const nombrePorId = await nombresDeUsuarios([fila]);

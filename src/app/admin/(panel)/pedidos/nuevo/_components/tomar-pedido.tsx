@@ -9,7 +9,7 @@ import type { FormaPago } from '@/lib/validaciones/pedido';
 import { cerrarPedido, editarPedido, type ResultadoPedido } from '../acciones';
 import type { AdicionalMuestra } from '../../../adicionales/_datos-muestra';
 import type { ProductoMuestra } from '../../../productos/_datos-muestra';
-import type { ZonaMuestra } from '../../_datos-muestra';
+import type { ZonaAdmin } from '@/lib/db/zonas';
 import { rubrosVisibles, type Rubro } from '@/lib/rubros/rubros';
 
 const INICIAL: ResultadoPedido = { estado: 'inicial' };
@@ -76,7 +76,7 @@ export function TomarPedido({
 }: {
   productos: ProductoMuestra[];
   rubros: readonly Rubro[];
-  zonas: ZonaMuestra[];
+  zonas: ZonaAdmin[];
   adicionalesDisponibles: AdicionalMuestra[];
   libreta: ClienteLibreta[];
   modo?: 'nuevo' | 'editar';
