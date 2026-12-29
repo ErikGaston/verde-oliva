@@ -1,10 +1,22 @@
 'use client';
 
-import { useActionState, useRef, useState, type ComponentProps } from 'react';
+import {
+  useActionState,
+  useOptimistic,
+  useRef,
+  useState,
+  useTransition,
+  type ComponentProps,
+} from 'react';
+import type { Adicional } from '@/lib/db/adicionales';
 import { precioCorto } from '@/lib/dinero';
 import { llevarAlFormEnCelular } from '../../_components/llevar-al-form';
-import { guardarAdicional, type ResultadoAdicional } from '../acciones';
-import type { AdicionalMuestra } from '../_datos-muestra';
+import {
+  cambiarActivoAdicional,
+  eliminarAdicional,
+  guardarAdicional,
+  type ResultadoAdicional,
+} from '../acciones';
 
 const estadoInicial: ResultadoAdicional = { estado: 'inicial' };
 
@@ -40,18 +52,56 @@ function PlusIcon(props: ComponentProps<'svg'>) {
   );
 }
 
-export function PanelAdicionales({
-  adicionales,
-}: {
-  adicionales: AdicionalMuestra[];
-}) {
-  const [estado, action, pendiente] = useActionState(
-    guardarAdicional,
-    estadoInicial,
-  );
-  const [editando, setEditando] = useState<AdicionalMuestra | null>(null);
-  const [avisoBaja, setAvisoBaja] = useState<string | null>(null);
+// Lo que se está escribiendo en el form. Los campos son controlados: React limpia los
+// no controlados cuando termina la acción, y se perdería lo escrito si no valida.
+interface Borrador {
+  id: number | null; // null = adicional nuevo
+  nombre: string;
+  precio: string;
+}
+
+const VACIO: Borrador = { id: null, nombre: '', precio: '' };
+
+type Cambio = { tipo: 'activo'; id: number; activo: boolean } | { tipo: 'borrar'; id: number };
+
+function aplicar(lista: Adicional[], cambio: Cambio): Adicional[] {
+  return cambio.tipo === 'borrar'
+    ? lista.filter((a) => a.id !== cambio.id)
+    : lista.map((a) => (a.id === cambio.id ? { ...a, activo: cambio.activo } : a));
+}
+
+export function PanelAdicionales({ adicionales: guardados }: { adicionales: Adicional[] }) {
+  const [estado, action, pendiente] = useActionState(guardarAdicional, estadoInicial);
+  const [borrador, setBorrador] = useState<Borrador>(VACIO);
+  const editando = borrador.id !== null;
+  // Al guardar bien, el form vuelve a "Nuevo" (ajuste en el render, sin useEffect).
+  const [estadoPrevio, setEstadoPrevio] = useState(estado);
+  if (estado !== estadoPrevio) {
+    setEstadoPrevio(estado);
+    if (estado.estado === 'ok') setBorrador(VACIO);
+  }
+
+  // Activar y borrar se ven en el momento; si el servidor los rechaza, vuelven solos.
+  const [adicionales, aplicarOptimista] = useOptimistic(guardados, aplicar);
+  const [, iniciar] = useTransition();
+  const [errorLista, setErrorLista] = useState<string | null>(null);
   const formRef = useRef<HTMLElement>(null);
+
+  function cambiarLista(cambio: Cambio, accion: () => Promise<ResultadoAdicional>) {
+    setErrorLista(null);
+    iniciar(async () => {
+      aplicarOptimista(cambio);
+      try {
+        const resultado = await accion();
+        if (resultado.estado === 'error') setErrorLista(resultado.errores.form ?? null);
+        else if (cambio.tipo === 'borrar') {
+          setBorrador((prev) => (prev.id === cambio.id ? VACIO : prev));
+        }
+      } catch {
+        setErrorLista('No se pudo guardar. Revisá la conexión y probá de nuevo.');
+      }
+    });
+  }
 
   const errores = estado.estado === 'error' ? estado.errores : {};
 
@@ -59,21 +109,22 @@ export function PanelAdicionales({
     <div className="no-sb grid flex-1 grid-cols-[1fr_380px] gap-5 overflow-y-auto px-7 pb-7 celular:grid-cols-1 celular:content-start celular:gap-4 celular:px-4 celular:pb-6">
       {/* Listado de adicionales */}
       <section className="h-fit overflow-hidden rounded-2xl border border-line bg-surface">
-        <div className="grid grid-cols-[1fr_140px_100px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted celular:hidden">
+        <div className="grid grid-cols-[1fr_120px_80px_100px] gap-2 border-b border-line px-5 py-2.5 text-[12px] font-bold uppercase tracking-wide text-muted celular:hidden">
           <span>Adicional</span>
           <span className="text-right">Precio</span>
+          <span className="text-center">Activo</span>
           <span className="text-right">Acciones</span>
         </div>
 
         {adicionales.length === 0 ? (
           <p className="px-5 py-10 text-center text-[15px] text-muted">
-            Todavía no cargaste adicionales.
+            Todavía no cargaste adicionales. Agregá el primero con el formulario.
           </p>
         ) : (
           adicionales.map((a, i) => (
             <div
               key={a.id}
-              className={`grid grid-cols-[1fr_140px_100px] items-center gap-2 px-5 py-3.5 text-[15px] hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto] celular:gap-x-3 celular:gap-y-0.5 celular:px-4 celular:py-3 ${
+              className={`grid grid-cols-[1fr_120px_80px_100px] items-center gap-2 px-5 py-3.5 text-[15px] hover:bg-cream celular:grid-cols-[minmax(0,1fr)_auto_auto] celular:gap-x-3 celular:gap-y-0.5 celular:px-4 celular:py-3 ${
                 i < adicionales.length - 1 ? 'border-b border-line' : ''
               } ${a.activo ? '' : 'opacity-60'}`}
             >
@@ -84,12 +135,33 @@ export function PanelAdicionales({
               <span className="text-right font-display font-bold celular:col-start-1 celular:row-start-2 celular:pl-[30px] celular:text-left">
                 {precioCorto(a.precioCentavos)}
               </span>
-              <span className="flex justify-end gap-1.5 celular:col-start-2 celular:row-start-1 celular:row-span-2">
+              <span className="flex justify-center celular:col-start-2 celular:row-start-1 celular:row-span-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={a.activo}
+                  aria-label={`${a.activo ? 'Desactivar' : 'Activar'} ${a.nombre}`}
+                  onClick={() =>
+                    cambiarLista({ tipo: 'activo', id: a.id, activo: !a.activo }, () =>
+                      cambiarActivoAdicional(a.id, !a.activo),
+                    )
+                  }
+                  className={`flex h-8 w-14 items-center rounded-full p-1 ${
+                    a.activo ? 'justify-end bg-olive-500' : 'justify-start bg-line'
+                  }`}
+                >
+                  <span className="h-6 w-6 rounded-full bg-white shadow" />
+                </button>
+              </span>
+              <span className="flex justify-end gap-1.5 celular:col-start-3 celular:row-start-1 celular:row-span-2">
                 <button
                   type="button"
                   onClick={() => {
-                    setEditando(a);
-                    setAvisoBaja(null);
+                    setBorrador({
+                      id: a.id,
+                      nombre: a.nombre,
+                      precio: precioCorto(a.precioCentavos).replace('$', ''),
+                    });
                     llevarAlFormEnCelular(formRef.current);
                   }}
                   aria-label={`Editar ${a.nombre}`}
@@ -100,9 +172,7 @@ export function PanelAdicionales({
                 <button
                   type="button"
                   onClick={() =>
-                    setAvisoBaja(
-                      `La baja de "${a.nombre}" se habilita cuando se conecte la base (VO-1).`,
-                    )
+                    cambiarLista({ tipo: 'borrar', id: a.id }, () => eliminarAdicional(a.id))
                   }
                   aria-label={`Eliminar ${a.nombre}`}
                   className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-cream celular:h-11 celular:w-11 text-terra"
@@ -114,9 +184,9 @@ export function PanelAdicionales({
           ))
         )}
 
-        {avisoBaja && (
-          <p className="border-t border-line px-5 py-3 text-[13px] text-muted">
-            {avisoBaja}
+        {errorLista && (
+          <p role="alert" className="border-t border-line px-5 py-3 text-[13px] text-terra">
+            {errorLista}
           </p>
         )}
       </section>
@@ -127,6 +197,7 @@ export function PanelAdicionales({
           {editando ? 'Editar adicional' : 'Nuevo adicional'}
         </h2>
         <form action={action} className="mt-4 space-y-4">
+          <input type="hidden" name="id" value={borrador.id ?? ''} readOnly />
           <div>
             <label htmlFor="nombre" className="text-[13px] font-semibold text-muted">
               Nombre del adicional
@@ -134,8 +205,8 @@ export function PanelAdicionales({
             <input
               id="nombre"
               name="nombre"
-              key={`nombre-${editando?.id ?? 'nuevo'}`}
-              defaultValue={editando?.nombre ?? ''}
+              value={borrador.nombre}
+              onChange={(e) => setBorrador((prev) => ({ ...prev, nombre: e.target.value }))}
               placeholder="Ej: Cheddar"
               className="mt-1.5 h-[52px] w-full rounded-xl border border-line bg-cream px-4 text-[16px] outline-none focus:border-olive-400"
             />
@@ -154,10 +225,8 @@ export function PanelAdicionales({
                 id="precio"
                 name="precio"
                 inputMode="numeric"
-                key={`precio-${editando?.id ?? 'nuevo'}`}
-                defaultValue={
-                  editando ? String(Math.round(editando.precioCentavos / 100)) : ''
-                }
+                value={borrador.precio}
+                onChange={(e) => setBorrador((prev) => ({ ...prev, precio: e.target.value }))}
                 placeholder="0"
                 className="flex-1 bg-transparent text-[16px] font-semibold outline-none celular:min-w-0"
               />
@@ -184,15 +253,17 @@ export function PanelAdicionales({
           {editando && (
             <button
               type="button"
-              onClick={() => setEditando(null)}
+              onClick={() => setBorrador(VACIO)}
               className="w-full text-[13px] font-semibold text-muted hover:text-ink celular:h-11"
             >
               Cancelar edición
             </button>
           )}
 
-          {estado.estado === 'pendiente' && (
-            <p className="text-[13px] font-semibold text-olive-700">{estado.mensaje}</p>
+          {errores.form && (
+            <p role="alert" className="text-[13px] font-semibold text-terra">
+              {errores.form}
+            </p>
           )}
         </form>
       </section>

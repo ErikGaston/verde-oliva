@@ -75,6 +75,15 @@ const itemsSoloAdmin: Item[] = [
     ),
   },
   {
+    href: '/admin/adicionales',
+    label: 'Adicionales',
+    icon: (
+      <svg className={ICON} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
+        <path d="M4 13h16M5 13a7 7 0 0 1 14 0M6 17h12M10 9h4M12 7v4" />
+      </svg>
+    ),
+  },
+  {
     href: '/admin/reportes',
     label: 'Reportes',
     icon: (
@@ -169,7 +178,7 @@ function Navegacion({ nombre, rol, alNavegar }: PropsRail & { alNavegar?: () => 
 
   return (
     <>
-      <nav className="flex-1 space-y-1 p-3 text-[15px] font-semibold">
+      <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-3 text-[15px] font-semibold celular:space-y-1">
         {items.map((it) => {
           const esActivo = it.href === activo;
           return (
@@ -178,7 +187,7 @@ function Navegacion({ nombre, rol, alNavegar }: PropsRail & { alNavegar?: () => 
               href={it.href}
               onClick={alNavegar}
               aria-current={esActivo ? 'page' : undefined}
-              className={`flex h-12 items-center gap-3 rounded-xl px-4 ${
+              className={`flex h-11 items-center gap-3 rounded-xl px-4 celular:h-12 ${
                 esActivo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
               }`}
             >
@@ -199,7 +208,7 @@ function Navegacion({ nombre, rol, alNavegar }: PropsRail & { alNavegar?: () => 
                   href={it.href}
                   onClick={alNavegar}
                   aria-current={esActivo ? 'page' : undefined}
-                  className={`flex h-12 items-center gap-3 rounded-xl px-4 ${
+                  className={`flex h-11 items-center gap-3 rounded-xl px-4 celular:h-12 ${
                     esActivo ? 'bg-cream text-olive-800' : 'hover:bg-white/5'
                   }`}
                 >
@@ -243,7 +252,9 @@ function Navegacion({ nombre, rol, alNavegar }: PropsRail & { alNavegar?: () => 
 export function RailAdmin({ nombre, rol }: PropsRail) {
   return (
     <>
-      <aside className="flex w-[216px] shrink-0 flex-col bg-olive-800 text-cream/90 celular:hidden">
+      {/* Con todos los ítems del administrador entra justo en los 768 px de la POS; si la
+          ventana es más baja, los links se deslizan y el usuario queda siempre a la vista. */}
+      <aside className="sticky top-0 flex h-dvh w-[216px] shrink-0 flex-col bg-olive-800 text-cream/90 celular:hidden">
         <div className="border-b border-white/10 px-5 py-5">
           <Marca />
         </div>

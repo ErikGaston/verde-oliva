@@ -7,7 +7,7 @@ import { subtotalLinea, totalPedido } from '@/lib/pedidos/calculo';
 import { calcularVuelto, pagoSuficiente } from '@/lib/pedidos/vuelto';
 import type { FormaPago } from '@/lib/validaciones/pedido';
 import { cerrarPedido, editarPedido, type ResultadoPedido } from '../acciones';
-import type { AdicionalMuestra } from '../../../adicionales/_datos-muestra';
+import type { Adicional } from '@/lib/db/adicionales';
 import type { ProductoAdmin } from '@/lib/db/productos';
 import type { ZonaAdmin } from '@/lib/db/zonas';
 import { rubrosVisibles, type Rubro } from '@/lib/rubros/rubros';
@@ -77,7 +77,7 @@ export function TomarPedido({
   productos: ProductoAdmin[];
   rubros: readonly Rubro[];
   zonas: ZonaAdmin[];
-  adicionalesDisponibles: AdicionalMuestra[];
+  adicionalesDisponibles: Adicional[];
   libreta: ClienteLibreta[];
   modo?: 'nuevo' | 'editar';
   pedidoId?: number;
@@ -187,7 +187,7 @@ export function TomarPedido({
 
   // Tilda/destilda un adicional en una línea (VO-27). El adicional aplica a toda
   // la línea (todas sus unidades); el precio se suma por unidad en el cálculo.
-  function alternarAdicional(lineaId: number, adic: AdicionalMuestra) {
+  function alternarAdicional(lineaId: number, adic: Adicional) {
     setItems((prev) =>
       prev.map((i) => {
         if (i.id !== lineaId) return i;
