@@ -54,6 +54,10 @@ avisá y corregilo, no improvises.
     del Postgres** en Railway (riesgo aceptado por Erik). Detalle en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md) §5.
   - ✅ Alertas (gratis) — hechas (29/12): Railway avisa por mail si un deploy falla o el servicio crashea;
     **UptimeRobot** (cuenta de Erik) pingea `somosverdeoliva.com.ar` cada 5 min y avisa por mail. §6 del mismo doc.
+  - 🟡 **Sentry** (errores de código en vivo, gratis) — código integrado y validado en `development` (30/12):
+    org `proyectos-prod` + proyecto `verde-oliva`, solo-errores, **sin datos personales** (`dataCollection` off).
+    **Falta** para que capture errores reales: deployar a `production` + cargar `NEXT_PUBLIC_SENTRY_DSN` en Railway
+    (lo decide Erik; el deploy arrastra todo lo de `development` + migración `0008`). Detalle en §6 del mismo doc.
 - **Datos reales que faltan (los cargan Erik/Gabi desde el admin; no se inventan):**
   - **Zonas de envío con su costo** (`/admin/zonas`). Sin zonas, el menú público toma el envío "a confirmar".
   - **Monto mínimo de pedido** (`/admin/configuracion`). En 0 = sin mínimo.

@@ -1,6 +1,6 @@
 # Infraestructura y seguridad
 
-> **Última revisión:** 2026-12-29
+> **Última revisión:** 2026-12-30
 
 Dónde corre Verde Oliva, cómo está el dominio/DNS/email, y el estado de seguridad de la app.
 Complementa [arquitectura.md](arquitectura.md) (stack) e [instalacion-y-ejecucion.md](instalacion-y-ejecucion.md)
@@ -141,5 +141,17 @@ la red interna de Railway.
   HTTP sobre `https://somosverdeoliva.com.ar`, chequeo cada **5 min**, alerta por **email**. Detecta
   caídas que Railway no ve (DNS, dominio, error general) aunque el servicio figure "online".
   Panel: `dashboard.uptimerobot.com`.
-- **Diferido / mejoras:** **Sentry** (errores de código en runtime; toca el código + servicio externo);
-  **webhook de Railway a Telegram/Discord** para aviso **instantáneo** al celular en vez de mail.
+- **Errores de código en vivo → Sentry** (plan gratuito Developer). Organización `proyectos-prod`
+  (de Erik, separada de otros proyectos), proyecto `verde-oliva`. SDK `@sentry/nextjs` integrado en
+  el código (`src/instrumentation*.ts`, `src/sentry.server.config.ts`, `next.config.ts`,
+  `src/app/global-error.tsx`). Configurado **solo errores**: sin performance ni grabación de sesiones,
+  para no gastar la cuota (5.000 errores/mes). **No recolecta datos personales** (`dataCollection`
+  todo en false, en `src/lib/sentry-pii.ts`): el error llega con mensaje y stacktrace, pero sin
+  valores de variables, cuerpos de request, cookies, headers ni datos de la base — Ley 25.326. Se
+  activa solo si existe la env var `NEXT_PUBLIC_SENTRY_DSN` (sin ella no se inicializa, así dev no
+  gasta cuota). **Estado (30/12):** integrado y validado en `development` (tsc/lint/build/tests OK);
+  **falta** deployar a producción y cargar `NEXT_PUBLIC_SENTRY_DSN` en Railway para que capture los
+  errores reales. El DSN es público (va al bundle del cliente), no es un secreto. No subimos source
+  maps (sin `authToken`): los stacktraces de prod quedan sobre el código minificado — mejora opcional.
+- **Diferido / mejoras:** **webhook de Railway a Telegram/Discord** para aviso **instantáneo** al
+  celular en vez de mail.
