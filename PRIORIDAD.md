@@ -36,9 +36,10 @@ avisá y corregilo, no improvises.
   documentadas para después las de valor medio (VO-39…43) y las decisiones grandes (VO-44/45, en
   [decisiones/README.md](docs/decisiones/README.md) D12/D13). **La descripción de producto ya existía** — se
   carga desde el admin, no es código.
-- **Producción al día (29/12).** `production` tiene todo `development` hasta `6eaca06` (PR #30): el trabajo
-  del 29/12 **y los 2 fixes de seguridad**. Deploy en Railway **ACTIVE y verificado** (admin y menú cargan en vivo).
-  `production` solo se publica con pedido explícito de Erik.
+- **Producción al día (30/12).** El 29/12 `production` quedó con el trabajo de ese día + los 2 fixes de
+  seguridad (hasta `6eaca06`, PR #30, deploy ACTIVE y verificado). **El 30/12 Erik publicó VO-36/37/38 + el
+  logo clickeable** (tip `788061f`; incluye `0bd3752`/`0f3246a`). **Sentry todavía NO está en `production`**
+  (sus 2 commits son posteriores, solo en `development`). `production` solo se publica con pedido explícito de Erik.
 - **Al traer `development`:** correr `npm run db:migrate` en la base de desarrollo (por la 0008, ya en prod).
 - **Qué sigue, en orden:**
   1. **Ver el admin y el menú en un celular y en la POS reales** (VO-33 y lo del 29/12): se probó la lógica
@@ -562,3 +563,13 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   VO-38 repetir último pedido), **documentar los de valor medio** (VO-39…43) para hacerlos por prioridad, y dejar
   los **grandes como decisión** (VO-44 facturación ARCA, VO-45 estados+aviso al cliente → D12/D13 en decisiones).
   Al revisar el código se encontró que **la descripción de producto ya estaba hecha** end-to-end (no se rehace).
+- **2026-12-30** — **VO-36/37/38 ✅** [3e2440], `788061f`: construidas las 3 mejoras de la Fase 1.d en el menú
+  público — **nota por ítem** (viaja bajo su ítem en el mensaje de WhatsApp), **confirmación del envío** ("abrí
+  WhatsApp y apretá Enviar" + reabrir el link) y **repetir último pedido** (se guarda en el navegador, sin base ni
+  datos personales; rearma con los precios de hoy). `src/lib/ultimo-pedido.ts` nuevo + cambios en `carrito.ts`/
+  `whatsapp.ts`/`menu-publico.tsx`. Verificadas end-to-end en Chrome contra Neon-dev. `tsc`/`lint`/`build` ✓ (0/0),
+  218 tests (+6). Pusheadas a `development`. **Falta** solo verlas en un celular real, como el resto de la cara pública.
+- **2026-12-30** — **Deploy a `production` (Erik)**: Erik publicó a producción VO-36/37/38 + el logo clickeable; el
+  tip de `production` quedó en `788061f`. **Sentry** (integrado después por otra sesión, `05adcae`/`ff06b24`) quedó
+  solo en `development` — su publicación a `production` sigue pendiente de decisión de Erik (deploy + cargar
+  `NEXT_PUBLIC_SENTRY_DSN` en Railway).
