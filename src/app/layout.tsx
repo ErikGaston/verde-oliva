@@ -17,7 +17,7 @@ const spaceGrotesk = Space_Grotesk({
 
 const TITULO = "Verde Oliva — Casa de comidas en Villa Parque Santa Ana, Córdoba";
 const DESCRIPCION =
-  "Casa de comidas en Villa Parque Santa Ana, Córdoba: lomos, pizzas, empanadas y papas recién hechos cada noche. Armá tu pedido y enviálo por WhatsApp. Pagás al recibir.";
+  "Casa de comidas en Villa Parque Santa Ana, Córdoba: lomos, pizzas, empanadas y papas recién hechos día y noche. Armá tu pedido y enviálo por WhatsApp. Pagás al recibir.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
