@@ -1,16 +1,30 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState, type ReactNode } from "react";
+import {
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
 import {
   agregarItem,
   alternarAdicional,
   cambiarCantidad,
+  cambiarNota,
+  reconstruirCarrito,
+  serializarCarrito,
   subtotalItemCentavos,
   totalCarritoCentavos,
   type AdicionalCarrito,
   type ItemCarrito,
 } from "@/lib/carrito";
+import {
+  borrarUltimoPedido,
+  guardarUltimoPedido,
+  leerUltimoPedidoCrudo,
+  parsearCarritoGuardado,
+} from "@/lib/ultimo-pedido";
 import { precioCorto } from "@/lib/dinero";
 import { construirLinkWhatsApp, type PedidoWhatsApp } from "@/lib/whatsapp";
 import {
@@ -24,6 +38,10 @@ import type { EstadoAtencion, HorarioSemanal } from "@/lib/horarios";
 import { BannerCerrado, EstadoBadge } from "./estado-local";
 
 type TipoEntrega = "envio" | "retira";
+
+// El último pedido se lee una vez al montar (localStorage no "cambia" solo);
+// por eso el subscribe de useSyncExternalStore no necesita notificar nada.
+const suscribirNada = () => () => {};
 
 interface LocalConfig {
   nombre: string;
@@ -65,6 +83,16 @@ export default function MenuPublico({
   const [direccion, setDireccion] = useState("");
   const [horario, setHorario] = useState("");
   const [notas, setNotas] = useState("");
+
+  // Repetir el último pedido (VO-38). Se lee de localStorage con
+  // useSyncExternalStore: en el server no hay localStorage (devuelve null, sin
+  // romper la hidratación) y no hace falta setear estado en un effect.
+  const crudoUltimo = useSyncExternalStore(
+    suscribirNada,
+    leerUltimoPedidoCrudo,
+    () => null,
+  );
+  const [descartado, setDescartado] = useState(false);
 
   const envio = resolverEnvio(entrega === "envio", zonas, zonaId);
   const total = totalCarritoCentavos(carrito, envio.costoCentavos);
@@ -110,6 +138,7 @@ export default function MenuPublico({
         cantidad: i.cantidad,
         precioUnitarioCentavos: i.precioUnitarioCentavos,
         adicionales: i.adicionales,
+        nota: i.nota,
       })),
       totalCentavos: total,
       entrega,
@@ -140,6 +169,22 @@ export default function MenuPublico({
     local.whatsapp,
   ]);
 
+  // El pedido guardado, rearmado contra el menú de hoy. Solo se ofrece si el
+  // carrito está vacío y no se descartó la sugerencia en esta sesión.
+  const guardadoUltimo = parsearCarritoGuardado(crudoUltimo);
+  const itemsSugeridos =
+    guardadoUltimo && !descartado && carrito.length === 0
+      ? reconstruirCarrito(guardadoUltimo.items, productos, adicionales)
+      : [];
+  const sugerencia =
+    itemsSugeridos.length > 0 && guardadoUltimo
+      ? {
+          items: itemsSugeridos,
+          entrega: guardadoUltimo.entrega,
+          zonaId: guardadoUltimo.zonaId,
+        }
+      : null;
+
   const agregar = (p: ProductoMenu) =>
     setCarrito((c) =>
       agregarItem(c, {
@@ -152,6 +197,25 @@ export default function MenuPublico({
     setCarrito((c) => cambiarCantidad(c, id, cantidad));
   const alternar = (id: number, adicional: AdicionalCarrito) =>
     setCarrito((c) => alternarAdicional(c, id, adicional));
+  const anotar = (id: number, nota: string) =>
+    setCarrito((c) => cambiarNota(c, id, nota));
+
+  // VO-38: al mandar el pedido, se guarda en el navegador para poder repetirlo.
+  const guardarParaRepetir = () =>
+    guardarUltimoPedido({ items: serializarCarrito(carrito), entrega, zonaId });
+
+  const repetirUltimo = () => {
+    if (!sugerencia) return;
+    setCarrito(sugerencia.items);
+    setEntrega(sugerencia.entrega);
+    setZonaId(sugerencia.zonaId);
+    setDescartado(true);
+  };
+
+  const descartarSugerencia = () => {
+    borrarUltimoPedido();
+    setDescartado(true);
+  };
 
   return (
     <>
@@ -246,6 +310,16 @@ export default function MenuPublico({
           <BannerCerrado horarios={local.horarios} cerradoHoy={local.cerradoHoy} inicial={local.estado} />
         </div>
 
+        {sugerencia ? (
+          <div className="mx-auto max-w-md lg:max-w-6xl lg:px-6">
+            <RepetirBanner
+              cantidad={sugerencia.items.reduce((a, i) => a + i.cantidad, 0)}
+              onRepetir={repetirUltimo}
+              onDescartar={descartarSugerencia}
+            />
+          </div>
+        ) : null}
+
         <div className="mx-auto max-w-md lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8 lg:px-6">
           <main className="px-4 pb-40 pt-2 lg:px-0 lg:pb-16">
           {grupos.length === 0 ? (
@@ -268,6 +342,7 @@ export default function MenuPublico({
                       onAgregar={() => agregar(p)}
                       onCambiar={(n) => cambiar(p.id, n)}
                       onAdicional={(a) => alternar(p.id, a)}
+                      onNota={(nota) => anotar(p.id, nota)}
                     />
                   ))}
                 </div>
@@ -400,6 +475,7 @@ export default function MenuPublico({
           onNotas={setNotas}
           faltantes={faltantes}
           linkWhatsApp={linkWhatsApp}
+          onEnviar={guardarParaRepetir}
           onCerrar={() => setCheckoutAbierto(false)}
         />
       ) : null}
@@ -430,6 +506,7 @@ function CheckoutSheet({
   onNotas,
   faltantes,
   linkWhatsApp,
+  onEnviar,
   onCerrar,
 }: {
   items: ItemCarrito[];
@@ -454,8 +531,12 @@ function CheckoutSheet({
   onNotas: (v: string) => void;
   faltantes: string[];
   linkWhatsApp: string | null;
+  onEnviar: () => void;
   onCerrar: () => void;
 }) {
+  // VO-37: tras abrir WhatsApp, se muestra el aviso de "apretá Enviar" porque el
+  // wa.me solo deja el mensaje escrito, no lo manda.
+  const [enviado, setEnviado] = useState(false);
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center lg:items-center"
@@ -568,11 +649,17 @@ function CheckoutSheet({
             </div>
           </div>
 
-          {linkWhatsApp ? (
+          {enviado && linkWhatsApp ? (
+            <ConfirmacionEnvio link={linkWhatsApp} onListo={onCerrar} />
+          ) : linkWhatsApp ? (
             <a
               href={linkWhatsApp}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={() => {
+                onEnviar();
+                setEnviado(true);
+              }}
               className="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-wa px-5 text-[15px] font-bold text-white shadow-lg transition active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-waink"
             >
               <IconWhatsApp />
@@ -701,6 +788,9 @@ function ListaItems({ items, className }: { items: ItemCarrito[]; className: str
                 + {i.adicionales.map((a) => a.nombre).join(", ")}
               </span>
             ) : null}
+            {i.nota ? (
+              <span className="block text-[12px] italic text-muted">✎ {i.nota}</span>
+            ) : null}
           </span>
           <span className="shrink-0 font-display font-bold">
             {precioCorto(subtotalItemCentavos(i))}
@@ -817,6 +907,7 @@ function ProductoCard({
   onAgregar,
   onCambiar,
   onAdicional,
+  onNota,
 }: {
   producto: ProductoMenu;
   item: ItemCarrito | undefined;
@@ -824,6 +915,7 @@ function ProductoCard({
   onAgregar: () => void;
   onCambiar: (cantidad: number) => void;
   onAdicional: (adicional: AdicionalCarrito) => void;
+  onNota: (nota: string) => void;
 }) {
   const cantidad = item?.cantidad ?? 0;
   const enCarrito = cantidad > 0;
@@ -899,7 +991,119 @@ function ProductoCard({
           onAdicional={onAdicional}
         />
       ) : null}
+
+      {item ? <NotaItem item={item} onNota={onNota} /> : null}
     </article>
+  );
+}
+
+// Aclaración del cliente para un ítem (VO-36): aparece cuando el producto está en
+// el pedido. Va al mensaje de WhatsApp debajo de su ítem.
+function NotaItem({
+  item,
+  onNota,
+}: {
+  item: ItemCarrito;
+  onNota: (nota: string) => void;
+}) {
+  const [abierto, setAbierto] = useState(Boolean(item.nota));
+  return (
+    <div className="mt-2 border-t border-line pt-1">
+      {abierto ? (
+        <input
+          type="text"
+          value={item.nota ?? ""}
+          onChange={(e) => onNota(e.target.value)}
+          maxLength={120}
+          placeholder="Aclaración: sin cebolla, bien cocida…"
+          aria-label={`Aclaración para ${item.nombre}`}
+          className="h-11 w-full rounded-lg border border-line bg-cream px-3 text-[13.5px] text-ink outline-none transition placeholder:text-muted focus:border-olive-400 focus:ring-2 focus:ring-olive-500"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={() => setAbierto(true)}
+          className="flex min-h-11 w-full items-center text-left text-[13px] font-semibold text-olive-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500"
+        >
+          ✎ Agregar una aclaración
+        </button>
+      )}
+    </div>
+  );
+}
+
+// Oferta de rearmar el último pedido (VO-38). Solo aparece si hay uno guardado en
+// el navegador y el carrito está vacío.
+function RepetirBanner({
+  cantidad,
+  onRepetir,
+  onDescartar,
+}: {
+  cantidad: number;
+  onRepetir: () => void;
+  onDescartar: () => void;
+}) {
+  return (
+    <div className="mt-3 flex items-center gap-2.5 rounded-2xl border border-olive-200 bg-olive-50 px-4 py-3">
+      <div className="min-w-0 flex-1">
+        <p className="text-[14px] font-semibold text-ink">¿Repetir tu último pedido?</p>
+        <p className="text-[12.5px] text-muted">
+          {cantidad} {cantidad === 1 ? "ítem" : "ítems"} · con los precios de hoy
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onRepetir}
+        className="h-10 shrink-0 rounded-xl bg-olive-700 px-4 text-[13.5px] font-bold text-cream transition active:scale-[.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-800"
+      >
+        Repetir
+      </button>
+      <button
+        type="button"
+        onClick={onDescartar}
+        aria-label="Descartar"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted transition hover:bg-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500"
+      >
+        <IconCerrar />
+      </button>
+    </div>
+  );
+}
+
+// Tras tocar "Pedir por WhatsApp" se abre WhatsApp con el mensaje escrito, pero el
+// cliente todavía tiene que apretar Enviar: este aviso lo deja claro (VO-37).
+function ConfirmacionEnvio({
+  link,
+  onListo,
+}: {
+  link: string;
+  onListo: () => void;
+}) {
+  return (
+    <div className="rounded-2xl border border-olive-200 bg-olive-50 p-4 text-center">
+      <p className="text-[14.5px] font-bold text-ink">
+        Abrí WhatsApp y apretá <span className="text-wa">Enviar</span>
+      </p>
+      <p className="mx-auto mt-1 max-w-[280px] text-[12.5px] leading-snug text-muted">
+        Tu pedido queda escrito en el chat. Recién nos llega cuando lo mandás.
+      </p>
+      <a
+        href={link}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-wa px-5 text-[14px] font-bold text-white shadow-lg transition active:scale-[.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-waink"
+      >
+        <IconWhatsApp />
+        Volver a abrir WhatsApp
+      </a>
+      <button
+        type="button"
+        onClick={onListo}
+        className="mt-2 h-11 w-full rounded-2xl border border-line bg-surface px-5 text-[14px] font-semibold text-ink transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-olive-500"
+      >
+        Listo, lo mandé
+      </button>
+    </div>
   );
 }
 

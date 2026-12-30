@@ -93,6 +93,21 @@ test('los adicionales van debajo de su ítem y suman por unidad', () => {
   assert.match(msg, /• 2x Lomito completo — \$18\.000\n {3}\+ Cheddar \(\$500 c\/u\)/);
 });
 
+test('la nota del ítem va debajo del ítem (VO-36)', () => {
+  const msg = construirMensajePedido({
+    items: [
+      {
+        nombre: 'Milanesa napolitana',
+        cantidad: 1,
+        precioUnitarioCentavos: 900000,
+        nota: 'sin cebolla',
+      },
+    ],
+    totalCentavos: 900000,
+  });
+  assert.match(msg, /• 1x Milanesa napolitana — \$9\.000\n {3}✎ sin cebolla/);
+});
+
 test('sin zona, el envío va a confirmar y el total aclara que no lo incluye', () => {
   const msg = construirMensajePedido({ ...pedidoBase, entrega: 'envio', direccion: 'San Martín 123' });
   assert.match(msg, /Envío: a confirmar/);
