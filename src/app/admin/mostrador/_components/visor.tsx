@@ -175,7 +175,7 @@ function SlideQr({
         </div>
       </div>
       <div className="font-display text-[clamp(20px,3vw,40px)] font-semibold text-olive-300">
-        Recién hecho cada día
+        Recién hecho día y noche
       </div>
       <div className="flex max-w-[min(760px,86vw)] items-center gap-[clamp(16px,2vw,28px)] rounded-[22px] bg-cream p-[clamp(16px,2vw,26px)] text-ink shadow-2xl">
         <div

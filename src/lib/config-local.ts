@@ -29,7 +29,7 @@ export const LOCAL = {
   repartoTexto: 'Reparto a zonas cercanas', // EJEMPLO
   // Frase de presentación (reescrita 23/12/2026: la marca se autodefine "Casa de
   // comidas" en la caja; "rotisería de barrio" quedaba pobretón).
-  tagline: 'Casa de comidas. Lomos, pizzas, empanadas y papas, recién hechos cada día.',
+  tagline: 'Casa de comidas. Lomos, pizzas, empanadas y papas, recién hechos día y noche.',
   // Detalle extra del horario (no derivable del schedule). EJEMPLO.
   horarioDetalle: 'Cocina hasta las 00:15', // EJEMPLO
   // Horario estructurado (ver arriba). El "¿abierto ahora?" se calcula con
