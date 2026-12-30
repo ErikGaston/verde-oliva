@@ -12,6 +12,8 @@ export interface ItemPedidoWhatsApp {
   precioUnitarioCentavos: number;
   /** Adicionales del ítem: se suman a cada unidad (VO-27). */
   adicionales?: { nombre: string; precioCentavos: number }[];
+  /** Aclaración del cliente para este ítem (VO-36): "sin cebolla". */
+  nota?: string;
 }
 
 export type TipoEntrega = 'retira' | 'envio';
@@ -40,6 +42,7 @@ export function construirMensajePedido(pedido: PedidoWhatsApp): string {
     for (const a of item.adicionales ?? []) {
       lineas.push(`   + ${a.nombre} (${precioCorto(a.precioCentavos)}${item.cantidad > 1 ? ' c/u' : ''})`);
     }
+    if (item.nota) lineas.push(`   ✎ ${item.nota}`);
   }
 
   // Entrega + datos de contacto que carga el cliente.

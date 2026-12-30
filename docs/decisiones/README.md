@@ -1,6 +1,6 @@
 # Registro de decisiones
 
-> **Última revisión:** 2026-12-21
+> **Última revisión:** 2026-12-30
 
 El **porqué** de las decisiones de diseño del proyecto, para no rediscutirlas de memoria. Formato
 liviano (una decisión por entrada: contexto, qué se decidió, por qué, alternativas descartadas). Si
@@ -151,9 +151,49 @@ La pantalla de pedidos no es solo alta: el operador puede **ver/buscar, editar, 
 - **Por qué:** borrar pedidos viejos falsea los reportes; el estado `cancelado` ya está en el enum del
   schema, así que no cuesta nada hacerlo bien.
 
+## D12 — Facturación electrónica ARCA (CAE) ligada a la venta
+**30/12/2026 · A definir** — origen: benchmark del 30/12 (ver [`PRIORIDAD.md`](../../PRIORIDAD.md) Fase 1.d, VO-44)
+
+Todos los POS gastronómicos argentinos relevados (Fudo, Bistrosoft, YoFacturo, bcnsoft) **facturan**
+(emiten comprobante con CAE de ARCA/AFIP) ligado a la venta. Verde Oliva **no factura**: es el único
+"piso" pesado que le falta frente a esos sistemas.
+
+- **La decisión previa es de negocio, no técnica:** ¿el local **factura**, o trabaja informal / con un
+  controlador fiscal aparte? Si no factura, esto **no va**. **Pendiente de confirmar con Erik/Gabi.**
+- **Si va, es esfuerzo GRANDE:** integrar el web service de ARCA (WSFE), punto(s) de venta, tipos de
+  comprobante (B/C según condición), numeración, contingencia y guardado del CAE. Toca el cierre del
+  pedido y el modelo de datos.
+- **Fuentes (consultadas 30/12/2026):** fu.do; yo-facturo.com/sistema-para-restaurantes;
+  getapp.com/sales-software/a/bcnsoft; capterra.in/software/1109312/Bistrosoft.
+- **Estado:** no se arranca sin la definición de negocio.
+
+## D13 — Estados del pedido + aviso al cliente por WhatsApp
+**30/12/2026 · A definir** — origen: benchmark del 30/12 (ver [`PRIORIDAD.md`](../../PRIORIDAD.md) Fase 1.d, VO-45)
+
+Las mejores apps de pedido (Whapido/ex-Pedix, PedidosYa) avisan al cliente el **estado** de su pedido
+(recibido → en preparación → listo / en camino → entregado). En el modelo `wa.me` de VO el pedido
+"desaparece" una vez enviado: el cliente no sabe si lo vieron ni cuándo llega. Es la **apuesta
+diferencial** del benchmark, pero choca con dos definiciones:
+
+- **Privacidad / arquitectura (D4):** hoy **la web pública no guarda nada** (minimización de datos
+  personales). Un seguimiento para el cliente obliga a persistir el pedido con una identidad consultable
+  o a ligarlo al que carga el operador. Hay que decidir si se relaja D4 y cómo (p. ej. una página de
+  estado por ID de pedido que el operador actualiza a mano desde el admin, sin exponer datos de otros).
+- **Aviso automático = costo:** mandar el aviso por WhatsApp **automáticamente** necesita la **API de
+  WhatsApp Business** (costo y setup), lo que D4 justamente evitó. Alternativa barata: el operador
+  manda el aviso a mano, o solo hay página de estado sin push.
+- **Esfuerzo GRANDE** en cualquier variante con persistencia.
+- **Fuentes (consultadas 30/12/2026):** whapido.app; apps.apple.com/.../pedidosya; mercadopago.com.ar
+  /developers/.../mp-delivery; investigación UX de baymard.com/industries/food-delivery-and-takeout-ux.
+- **Estado:** no se arranca sin decidir (a) si se relaja la regla de no guardar datos del público y
+  cómo, y (b) aviso automático (API, con costo) vs a mano / solo página de estado.
+
 ---
 
 ## Decisiones que faltan tomar (A definir)
 
 - **Detalle técnico de la impresión** (CSS de navegador vs agente/puente local) — la dirección ya está
   decidida (D6).
+- **D12 — ¿el local factura?** (facturación ARCA, VO-44). Decisión de negocio previa a cualquier código.
+- **D13 — seguimiento del pedido al cliente** (VO-45): si se relaja la regla de no guardar datos del
+  público y cómo, y si el aviso va por API de WhatsApp (con costo) o a mano / solo página de estado.

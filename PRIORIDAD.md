@@ -1,6 +1,6 @@
 # PRIORIDAD — Verde Oliva
 
-> **Última revisión:** 2026-12-29
+> **Última revisión:** 2026-12-30
 
 La **lista única** de qué se hace y en qué orden (regla `.claude/rules/04-prioridad.md`). No hay otra.
 Se lee al empezar una sesión de trabajo y se actualiza antes de terminar.
@@ -18,7 +18,7 @@ para navegarlos). Los tickets sin pantalla (entorno, seed, impresión, deploy) n
 
 ---
 
-## ▶ Empezá por acá — estado al 2026-12-29
+## ▶ Empezá por acá — estado al 2026-12-30
 
 **Si abrís una sesión de Verde Oliva, leé este bloque primero.** Es la única fuente de "qué sigue":
 no deduzcas el próximo paso del código ni de otro doc. Si algo acá quedó viejo, es un bug de proceso —
@@ -29,6 +29,13 @@ avisá y corregilo, no improvises.
 - **Código:** todas las pantallas leen y guardan datos reales. **No queda ninguna con datos de muestra ni
   en stub.** El 29/12 se cerraron en `development` VO-3, VO-4, VO-12, VO-14/15/16, VO-21, VO-22, VO-23,
   VO-27, VO-28, VO-32, VO-34 y VO-35 (qué se hizo y con qué commit, en las tablas y en el registro de cambios).
+- **Benchmark (30/12):** se comparó VO contra software de gestión gastronómica AR (Fudo, Bistrosoft, etc.) y
+  contra el pedido online de locales chicos (Whapido/ex-Pedix, PedidosYa, catálogo de WhatsApp). Salió una
+  **Fase 1.d** (abajo) con mejoras priorizadas por esfuerzo/valor. **Hechos** los 3 rápidos (VO-36/37/38,
+  30/12, verificados en Chrome; falta solo verlos en un celular real como el resto de la cara pública);
+  documentadas para después las de valor medio (VO-39…43) y las decisiones grandes (VO-44/45, en
+  [decisiones/README.md](docs/decisiones/README.md) D12/D13). **La descripción de producto ya existía** — se
+  carga desde el admin, no es código.
 - **Producción al día (29/12).** `production` tiene todo `development` hasta `6eaca06` (PR #30): el trabajo
   del 29/12 **y los 2 fixes de seguridad**. Deploy en Railway **ACTIVE y verificado** (admin y menú cargan en vivo).
   `production` solo se publica con pedido explícito de Erik.
@@ -128,6 +135,34 @@ Detalle en [`docs/producto/modulos.md`](docs/producto/modulos.md) § 11. ~2-3 d�
 | **VO-29** | Empleados: entidad `empleado` + ABM (nombre, activo, **PIN de 4 dígitos** hasheado; vínculo opcional a `usuario`). | ~0.5 día | VO-4 | — (diseñar con `/feature`) | ✅ [eefc99] persistencia real + **verificada en Chrome** (28/12): capa `db/empleados.ts` (nunca expone `pinHash`, join a usuarios), Server Actions con `auth()` + rol admin, **PIN hasheado con bcrypt** (opcional en edición), baja bloqueada si tiene fichajes. Entidad+ABM+migración 0004 por [ce3654]. **Patrón VO-13.** · [feat](docs/features/019-empleados-abm/00-encuadre.md) |
 | **VO-30** | Fichaje: pantalla en el POS (seleccionar nombre **+ PIN de 4 dígitos** → Entrada/Salida); `empleado.pin_hash` hasheado; guarda marcas crudas; deriva jornadas. **Admin corrige** marcas. | ~1 día | VO-29 | — (diseñar con `/feature`) | ✅ [eefc99] persiste + **verificado en Chrome** (28/12): capa `db/fichajes.ts` (última marca por `DISTINCT ON`), **PIN verificado con `bcrypt.compare`**, el **servidor decide entrada/salida** por la última marca (no confía en el cliente), **rate-limit** en memoria (5 fallos/empleado → bloqueo 1 min), error genérico sin filtrar. Kiosco `/fichaje` (fuera de `/admin`) + dominio `derivarJornadas` por [ce3654] · [feat](docs/features/021-fichaje-pos/00-encuadre.md) |
 | **VO-31** | Reporte de horas: por empleado, **total del mes** + detalle por día, **exportable a Excel `.xlsx`** (para liquidación). | ~1 día | VO-30 | — (diseñar con `/feature`) | ✅ [eefc99] reporte conectado a datos reales + **export `.xlsx` real** (exceljs), verificado en Chrome (28/12): `marcasDelMes()` + `reporteDeHoras`, **navegación de mes por URL**; export vía **route handler `/admin/horas/export`** (con `auth()`+rol admin, hojas Resumen+Detalle). Dominio `reporteDeHoras` por [ce3654] · [feat](docs/features/022-reporte-horas/00-encuadre.md) |
+
+## Fase 1.d — Mejoras de benchmark (decidido 30/12/2026)
+
+Salieron del benchmark del 30/12 (relevamiento de gestión gastronómica AR + pedido online de locales
+chicos; fuentes y fecha en el registro de cambios y en [decisiones/README.md](docs/decisiones/README.md)
+D12/D13). Erik eligió: **hacer los 3 rápidos ahora**, documentar los de valor medio para después, y dejar
+los grandes como decisión. **No rompen el modelo** (un local, sin pago online, web pública sin base).
+Van **directo en `development`** (incrementos sobre pantallas ya aprobadas); se documentan acá, sin carpeta
+`docs/features/` nueva.
+
+| Ticket | Qué | Esf. | Dep. | Estado |
+|---|---|---|---|---|
+| **VO-36** | **Nota/aclaración por ítem** en el menú público ("sin cebolla", "bien cocida"): se suma a cada línea del pedido y viaja en el mensaje de WhatsApp. (Hoy solo hay aclaración a nivel pedido.) | chico | VO-14 | ✅ (30/12, [3e2440]) `ItemCarrito.nota` + `cambiarNota`; input por tarjeta; va al mensaje bajo su ítem. Verificado en Chrome. |
+| **VO-37** | **Confirmación del envío por WhatsApp**: tras tocar "Pedir por WhatsApp", avisar "abrí WhatsApp y apretá Enviar" + reabrir el link, para no perder pedidos que se arman y no se mandan. | chico | VO-16 | ✅ (30/12, [3e2440]) Panel de confirmación tras tocar enviar, con "Volver a abrir WhatsApp". Verificado en Chrome. |
+| **VO-38** | **Repetir último pedido**: guardar el último carrito en el navegador (localStorage, sin cuenta ni datos en la base) y ofrecer rearmarlo, reconstruido contra el menú actual (precios de hoy, sin ítems que ya no están). | medio | VO-15 | ✅ (30/12, [3e2440]) `src/lib/ultimo-pedido.ts` (localStorage) + `reconstruirCarrito`; banner al volver, lee con `useSyncExternalStore`. Verificado en Chrome (rearma ítem+nota+entrega). |
+| **—** | *Descripción del producto en el menú.* **Ya existe** (columna `descripcion`, textarea en el admin, se ve y se busca en el menú). Solo falta **cargar las descripciones reales** desde el admin (dato, no código). | — | — | ✅ (ya estaba) |
+| **VO-39** | **Fotos de producto en el menú**: subir imagen desde el admin + mostrarla en la ficha. Baja el abandono. Requiere almacenamiento de imágenes. | medio | VO-5, VO-14 | ⬜ |
+| **VO-40** | **Arqueo / cierre de caja por turno**: entidad "turno de caja" (apertura/cierre) + reporte que concilia la plata por medio de pago. VO ya guarda la forma de pago por pedido; falta el turno y el arqueo. Cierra el día y cuadra la caja. | chico-medio | VO-10, VO-12 | ⬜ |
+| **VO-41** | **Programar el pedido para más tarde / franja horaria**: elegir cuándo se quiere (hoy el campo "Hora" es texto libre). Útil para tomar pedidos cuando el local está cerrado ahora. | medio | VO-15, VO-23 | ⬜ |
+| **VO-42** | **Venta por peso/kilo**: tipo de producto por kg (pollo, milanesas) con precio por kilo y cantidad en gramos/kg. Específico de rotisería; ningún POS gastronómico lo trata bien. | chico-medio | VO-5, VO-8 | ⬜ |
+| **VO-43** | **Stock por insumo/receta**: insumos + receta por producto; descuenta al vender y mide el costo real. Dominio nuevo. Evita quedarse sin mercadería. | medio-grande | VO-5, VO-8 | ⬜ |
+
+**Grandes (decisión de negocio/arquitectura — no se arrancan sin definición de Erik):**
+
+| Ticket | Qué | Esf. | Estado |
+|---|---|---|---|
+| **VO-44** | **Facturación electrónica ARCA (CAE)** ligada a la venta. Es el único "piso" pesado que a VO le falta frente a todos los POS argentinos — **pero solo si el local factura**. Decisión D12. | grande | ⛔ A definir (¿facturan?) |
+| **VO-45** | **Estados del pedido + aviso al cliente por WhatsApp** (recibido → en prep → listo/en camino). La apuesta diferencial, pero choca con "la web pública no guarda datos" y con el costo de la API de WhatsApp Business. Decisión D13. | grande | ⛔ A definir (privacidad + API) |
 
 ## Fase 2 — Cara pública (el diferencial)
 
@@ -512,3 +547,14 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
     manejada por script (altas, ediciones, errores, bajas, fichaje, navegación con la base demorada y con usuario
     operador). **No se vio en un navegador real**: falta mirar en un celular y en la POS que nada salte cuando
     llegan los datos.
+- **2026-12-30** — **Logo clickeable al inicio** (`0bd3752`) + **logo sin fondo agregado** (`0f3246a`): el logo
+  de la landing (público) lleva a `/` y el del rail del admin a `/admin`; se sumó `logo-verdeoliva-sinfondo.png`
+  (sin usar todavía). Directo en `development`.
+- **2026-12-30** — **Benchmark + Fase 1.d**: se relevó cómo lo resuelven los demás (gestión gastronómica AR:
+  **Fudo** fu.do, **Maxirest** maxirest.helpjuice.com, **Bistrosoft**, **YoFacturo** yo-facturo.com, **bcnsoft**;
+  pedido online: **Whapido/ex-Pedix** whapido.app, **PedidosYa**, **catálogo de WhatsApp**, **Mercado Pago
+  Delivery**, **Wix Restaurants**, investigación UX de **Baymard**; todo consultado 2026-12-30). De ahí salió la
+  **Fase 1.d** (arriba). Erik eligió: **hacer los 3 rápidos** (VO-36 nota por ítem, VO-37 confirmación del envío,
+  VO-38 repetir último pedido), **documentar los de valor medio** (VO-39…43) para hacerlos por prioridad, y dejar
+  los **grandes como decisión** (VO-44 facturación ARCA, VO-45 estados+aviso al cliente → D12/D13 en decisiones).
+  Al revisar el código se encontró que **la descripción de producto ya estaba hecha** end-to-end (no se rehace).
