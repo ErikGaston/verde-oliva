@@ -12,8 +12,7 @@ distintos**:
 - **El dueño/empleado**, que gestiona productos y pedidos en el **admin**, muchas veces en un rush.
 
 ## Antes de diseñar
-1. Cargá la skill **`ui-ux`** y respetala: clichés prohibidos, proceso obligatorio, tokens. Manda
-   sobre `ui-ux-pro-max` (que podés usar solo como catálogo).
+1. Cargá la skill **`ui-ux`** y respetala: clichés prohibidos, proceso obligatorio, tokens.
 2. Leé `00-encuadre.md` y `02-prd.md` de la carpeta de la feature.
 3. Mirá el código de las pantallas existentes que vas a tocar y el archivo de tokens real.
 

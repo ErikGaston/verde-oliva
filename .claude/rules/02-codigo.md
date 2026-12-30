@@ -6,7 +6,7 @@
 |---|---|
 | Componentes, rutas (públicas o admin), data fetching, Server/Client, rendimiento | `nextjs-react` |
 | Schema, migraciones de Drizzle, consultas a Postgres, modelo de datos | `datos-drizzle` |
-| Cualquier UI: landing, catálogo, flujo de pedido, panel admin, estilos | `ui-ux` (manda sobre `ui-ux-pro-max`) |
+| Cualquier UI: landing, catálogo, flujo de pedido, panel admin, estilos | `ui-ux` |
 
 ## Convenciones
 

@@ -48,3 +48,8 @@ next-env.d.ts
 .swc
 
 /VerdeOliva
+
+# Claude skills: nada de artefactos de Python ni bundles vendoreados
+.claude/**/__pycache__/
+.claude/**/*.pyc
+.claude/**/*.zip
