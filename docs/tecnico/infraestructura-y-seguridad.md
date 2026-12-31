@@ -154,5 +154,16 @@ la red interna de Railway.
   capturando errores reales; verificado end-to-end en local (el error de prueba llegó sin datos personales).
   El DSN es público (va al bundle del cliente), no es un secreto. No subimos source
   maps (sin `authToken`): los stacktraces de prod quedan sobre el código minificado — mejora opcional.
-- **Diferido / mejoras:** **webhook de Railway a Telegram/Discord** para aviso **instantáneo** al
-  celular en vez de mail.
+- **Aviso instantáneo de errores nuevos → Telegram** (31/12). Cada **issue nuevo** de Sentry se reenvía
+  al Telegram de Erik por el bot `verdeoliva_bot` ("Verde Oliva Alertas"). Lo recibe el Route Handler
+  `src/app/api/alertas/sentry/route.ts` (lógica pura + tests en `src/lib/alertas-telegram.ts`): valida la
+  **firma HMAC-SHA256** del webhook —Internal Integration **"Alertas Telegram"** en Sentry (org
+  `proyectos-prod`), suscrita a `issue.created`—, arma un mensaje en texto plano (título, shortId, link al
+  issue) y lo manda con el Bot API. Env vars en Railway (cargadas el 31/12): `SENTRY_WEBHOOK_SECRET` (firma),
+  `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. **Verificado end-to-end en producción (31/12):** un error de prueba
+  generó el issue y el aviso llegó al Telegram. Gratis (Internal Integration + Bot API; en el plan free de Sentry
+  Slack/Discord son de pago, el webhook propio no). Para que el bot pueda escribir, el usuario tiene que iniciar
+  el chat con `/start` una vez.
+- **Diferido / mejoras:** aviso de **deploys** de Railway a Telegram (hoy solo por mail); instrumentar
+  navegaciones client-side en Sentry (`onRouterTransitionStart` en `instrumentation-client.ts`, hoy warning en el
+  build) y subir source maps (ver arriba).

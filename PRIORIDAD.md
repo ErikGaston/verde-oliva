@@ -18,7 +18,7 @@ para navegarlos). Los tickets sin pantalla (entorno, seed, impresión, deploy) n
 
 ---
 
-## ▶ Empezá por acá — estado al 2026-12-30
+## ▶ Empezá por acá — estado al 2026-12-31
 
 **Si abrís una sesión de Verde Oliva, leé este bloque primero.** Es la única fuente de "qué sigue":
 no deduzcas el próximo paso del código ni de otro doc. Si algo acá quedó viejo, es un bug de proceso —
@@ -59,8 +59,11 @@ avisá y corregilo, no improvises.
   - ✅ **Sentry** (errores de código en vivo, gratis) — **activo en producción (31/12)**: org `proyectos-prod` +
     proyecto `verde-oliva`, solo-errores, **sin datos personales** (`dataCollection` off), IPs desactivadas. El código
     entró a `production` en el PR #38 (30/12); el 31/12 se cargó `NEXT_PUBLIC_SENTRY_DSN` en Railway y el redeploy
-    (sin corte) lo encendió. Verificado end-to-end en local (el error de prueba llegó sin datos personales).
+    (sin corte) lo encendió. Verificado end-to-end (en local y en producción).
     Detalle en §6 del mismo doc.
+  - ✅ **Aviso de errores a Telegram** (31/12): cada issue nuevo de Sentry llega al instante al Telegram de Erik
+    por el bot `verdeoliva_bot` ("Verde Oliva Alertas"), vía webhook `src/app/api/alertas/sentry/route.ts` (firma
+    HMAC). **Verificado end-to-end en producción.** Detalle en §6.
 - **Datos reales que faltan (los cargan Erik/Gabi desde el admin; no se inventan):**
   - **Zonas de envío con su costo** (`/admin/zonas`). Sin zonas, el menú público toma el envío "a confirmar".
   - **Monto mínimo de pedido** (`/admin/configuracion`). En 0 = sin mínimo.
@@ -612,3 +615,15 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   aparte). `npm audit`: 2 high por `unzipper` (Zip Slip) son transitivas de `exceljs` y **no alcanzables** (solo
   escribimos xlsx, nunca leemos/descomprimimos). `tsc`/`lint`/`build` ✓ (0/0); verificado con `curl` (6 headers
   en `/`, `/admin/login`, `/menu` y API; nada roto). **Falta publicar a `production`.**
+- **2026-12-31** — **Webhook Sentry → Telegram ✅** [904ee0]: los **errores nuevos** de Sentry ahora avisan al
+  instante al Telegram de Erik (bot `verdeoliva_bot`, "Verde Oliva Alertas"), sin depender del mail. En el free
+  plan de Sentry Slack/Discord son de pago, así que se hizo con un **webhook propio**: Route Handler
+  `src/app/api/alertas/sentry/route.ts` + lógica pura con tests `src/lib/alertas-telegram.ts` (valida la **firma
+  HMAC-SHA256** del webhook, filtra `sentry-hook-resource: issue`, arma el mensaje en texto plano y lo manda con
+  el Bot API; solo reenvía `action: created`). Código pusheado a `development` (`a46e054`) y a `production` (PR
+  #39). En Sentry se creó la Internal Integration **"Alertas Telegram"** (Issue&Event: Read, suscrita a
+  `issue.created`); en Railway se cargaron `SENTRY_WEBHOOK_SECRET`, `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`.
+  **Verificado end-to-end en producción:** un error de prueba generó el issue `VERDE-OLIVA-3` y el aviso llegó al
+  Telegram; los 3 issues de prueba se resolvieron en Sentry. Nota: el bot solo puede escribir si el usuario inició
+  el chat con `/start` (fue el único escollo del smoke test). Detalle en
+  [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md) §6.
