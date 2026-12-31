@@ -1,6 +1,6 @@
 # Deuda técnica y riesgos
 
-> **Última revisión:** 2026-12-30
+> **Última revisión:** 2026-12-31
 
 Este documento tiene dos partes:
 
@@ -39,7 +39,7 @@ El detalle de dónde aparece cada cosa en el legacy está en
 | N18 | **Cloudflare sin proxy (defensas perimetrales inactivas)** | Decidido diferir (29/12/2026) | El apex está en "Solo DNS" → WAF, anti-bots, geo-bloqueo y rate-limit de Cloudflare no aplican. La seguridad real está en la app. Proxiar el apex de Railway es delicado (SSL Full strict o se cae la web); se hace aparte si se quiere geo-blindar `/admin`. |
 | N19 | **Backups de la base** | **Resuelto (29/12/2026)** | Backup automático **diario** (03:00 Córdoba) de la base de producción por **GitHub Actions** en el repo privado `verde-oliva-backups`: `pg_dump --format=custom` → artifact 30 días. Verificado (run #1 OK). Restaurar con `pg_restore`. Detalle en [infraestructura-y-seguridad.md](infraestructura-y-seguridad.md) §5. |
 | N20 | **Acceso público del Postgres** | **Aceptado (29/12/2026)** | Para que el backup externo (GitHub) alcance la base, se activó el acceso público del Postgres en Railway (TCP proxy `…proxy.rlwy.net`). La base quedó **expuesta a Internet**, protegida por contraseña random + SSL. Mitigación ante filtración: rotar la contraseña en Railway y actualizar el secret. Detalle en infraestructura-y-seguridad.md §5. |
-| N21 | **Monitoreo / alertas** | **Resuelto (29/12/2026)** | Railway manda mail por defecto si un deploy falla o el servicio crashea; **UptimeRobot** (plan Free, cuenta de Erik) pingea `somosverdeoliva.com.ar` cada 5 min y avisa por mail si no responde. **Sentry** (errores de código, solo-errores, sin datos personales) integrado en `development` el 30/12 — falta deploy a prod + env var `NEXT_PUBLIC_SENTRY_DSN`. Diferido: webhook a Telegram/Discord. Detalle en infraestructura-y-seguridad.md §6. |
+| N21 | **Monitoreo / alertas** | **Resuelto (29/12/2026)** | Railway manda mail por defecto si un deploy falla o el servicio crashea; **UptimeRobot** (plan Free, cuenta de Erik) pingea `somosverdeoliva.com.ar` cada 5 min y avisa por mail si no responde. **Sentry** (errores de código, solo-errores, sin datos personales) **activo en producción desde el 31/12**: el código entró a `production` en el PR #38 (30/12) y el 31/12 se cargó `NEXT_PUBLIC_SENTRY_DSN` en Railway. Diferido: webhook/alerta a Telegram/Discord. Detalle en infraestructura-y-seguridad.md §6. |
 
 ---
 

@@ -1,6 +1,6 @@
 # PRIORIDAD — Verde Oliva
 
-> **Última revisión:** 2026-12-30
+> **Última revisión:** 2026-12-31
 
 La **lista única** de qué se hace y en qué orden (regla `.claude/rules/04-prioridad.md`). No hay otra.
 Se lee al empezar una sesión de trabajo y se actualiza antes de terminar.
@@ -38,8 +38,9 @@ avisá y corregilo, no improvises.
   carga desde el admin, no es código.
 - **Producción al día (30/12).** El 29/12 `production` quedó con el trabajo de ese día + los 2 fixes de
   seguridad (hasta `6eaca06`, PR #30, deploy ACTIVE y verificado). **El 30/12 Erik publicó VO-36/37/38 + el
-  logo clickeable** (tip `788061f`; incluye `0bd3752`/`0f3246a`). **Sentry todavía NO está en `production`**
-  (sus 2 commits son posteriores, solo en `development`). `production` solo se publica con pedido explícito de Erik.
+  logo clickeable** (tip `788061f`; incluye `0bd3752`/`0f3246a`), y poco después el **PR #38** llevó el resto de
+  `development` a `production` (tip `955e552`), **Sentry incluido**. El **31/12** se cargó `NEXT_PUBLIC_SENTRY_DSN`
+  en Railway: **Sentry quedó activo en producción**. `production` solo se publica con pedido explícito de Erik.
 - **Al traer `development`:** correr `npm run db:migrate` en la base de desarrollo (por la 0008, ya en prod).
 - **Qué sigue, en orden:**
   1. **Ver el admin y el menú en un celular y en la POS reales** (VO-33 y lo del 29/12): se probó la lógica
@@ -55,10 +56,11 @@ avisá y corregilo, no improvises.
     del Postgres** en Railway (riesgo aceptado por Erik). Detalle en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md) §5.
   - ✅ Alertas (gratis) — hechas (29/12): Railway avisa por mail si un deploy falla o el servicio crashea;
     **UptimeRobot** (cuenta de Erik) pingea `somosverdeoliva.com.ar` cada 5 min y avisa por mail. §6 del mismo doc.
-  - 🟡 **Sentry** (errores de código en vivo, gratis) — código integrado y validado en `development` (30/12):
-    org `proyectos-prod` + proyecto `verde-oliva`, solo-errores, **sin datos personales** (`dataCollection` off).
-    **Falta** para que capture errores reales: deployar a `production` + cargar `NEXT_PUBLIC_SENTRY_DSN` en Railway
-    (lo decide Erik; el deploy arrastra todo lo de `development` + migración `0008`). Detalle en §6 del mismo doc.
+  - ✅ **Sentry** (errores de código en vivo, gratis) — **activo en producción (31/12)**: org `proyectos-prod` +
+    proyecto `verde-oliva`, solo-errores, **sin datos personales** (`dataCollection` off), IPs desactivadas. El código
+    entró a `production` en el PR #38 (30/12); el 31/12 se cargó `NEXT_PUBLIC_SENTRY_DSN` en Railway y el redeploy
+    (sin corte) lo encendió. Verificado end-to-end en local (el error de prueba llegó sin datos personales).
+    Detalle en §6 del mismo doc.
 - **Datos reales que faltan (los cargan Erik/Gabi desde el admin; no se inventan):**
   - **Zonas de envío con su costo** (`/admin/zonas`). Sin zonas, el menú público toma el envío "a confirmar".
   - **Monto mínimo de pedido** (`/admin/configuracion`). En 0 = sin mínimo.
@@ -573,3 +575,7 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   tip de `production` quedó en `788061f`. **Sentry** (integrado después por otra sesión, `05adcae`/`ff06b24`) quedó
   solo en `development` — su publicación a `production` sigue pendiente de decisión de Erik (deploy + cargar
   `NEXT_PUBLIC_SENTRY_DSN` en Railway).
+- **2026-12-31** — **Sentry activo en producción**: se verificó que el código de Sentry ya estaba en `production`
+  (entró en el **PR #38** del 30/12, tip `955e552`), pero estaba apagado por falta de la env var. Se cargó
+  `NEXT_PUBLIC_SENTRY_DSN` en Railway (servicio verde-oliva) y el redeploy (sin corte) lo dejó capturando errores
+  reales. Corrige la nota del 30/12 que lo daba como «solo en `development`».
