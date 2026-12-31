@@ -1,7 +1,8 @@
 'use server';
 
 import { AuthError } from 'next-auth';
-import { signIn } from '@/auth';
+import { headers } from 'next/headers';
+import { loginBloqueado, signIn } from '@/auth';
 
 export type EstadoLogin = { error?: string; email?: string };
 
@@ -23,10 +24,15 @@ export async function autenticar(
     return {};
   } catch (error) {
     if (error instanceof AuthError) {
+      // Si la IP quedó bloqueada por intentos fallidos, se lo decimos para que el
+      // operador sepa que tiene que esperar (el freno real vive en authorize()).
+      const bloqueado = loginBloqueado(await headers());
       // Preserva el email tipeado (React 19 resetea el form tras la action) sin
       // conservar la contraseña.
       return {
-        error: 'Email o contraseña incorrectos.',
+        error: bloqueado
+          ? 'Demasiados intentos. Esperá un minuto y probá de nuevo.'
+          : 'Email o contraseña incorrectos.',
         email: String(formData.get('email') ?? ''),
       };
     }

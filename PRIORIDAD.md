@@ -72,6 +72,10 @@ avisá y corregilo, no improvises.
   - **ALTO** (`2827112`): `cerrarPedido`/`editarPedido` no exigían sesión → sin login se podían crear/editar pedidos. Corregido.
   - **MEDIO / D2** (`96e8751`): Productos (y aumento por rubro) y Zonas ahora exigen rol `admin` en server, como el resto del admin.
   - Detalle y el BAJO aceptado (rate-limit del fichaje) en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md).
+- **Rate limiting (VO-46 ✅, 31/12):** límite general por IP en `proxy.ts` (120 req/min → 429) sobre todos los
+  endpoints, más freno de fuerza bruta en el login (5 fallos/IP → 1 min, en `authorize()`). Faltaba: el login no
+  tenía límite de intentos. Verificado en Chrome. **Falta** verlo en `production` (deploy) — el límite es por
+  proceso/instancia; en Railway Hobby (una instancia) alcanza.
 - **Dominio (29/12):** `www.somosverdeoliva.com.ar` ahora redirige al dominio pelado (regla en Cloudflare); email con SPF+DKIM+DMARC. DNSSEC se descartó (nic.ar no lo soporta para `.com.ar`) y se apagó en Cloudflare.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). La impresión en el equipo real es VO-19.
 
@@ -579,3 +583,14 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   (entró en el **PR #38** del 30/12, tip `955e552`), pero estaba apagado por falta de la env var. Se cargó
   `NEXT_PUBLIC_SENTRY_DSN` en Railway (servicio verde-oliva) y el redeploy (sin corte) lo dejó capturando errores
   reales. Corrige la nota del 30/12 que lo daba como «solo en `development`».
+- **2026-12-31** — **VO-46 ✅ (rate limiting por defecto)** [3e2440]: pedido de Erik ("rate limit por defecto en
+  todos los endpoints… para que no nos pisoteen"). Dos capas: (1) **límite general por IP** en `proxy.ts` (el
+  antes-middleware de Next 16), 120 req/min → 429, sobre todas las rutas menos los assets estáticos; (2) **freno de
+  fuerza bruta en el login** en `authorize()` de `auth.ts` (5 fallos/IP → bloqueo 1 min), que cubre el formulario y
+  un POST directo al endpoint de Auth.js, con mensaje "Demasiados intentos" en la Server Action. Limitador puro y
+  testeado en `src/lib/seguridad/` (`limite-intentos.ts` + `ip.ts`, +11 tests). La lógica de protección de /admin
+  que estaba en el callback `authorized` de `auth.config.ts` pasó al proxy (un solo lugar). **Antes el login no
+  tenía ningún límite de intentos.** Es en memoria, por proceso (una instancia en Railway Hobby; se reinicia en
+  deploy); distribuido necesitaría Redis/Upstash (mandaría IPs afuera, no se justifica para un local). Verificado
+  en Chrome: menú público carga normal, 5 logins fallidos → bloqueo. `tsc`/`lint`/`build` ✓ (0/0), 229 tests. **Falta
+  publicar a `production`.**
