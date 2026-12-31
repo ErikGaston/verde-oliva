@@ -74,8 +74,15 @@ avisá y corregilo, no improvises.
   - Detalle y el BAJO aceptado (rate-limit del fichaje) en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md).
 - **Rate limiting (VO-46 ✅, 31/12):** límite general por IP en `proxy.ts` (120 req/min → 429) sobre todos los
   endpoints, más freno de fuerza bruta en el login (5 fallos/IP → 1 min, en `authorize()`). Faltaba: el login no
-  tenía límite de intentos. Verificado en Chrome. **Falta** verlo en `production` (deploy) — el límite es por
+  tenía límite de intentos. Verificado en Chrome. **Ya en `production`** (tip `32b6be2`). El límite es por
   proceso/instancia; en Railway Hobby (una instancia) alcanza.
+- **Headers de seguridad (VO-47 ✅, 31/12):** `next.config.ts` ahora manda en todas las respuestas
+  `Content-Security-Policy: frame-ancestors 'none'` + `X-Frame-Options: DENY` (clickjacking, incluido el
+  login), `X-Content-Type-Options`, `Referrer-Policy`, `Strict-Transport-Security` (1 año, sin preload) y
+  `Permissions-Policy`. Faltaba: el sitio salía sin ningún header de seguridad. **No** incluye CSP de
+  `script-src`/`connect-src` (lockdown de scripts): necesita nonces por los scripts inline de Next + Sentry, es
+  pieza aparte. Verificado con `curl` en `/`, `/admin/login`, `/menu` y una ruta API (los 6 headers presentes,
+  nada se rompió). **Falta** publicarlo en `production`.
 - **Dominio (29/12):** `www.somosverdeoliva.com.ar` ahora redirige al dominio pelado (regla en Cloudflare); email con SPF+DKIM+DMARC. DNSSEC se descartó (nic.ar no lo soporta para `.com.ar`) y se apagó en Cloudflare.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). La impresión en el equipo real es VO-19.
 
@@ -592,5 +599,16 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   que estaba en el callback `authorized` de `auth.config.ts` pasó al proxy (un solo lugar). **Antes el login no
   tenía ningún límite de intentos.** Es en memoria, por proceso (una instancia en Railway Hobby; se reinicia en
   deploy); distribuido necesitaría Redis/Upstash (mandaría IPs afuera, no se justifica para un local). Verificado
-  en Chrome: menú público carga normal, 5 logins fallidos → bloqueo. `tsc`/`lint`/`build` ✓ (0/0), 229 tests. **Falta
-  publicar a `production`.**
+  en Chrome: menú público carga normal, 5 logins fallidos → bloqueo. `tsc`/`lint`/`build` ✓ (0/0), 229 tests.
+  Publicado a `production` (tip `32b6be2`).
+- **2026-12-31** — **VO-47 ✅ (headers de seguridad)** [3e2440]: tras VO-46, Erik preguntó si quedaban temas de
+  seguridad del mismo tipo. Auditoría: la autorización (cada Server Action admin verifica `auth()`+rol), las
+  consultas parametrizadas (Drizzle), el hashing (bcrypt), el webhook de Sentry (firma HMAC) y los secretos
+  (solo server) estaban bien; el único hueco real era que el sitio no mandaba **ningún header de seguridad**. Se
+  agregó `async headers()` en `next.config.ts` con CSP `frame-ancestors 'none'` + `X-Frame-Options: DENY`
+  (clickjacking sobre todo el sitio, login incluido), `X-Content-Type-Options`, `Referrer-Policy`,
+  `Strict-Transport-Security` (1 año, `includeSubDomains`, sin preload) y `Permissions-Policy`. No se puso CSP de
+  `script-src`/`connect-src` (necesita nonces por los scripts inline de Next + el cliente de Sentry; pieza
+  aparte). `npm audit`: 2 high por `unzipper` (Zip Slip) son transitivas de `exceljs` y **no alcanzables** (solo
+  escribimos xlsx, nunca leemos/descomprimimos). `tsc`/`lint`/`build` ✓ (0/0); verificado con `curl` (6 headers
+  en `/`, `/admin/login`, `/menu` y API; nada roto). **Falta publicar a `production`.**
