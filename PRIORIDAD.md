@@ -1,6 +1,6 @@
 # PRIORIDAD — Verde Oliva
 
-> **Última revisión:** 2026-12-30
+> **Última revisión:** 2026-12-31
 
 La **lista única** de qué se hace y en qué orden (regla `.claude/rules/04-prioridad.md`). No hay otra.
 Se lee al empezar una sesión de trabajo y se actualiza antes de terminar.
@@ -38,8 +38,9 @@ avisá y corregilo, no improvises.
   carga desde el admin, no es código.
 - **Producción al día (30/12).** El 29/12 `production` quedó con el trabajo de ese día + los 2 fixes de
   seguridad (hasta `6eaca06`, PR #30, deploy ACTIVE y verificado). **El 30/12 Erik publicó VO-36/37/38 + el
-  logo clickeable** (tip `788061f`; incluye `0bd3752`/`0f3246a`). **Sentry todavía NO está en `production`**
-  (sus 2 commits son posteriores, solo en `development`). `production` solo se publica con pedido explícito de Erik.
+  logo clickeable** (tip `788061f`; incluye `0bd3752`/`0f3246a`), y poco después el **PR #38** llevó el resto de
+  `development` a `production` (tip `955e552`), **Sentry incluido**. El **31/12** se cargó `NEXT_PUBLIC_SENTRY_DSN`
+  en Railway: **Sentry quedó activo en producción**. `production` solo se publica con pedido explícito de Erik.
 - **Al traer `development`:** correr `npm run db:migrate` en la base de desarrollo (por la 0008, ya en prod).
 - **Qué sigue, en orden:**
   1. **Ver el admin y el menú en un celular y en la POS reales** (VO-33 y lo del 29/12): se probó la lógica
@@ -55,10 +56,11 @@ avisá y corregilo, no improvises.
     del Postgres** en Railway (riesgo aceptado por Erik). Detalle en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md) §5.
   - ✅ Alertas (gratis) — hechas (29/12): Railway avisa por mail si un deploy falla o el servicio crashea;
     **UptimeRobot** (cuenta de Erik) pingea `somosverdeoliva.com.ar` cada 5 min y avisa por mail. §6 del mismo doc.
-  - 🟡 **Sentry** (errores de código en vivo, gratis) — código integrado y validado en `development` (30/12):
-    org `proyectos-prod` + proyecto `verde-oliva`, solo-errores, **sin datos personales** (`dataCollection` off).
-    **Falta** para que capture errores reales: deployar a `production` + cargar `NEXT_PUBLIC_SENTRY_DSN` en Railway
-    (lo decide Erik; el deploy arrastra todo lo de `development` + migración `0008`). Detalle en §6 del mismo doc.
+  - ✅ **Sentry** (errores de código en vivo, gratis) — **activo en producción (31/12)**: org `proyectos-prod` +
+    proyecto `verde-oliva`, solo-errores, **sin datos personales** (`dataCollection` off), IPs desactivadas. El código
+    entró a `production` en el PR #38 (30/12); el 31/12 se cargó `NEXT_PUBLIC_SENTRY_DSN` en Railway y el redeploy
+    (sin corte) lo encendió. Verificado end-to-end en local (el error de prueba llegó sin datos personales).
+    Detalle en §6 del mismo doc.
 - **Datos reales que faltan (los cargan Erik/Gabi desde el admin; no se inventan):**
   - **Zonas de envío con su costo** (`/admin/zonas`). Sin zonas, el menú público toma el envío "a confirmar".
   - **Monto mínimo de pedido** (`/admin/configuracion`). En 0 = sin mínimo.
@@ -70,6 +72,10 @@ avisá y corregilo, no improvises.
   - **ALTO** (`2827112`): `cerrarPedido`/`editarPedido` no exigían sesión → sin login se podían crear/editar pedidos. Corregido.
   - **MEDIO / D2** (`96e8751`): Productos (y aumento por rubro) y Zonas ahora exigen rol `admin` en server, como el resto del admin.
   - Detalle y el BAJO aceptado (rate-limit del fichaje) en [infraestructura-y-seguridad.md](docs/tecnico/infraestructura-y-seguridad.md).
+- **Rate limiting (VO-46 ✅, 31/12):** límite general por IP en `proxy.ts` (120 req/min → 429) sobre todos los
+  endpoints, más freno de fuerza bruta en el login (5 fallos/IP → 1 min, en `authorize()`). Faltaba: el login no
+  tenía límite de intentos. Verificado en Chrome. **Falta** verlo en `production` (deploy) — el límite es por
+  proceso/instancia; en Railway Hobby (una instancia) alcanza.
 - **Dominio (29/12):** `www.somosverdeoliva.com.ar` ahora redirige al dominio pelado (regla en Cloudflare); email con SPF+DKIM+DMARC. DNSSEC se descartó (nic.ar no lo soporta para `.com.ar`) y se apagó en Cloudflare.
 - **Riesgo técnico N1 (resuelto, spike VO-11):** impresión térmica — enfoque elegido (Chrome `--kiosk-printing` + fallback QZ Tray) en [impresion-termica.md](docs/tecnico/impresion-termica.md). La impresión en el equipo real es VO-19.
 
@@ -573,3 +579,18 @@ Todos salen de la documentación ya escrita: alcance en `docs/producto/alcance-m
   tip de `production` quedó en `788061f`. **Sentry** (integrado después por otra sesión, `05adcae`/`ff06b24`) quedó
   solo en `development` — su publicación a `production` sigue pendiente de decisión de Erik (deploy + cargar
   `NEXT_PUBLIC_SENTRY_DSN` en Railway).
+- **2026-12-31** — **Sentry activo en producción**: se verificó que el código de Sentry ya estaba en `production`
+  (entró en el **PR #38** del 30/12, tip `955e552`), pero estaba apagado por falta de la env var. Se cargó
+  `NEXT_PUBLIC_SENTRY_DSN` en Railway (servicio verde-oliva) y el redeploy (sin corte) lo dejó capturando errores
+  reales. Corrige la nota del 30/12 que lo daba como «solo en `development`».
+- **2026-12-31** — **VO-46 ✅ (rate limiting por defecto)** [3e2440]: pedido de Erik ("rate limit por defecto en
+  todos los endpoints… para que no nos pisoteen"). Dos capas: (1) **límite general por IP** en `proxy.ts` (el
+  antes-middleware de Next 16), 120 req/min → 429, sobre todas las rutas menos los assets estáticos; (2) **freno de
+  fuerza bruta en el login** en `authorize()` de `auth.ts` (5 fallos/IP → bloqueo 1 min), que cubre el formulario y
+  un POST directo al endpoint de Auth.js, con mensaje "Demasiados intentos" en la Server Action. Limitador puro y
+  testeado en `src/lib/seguridad/` (`limite-intentos.ts` + `ip.ts`, +11 tests). La lógica de protección de /admin
+  que estaba en el callback `authorized` de `auth.config.ts` pasó al proxy (un solo lugar). **Antes el login no
+  tenía ningún límite de intentos.** Es en memoria, por proceso (una instancia en Railway Hobby; se reinicia en
+  deploy); distribuido necesitaría Redis/Upstash (mandaría IPs afuera, no se justifica para un local). Verificado
+  en Chrome: menú público carga normal, 5 logins fallidos → bloqueo. `tsc`/`lint`/`build` ✓ (0/0), 229 tests. **Falta
+  publicar a `production`.**

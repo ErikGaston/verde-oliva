@@ -1,6 +1,6 @@
 # Infraestructura y seguridad
 
-> **Última revisión:** 2026-12-30
+> **Última revisión:** 2026-12-31
 
 Dónde corre Verde Oliva, cómo está el dominio/DNS/email, y el estado de seguridad de la app.
 Complementa [arquitectura.md](arquitectura.md) (stack) e [instalacion-y-ejecucion.md](instalacion-y-ejecucion.md)
@@ -147,11 +147,12 @@ la red interna de Railway.
   `src/app/global-error.tsx`). Configurado **solo errores**: sin performance ni grabación de sesiones,
   para no gastar la cuota (5.000 errores/mes). **No recolecta datos personales** (`dataCollection`
   todo en false, en `src/lib/sentry-pii.ts`): el error llega con mensaje y stacktrace, pero sin
-  valores de variables, cuerpos de request, cookies, headers ni datos de la base — Ley 25.326. Se
+  valores de variables, cuerpos de request, cookies, headers ni datos de la base, y con el almacenamiento de IPs desactivado en el proyecto Sentry — Ley 25.326. Se
   activa solo si existe la env var `NEXT_PUBLIC_SENTRY_DSN` (sin ella no se inicializa, así dev no
-  gasta cuota). **Estado (30/12):** integrado y validado en `development` (tsc/lint/build/tests OK);
-  **falta** deployar a producción y cargar `NEXT_PUBLIC_SENTRY_DSN` en Railway para que capture los
-  errores reales. El DSN es público (va al bundle del cliente), no es un secreto. No subimos source
+  gasta cuota). **Estado (31/12): activo en producción.** El código entró a `production` en el PR #38 (30/12);
+  el 31/12 se cargó `NEXT_PUBLIC_SENTRY_DSN` en Railway (servicio verde-oliva) y el redeploy (sin corte) lo dejó
+  capturando errores reales; verificado end-to-end en local (el error de prueba llegó sin datos personales).
+  El DSN es público (va al bundle del cliente), no es un secreto. No subimos source
   maps (sin `authToken`): los stacktraces de prod quedan sobre el código minificado — mejora opcional.
 - **Diferido / mejoras:** **webhook de Railway a Telegram/Discord** para aviso **instantáneo** al
   celular en vez de mail.

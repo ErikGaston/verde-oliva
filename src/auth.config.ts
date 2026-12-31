@@ -11,20 +11,8 @@ export const authConfig = {
   pages: {
     signIn: '/admin/login',
   },
-  callbacks: {
-    // Protege /admin: solo sesión iniciada. La ruta de login queda abierta.
-    authorized({ auth, request: { nextUrl } }) {
-      const estaLogueado = !!auth?.user;
-      const esAdmin = nextUrl.pathname.startsWith('/admin');
-      const esLogin = nextUrl.pathname === '/admin/login';
-
-      if (esLogin) {
-        if (estaLogueado) return Response.redirect(new URL('/admin', nextUrl));
-        return true;
-      }
-      if (esAdmin) return estaLogueado;
-      return true;
-    },
-  },
+  // La protección de /admin (y el límite de peticiones) vive en `proxy.ts`, que usa
+  // esta config para resolver la sesión en el Edge. El provider de credenciales se
+  // agrega en auth.ts.
   providers: [],
 } satisfies NextAuthConfig;
